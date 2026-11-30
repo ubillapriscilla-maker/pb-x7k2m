@@ -26,7 +26,18 @@ GANCHOS_GEN = ["Este ritmo de {g} suena pro: tócalo a {b} BPM{r} #shorts",
 
 
 # canción de ejemplo que lleva el ritmo (verificada), para que se entienda de dónde sale (pedido de Priscilla)
-CANCION_GEN = {"motown": "I Can't Help Myself (Four Tops, 1965)"}
+CANCION_GEN = {"motown": "I Can't Help Myself (Four Tops, 1965)", "reggaeton": "Gasolina (Daddy Yankee, 2004)"}
+
+# De dónde viene cada género y qué tocan realmente las manos y los pies (contrastado con fuentes, 30 nov 2026).
+ORIGEN = {
+    "ska": "De dónde viene: el ska nació en Jamaica a comienzos de los años 60; el cambio de ritmo del baterista Lloyd Knibb (The Skatalites) marcó su nacimiento. "
+           "En la batería: bombo y aro de la caja juntos en el 2 y el 4, y hi-hat abierto en los contratiempos.\n",
+    "motown": "De dónde viene: es el ritmo del sello Motown (Detroit, años 60), con la caja marcando las cuatro negras. Lo escuchas en I Can't Help Myself (Four Tops, 1965).\n",
+    "reggaeton": "De dónde viene: este patrón se llama dembow; lo desarrollaron productores de Jamaica y Panamá a comienzos de los años 90 y Puerto Rico lo llevó al reggaetón. "
+                 "En la batería: bombo en las cuatro negras y caja con el patrón de tresillo. Lo escuchas en Gasolina (Daddy Yankee, 2004).\n",
+    "bossa_nova": "De dónde viene: la bossa nova nació en Brasil a fines de los años 50 con João Gilberto, a partir de la samba. "
+                  "En la batería: aro de la caja con el patrón de dos compases, bombo en 1 y 3 con golpes suaves justo antes, y hi-hat constante.\n",
+}
 
 
 def plan_b(total=200):
@@ -79,7 +90,8 @@ def meta_b(c):
                 titulo = GANCHOS_GEN[((c["n"] // 3) + k) % len(GANCHOS_GEN)].format(g=st["nombre"].lower(), b=bpm, r=r)
                 if len(titulo) <= 100: break
         extra = f"Cada 4 compases hay un relleno: {rl['nombre'].lower()}.\n" if c["relleno"] != "ninguno" else "Ritmo constante para practicar el groove.\n"
-        desc = f"Cómo tocar el ritmo de {st['nombre'].lower()} en batería a {bpm} BPM (nivel {ADJ[c['nivel']]}).\n" + extra + cierre + pie + " #ritmosdebatería"
+        desc = (f"Cómo tocar el ritmo de {st['nombre'].lower()} en batería a {bpm} BPM (nivel {ADJ[c['nivel']]}).\n" + ORIGEN.get(c["estilo"], "") + extra
+                + cierre + pie + " #ritmosdebatería")
         tags = [f"ritmo de {st['nombre'].lower()} batería", f"cómo tocar {st['nombre'].lower()} en batería", "cómo tocar batería", "ritmos de batería",
                 "aprender batería", f"{bpm} bpm", "tablatura batería", "shorts"]
     else:

@@ -86,8 +86,8 @@ ESTILOS = {
 # ---------------------------------------------------------------- serie B: generos nuevos y rudimentos (manos en la caja)
 GENEROS_B = {
     "ska": dict(nombre="Ska", nivel=2, bpm=(80, 120), hits=pat(
-        # ska tradicional: bombo junto con la caja (o aro) en 2 y 4; hi-hat en los contratiempos
-        hat="--x---x---x---x-", snare="----x-------x---", kick="----x-------x---")),
+        # ska jamaiquino (Lloyd Knibb, años 60): bombo junto con el aro (cross-stick) en 2 y 4; hi-hat abierto en los contratiempos
+        ohat="--x---x---x---x-", aro="----x-------x---", kick="----x-------x---")),
     "motown": dict(nombre="Motown", nivel=2, bpm=(80, 120), hits=pat(
         # bombo como en "I Can't Help Myself" (Four Tops), corregido por Priscilla: 1, y del 1, y del 2, y del 3 y 4
         hat="x-x-x-x-x-x-x-x-", snare="x---x---x---x---", kick="x-x---x---x-x---")),
@@ -95,7 +95,8 @@ GENEROS_B = {
         hat="x-x-x-x-x-x-x-x-", snare="---x--x----x--x-", kick="x---x---x---x---")),
     "bossa_nova": dict(nombre="Bossa nova", nivel=4, bpm=(70, 110), hits=pat(
         # 2 compases: clave de bossa en el aro (cross-stick). Comp.1: 1, y del 2, 4 | Comp.2: 2, y del 3
-    hat="x-x-x-x-x-x-x-x-" * 2, aro="x-----x-----x-------x-----x-----", kick="x-----x-x-----x-" * 2)),
+    hat="x-x-x-x-x-x-x-x-" * 2, aro="x-----x-----x-------x-----x-----", kick="x-----x-x-----x-" * 2),
+        suave=dict(kick=(6, 14))),  # el bombo suena en 1 y 3; los golpes antes de cada uno (y del 2 y del 4) van suaves
 }
 RUDIMENTOS_B = {
     "rud_simple": dict(nombre="Golpe simple (RLRL)", nivel=2, bpm=(60, 120), manos="RLRLRLRLRLRLRLRL", hits=pat(snare="xxxxxxxxxxxxxxxx")),
@@ -232,6 +233,8 @@ def build_events(estilo, bpm, relleno, bars):
                 if es_relleno and i >= rl["inicio"] and voz != "crash":
                     continue
                 g = 1.0 if i % 4 == 0 else (0.8 if i % 2 == 0 else 0.6) if voz in ("hat", "ride") else 1.0
+                if i in st.get("suave", {}).get(voz, ()):
+                    g *= 0.5
                 mano0 = st["manos"][i] if voz == "snare" and st.get("manos") else ""
                 ev.append((((b * 16) + i) * step, voz, g, i, b, mano0))
         if es_relleno:
