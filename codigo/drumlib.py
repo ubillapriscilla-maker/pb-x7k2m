@@ -336,12 +336,28 @@ def fondo(tema):
     return Image.fromarray(arr, "RGB")
 
 
+DUR_MAX = 28.0   # 30 nov 2026: Shorts de 20 a 28 s (los de 32-33 s retenian peor); el loop cierra justo en un compas
+DUR_MIN = 20.0
+
+
+def bars_loop(bar_dur, relleno):
+    """Compases del Short: multiplos de 2 (el patron dura 2 compases) y total entre DUR_MIN y DUR_MAX.
+    Con relleno cada 4 compases el total debe ser multiplo de 4 si cabe; si no cabe, se usan 2 compases menos."""
+    paso = 4 if relleno != "ninguno" else 2
+    n = int(DUR_MAX // bar_dur) // paso * paso
+    if n * bar_dur < DUR_MIN:                       # muy lento: el minimo de compases que respete el patron
+        n = int(math.ceil(DUR_MIN / bar_dur / 2)) * 2
+        if relleno != "ninguno":
+            n = max(n, 4)
+    return max(n, 4)
+
+
 def render(cfg, salida):
     """cfg: estilo, bpm, relleno, tema, diseno ('grilla'|'cayendo'), nivel, bars(opc)"""
     estilo, bpm, relleno = cfg["estilo"], cfg["bpm"], cfg["relleno"]
     tema = TEMAS[cfg["tema"]]
     bar_dur = 4 * 60.0 / bpm
-    bars = cfg.get("bars") or max(4, int(math.ceil(22 / bar_dur / 4)) * 4)
+    bars = cfg.get("bars") or bars_loop(bar_dur, relleno)
     ev, step = build_events(estilo, bpm, relleno, bars)
     total = bars * bar_dur
     wav = salida + ".wav"
