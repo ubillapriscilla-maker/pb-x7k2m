@@ -314,10 +314,18 @@ def _ilumina(img, y0, v, color, glow):
     img.paste(Image.new("RGB", (W0, H0), color), (0, y0), m)
 
 
+ESTUDIO = True
+VIVO_E = dict(crash=(255, 196, 61), ride=(255, 166, 77), hat=(255, 214, 10), snare=(122, 162, 255), t1=(86, 204, 242), t2=(52, 224, 161),
+              t3=(176, 140, 255), kick=(255, 92, 135))
+
+
 def dibujar(img, y0, tema, col, brillo, hat_abierto, bombo_abajo, fuente):
     c = _construir()
     d = ImageDraw.Draw(img)
     b = lambda v: brillo.get(v, 0.0)
+    if ESTUDIO:
+        import studio
+        esc = studio.escena(); img.paste(esc, (0, y0 - 30), esc)
     _pegar(img, c["base"], 0, y0)
     _pegar(img, c["mazo"][bool(bombo_abajo)], 0, y0)
     _pegar(img, c["pedal_hat"][not hat_abierto], 0, y0)
@@ -337,10 +345,12 @@ def dibujar(img, y0, tema, col, brillo, hat_abierto, bombo_abajo, fuente):
            "t3": (770, 250), "kick": (490, 325)}
     for v, (x, y) in pos.items():
         on = b(v) > 0.3 or (v == "hat" and b("ohat") > 0.3) or (v == "snare" and b("aro") > 0.3)
-        apagado = (206, 212, 220) if v == "kick" else tema["mut"]
-        d.text((x, y + y0), ETIQ[v], font=fuente, fill=(255, 255, 255) if (on and v == "kick") else (col.get(v, tema["txt"]) if on else apagado))
-    d.text((P_HAT_X + 44, y0 + 532), "Pedal hi-hat", font=fuente, fill=tema["mut"])
-    d.text((PIEZAS["kick"][0] + 44, y0 + 532), "Pedal bombo", font=fuente, fill=tema["mut"])
+        apagado = (206, 212, 220) if (v == "kick" or ESTUDIO) else tema["mut"]
+        vivo = VIVO_E.get(v, (255, 255, 255)) if ESTUDIO else col.get(v, tema["txt"])
+        d.text((x, y + y0), ETIQ[v], font=fuente, fill=(255, 255, 255) if (on and v == "kick") else (vivo if on else apagado))
+    mu = (196, 204, 216) if ESTUDIO else tema["mut"]
+    d.text((P_HAT_X + 44, y0 + 532), "Pedal hi-hat", font=fuente, fill=mu)
+    d.text((PIEZAS["kick"][0] + 44, y0 + 532), "Pedal bombo", font=fuente, fill=mu)
 
 
 P_HAT_X = PIEZAS["hat"][0]
