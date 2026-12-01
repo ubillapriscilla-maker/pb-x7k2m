@@ -12,7 +12,7 @@ WATERMARK = "@priscillaubillasoriano"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 ORDER = ["crash", "ride", "hat", "ohat", "t1", "t2", "t3", "snare", "kick", "aro"]  # orden de colores del tema
 ORDER_VIS = ["crash", "ride", "hat", "ohat", "t1", "t2", "t3", "aro", "snare", "kick"]  # orden de filas en pantalla
-ETIQ2 = {"hat": ("Hi-hat", "cerrado"), "ohat": ("Hi-hat", "abierto"), "t3": ("Tom", "de piso")}
+ETIQ2 = {"hat": ("Hi-hat", "cerrado"), "ohat": ("Hi-hat", "abierto")}
 
 
 def etiqueta(d, x, y, v, font, fill, centro=False, simple=False):
@@ -217,34 +217,43 @@ VOICES = {"kick": (s_kick, .35, .55), "snare": (s_snare, .3, .5), "hat": (s_hat,
 
 
 # ---------------------------------------------------------------- construccion del video (eventos)
-def build_events(estilo, bpm, relleno, bars):
+def fase_relleno(oculto, cada=4):
+    """Compas (dentro de cada 4) donde cae el relleno: el ultimo, o el primero si va bajo la portada."""
+    return 0 if oculto else cada - 1
+
+
+def build_events(estilo, bpm, relleno, bars, oculto=False, cada=4):
+    """Relleno al final de cada 4 compases (crash al volver). Con oculto=True el redoble cae al final del PRIMER compas
+    (tiempos 3-4 o tiempo 4), que va tapado por la portada: el compas 2 arranca con el crash ya a la vista y el loop queda cuadrado."""
     st = ESTILOS_TODOS[estilo]; rl = RELLENOS[relleno]
     step = 60.0 / bpm / 4
     ev = []  # (tiempo, voz, ganancia, paso, compas, mano)
+    fase = fase_relleno(oculto, cada)
     for b in range(bars):
-        es_relleno = relleno != "ninguno" and b % 4 == 3
-        tras_relleno = relleno != "ninguno" and (b % 4 == 0)
-        for voz, s in st["hits"].items():
-            if len(s) == 32:  # patron de 2 compases
-                s = s[(b % 2) * 16:(b % 2) * 16 + 16]
-            for i, ch in enumerate(s):
+        hay = relleno != "ninguno"
+        al_final = hay and b % cada == fase
+        tras_relleno = hay and b % cada == (fase + 1) % cada
+        for voz, sp in st["hits"].items():
+            if len(sp) == 32:  # patron de 2 compases
+                sp = sp[(b % 2) * 16:(b % 2) * 16 + 16]
+            for i, ch in enumerate(sp):
                 if ch == "-":
                     continue
-                if es_relleno and i >= rl["inicio"] and voz != "crash":
+                if al_final and i >= rl["inicio"] and voz != "crash":
                     continue
                 g = 1.0 if i % 4 == 0 else (0.8 if i % 2 == 0 else 0.6) if voz in ("hat", "ride") else 1.0
                 if i in st.get("suave", {}).get(voz, ()):
                     g *= 0.5
                 mano0 = st["manos"][i] if voz == "snare" and st.get("manos") else ""
                 ev.append((((b * 16) + i) * step, voz, g, i, b, mano0))
-        if es_relleno:
-            for voz, s in rl["hits"].items():
-                for j, ch in enumerate(s):
+        if al_final:
+            for voz, sp in rl["hits"].items():
+                for j, ch in enumerate(sp):
                     if ch != "-":
                         mano = rl["stick"][j] if (voz == "snare" or rl.get("manos_todas")) and j < len(rl["stick"]) else ""
                         if relleno in ("paradiddle_toms", "redoble_toms") and voz != "snare":
                             mano = ""
-                        ev.append((((b * 16) + rl["inicio"] + j) * step, voz, 1.0, rl["inicio"] + j, b, mano))
+                        ev.append((((b * 16) + rl["inicio"] + j) * step, voz, (rl["gains"][j] if rl.get("gains") else 1.0), rl["inicio"] + j, b, mano))
         if tras_relleno:
             ev.append((b * 16 * step, "crash", 1.0, 0, b, ""))
     return ev, step
@@ -296,8 +305,11 @@ def _envuelve(d, texto, tam, max_w, max_lineas, minimo=36):
         tam -= 4
 
 
-def _hook(d, fr, cfg, tema, titulo, bpm, t, f_big, f_sm, f_xs, compacto=False):
+def _hook(d, fr, cfg, tema, titulo, bpm, t, f_big, f_sm, f_xs, compacto=False, hook_t=None):
     """Portada de pantalla completa de los primeros segundos. No toca audio ni duración."""
+    if cfg.get("visual2"):
+        import visual2
+        return visual2.portada(d, fr, cfg, tema, titulo, bpm, t, f_big, f_sm, f_xs, compacto, HOOK_T if hook_t is None else hook_t, FADE_T)
     nombre = ESTILOS_TODOS[cfg["estilo"]]["nombre"]
     a, b = cfg.get("hook") or HOOKS[cfg["nivel"]]
     b = b.replace("{n}", nombre)
@@ -318,7 +330,8 @@ def _hook(d, fr, cfg, tema, titulo, bpm, t, f_big, f_sm, f_xs, compacto=False):
         od.text((x0, y), l, font=f2, fill=tema["mut"]); y += h2
     y += 30
     od.text((x0, y), f"{bpm} BPM  ·  tócalo conmigo", font=f3, fill=tema["txt"])
-    alfa = 1.0 if t < HOOK_T - FADE_T else max(0.0, (HOOK_T - t) / FADE_T)
+    ht = HOOK_T if hook_t is None else hook_t
+    alfa = 1.0 if t < ht - FADE_T else max(0.0, (ht - t) / FADE_T)
     fr.paste(Image.blend(fr, ov, alfa) if alfa < 1.0 else ov)
 
 
@@ -343,10 +356,10 @@ DUR_MAX = 28.0   # 30 nov 2026: Shorts de 20 a 28 s (los de 32-33 s retenian peo
 DUR_MIN = 20.0
 
 
-def bars_loop(bar_dur, relleno):
+def bars_loop(bar_dur, relleno, cada=4):
     """Compases del Short: multiplos de 2 (el patron dura 2 compases) y total entre DUR_MIN y DUR_MAX.
     Con relleno cada 4 compases el total debe ser multiplo de 4 si cabe; si no cabe, se usan 2 compases menos."""
-    paso = 4 if relleno != "ninguno" else 2
+    paso = cada if relleno != "ninguno" else 2
     n = int(DUR_MAX // bar_dur) // paso * paso
     if n * bar_dur < DUR_MIN:                       # muy lento: el minimo de compases que respete el patron
         n = int(math.ceil(DUR_MIN / bar_dur / 2)) * 2
@@ -359,9 +372,14 @@ def render(cfg, salida):
     """cfg: estilo, bpm, relleno, tema, diseno ('grilla'|'cayendo'), nivel, bars(opc)"""
     estilo, bpm, relleno = cfg["estilo"], cfg["bpm"], cfg["relleno"]
     tema = TEMAS[cfg["tema"]]
+    if cfg.get("visual2"):
+        tema = dict(tema, acc=(52, 84, 200))
     bar_dur = 4 * 60.0 / bpm
-    bars = cfg.get("bars") or bars_loop(bar_dur, relleno)
-    ev, step = build_events(estilo, bpm, relleno, bars)
+    cada = int(cfg.get("relleno_cada", 4))
+    bars = cfg.get("bars") or bars_loop(bar_dur, relleno, cada)
+    oculto = bool(cfg.get("redoble_oculto"))
+    ev, step = build_events(estilo, bpm, relleno, bars, oculto, cada)
+    hook_t = bar_dur if oculto else HOOK_T       # con redoble oculto la portada dura justo el primer compas
     total = bars * bar_dur
     wav = salida + ".wav"
     if cfg.get("banda"):  # batería grabada + banda por estilo, compuestas juntas para este video (desde 26 nov 2026)
@@ -439,7 +457,7 @@ def render(cfg, salida):
         gs = int(t / step); b = gs // 16; cur = gs % 16
         fase = (t % step) / step
         fr = bg.copy(); d = ImageDraw.Draw(fr)
-        es_rel = relleno != "ninguno" and b % 4 == 3
+        es_rel = relleno != "ninguno" and b % cada == fase_relleno(oculto, cada)
         if con_kit:
             d.text((40, 28), f"BATERÍA · NIVEL {cfg['nivel']}  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}", font=f_xs, fill=tema["acc"])
             d.text((40, 70), titulo, font=f_big_k, fill=tema["txt"])
@@ -454,23 +472,19 @@ def render(cfg, salida):
                     br[v_] = max(0.0, 1 - (t - ts_[j]) / 0.22) if t >= ts_[j] - 0.01 else 0.0
             j = bisect.bisect_right(hh_t, t + 0.01) - 1
             abierto = j >= 0 and hh_v[j] == "ohat"
-            KIT.dibujar(fr, 180, tema, col, br, abierto, br.get("kick", 0) > 0.45, f_kit)
+            if cfg.get("visual2"):
+                import kit2
+                kit2.dibujar(fr, 180, tema, col, br, abierto, br.get("kick", 0) > 0.45, f_kit)
+            else:
+                KIT.dibujar(fr, 180, tema, col, br, abierto, br.get("kick", 0) > 0.45, f_kit)
             d = ImageDraw.Draw(fr)
-            if relleno != "ninguno":
-                proximo = (b % 4 == 3)
-                txt = ("Relleno: " + rl["nombre"]) if proximo else ("Siguiente relleno: " + rl["nombre"])
-                d.text((40, 742 if rudi else 752), txt, font=f_xs, fill=tema["acc"] if proximo else tema["mut"])
         else:
             d.text((60, 90), f"BATERÍA  ·  NIVEL {cfg['nivel']}", font=f_sm, fill=tema["acc"])
             d.text((60, 160), titulo, font=f_big, fill=tema["txt"])
             if variacion:
                 d.text((60, 245), variacion, font=f_var, fill=tema["acc"])
             d.text((60, 300 if variacion else 280), f"{bpm} BPM   |   Compás {b + 1} de {bars}", font=f_sm, fill=tema["mut"])
-            if relleno != "ninguno":
-                proximo = (b % 4 == 3)
-                txt = ("Relleno: " + rl["nombre"]) if proximo else ("Siguiente relleno: " + rl["nombre"])
-                d.text((60, 375 if variacion else 360), txt, font=f_xs, fill=tema["acc"] if proximo else tema["mut"])
-            else:
+            if relleno == "ninguno":
                 d.text((60, 375 if variacion else 360), "Ritmo constante: repítelo sin parar", font=f_xs, fill=tema["mut"])
         if cfg["diseno"] == "grilla":
             for s in range(16):
@@ -498,6 +512,11 @@ def render(cfg, salida):
                     mw = d.textlength(mano, font=f_xs)
                     d.text((cx - mw / 2, y + 26), mano, font=f_xs, fill=tema["txt"])
         elif cfg["diseno"] == "tablatura":
+            tt, ctab = tema, col
+            if cfg.get("visual2"):
+                tt = dict(tema, lane=(24, 28, 38), bot=(48, 54, 68), mut=(122, 134, 160), txt=(240, 244, 251))
+                ctab = dict(zip(ORDER, [(255, 196, 61), (255, 166, 77), (255, 214, 10), (176, 232, 84), (86, 204, 242),
+                                        (52, 224, 161), (176, 140, 255), (122, 162, 255), (255, 92, 135), (122, 162, 255)]))
             # dos compases completos, quietos, de izquierda a derecha; solo se marca la nota que suena
             tx0, tx1 = 230, 1030; tc = (tx1 - tx0) / 16
             if con_kit:
@@ -513,24 +532,27 @@ def render(cfg, salida):
                 ex = _extra if con_kit else 0
                 y0 = ty + k2 * (bh * nrows + gap + ex)
                 y1 = y0 + bh * nrows
-                d.rounded_rectangle([30, y0 - 80, (945 if con_kit else W - 30), y1 + 20 + ex], radius=20, fill=tema["lane"])
-                d.text((50, y0 - 66), f"Comp. {bb + 1}", font=f_xs, fill=tema["mut"])
+                d.rounded_rectangle([30, y0 - 80, (945 if con_kit else W - 30), y1 + 20 + ex], radius=20, fill=tt["lane"])
+                d.text((50, y0 - 66), f"Comp. {bb + 1}", font=f_xs, fill=tt["mut"])
                 for s_ in range(17):
                     x = tx0 + tc * s_
-                    d.line([x, y0 - 6, x, y1], fill=tema["mut"] if s_ % 4 == 0 else tema["bot"], width=4 if s_ % 4 == 0 else 2)
+                    d.line([x, y0 - 6, x, y1], fill=tt["mut"] if s_ % 4 == 0 else tt["bot"], width=4 if s_ % 4 == 0 else 2)
                 for s_ in range(16):
                     cx = tx0 + tc * s_ + tc / 2
                     big = s_ % 4 == 0
                     lw = d.textlength(labels16[s_], font=f_sm if big else f_xs)
                     d.text((cx - lw / 2, y0 - 62 + (0 if big else 6)), labels16[s_], font=f_sm if big else f_xs,
-                           fill=tema["txt"] if big else tema["mut"])
+                           fill=tt["txt"] if big else tt["mut"])
                 for r, v in enumerate(usadas):
                     y = y0 + r * bh + bh / 2
                     if con_kit and ("ohat" in usadas or (rudi and bh < 40)):
-                        etiqueta(d, 40, y - 14, v, f_lbl, col[v], simple="ohat" not in usadas)
+                        if cfg.get("visual2") and v in ("hat", "ohat") and "ohat" in usadas:
+                            d.text((40, y - 14), "Hat cerrado" if v == "hat" else "Hat abierto", font=f_lbl, fill=ctab[v])
+                        else:
+                            etiqueta(d, 40, y - 14, v, f_lbl, ctab[v], simple="ohat" not in usadas)
                     else:
-                        etiqueta(d, 50, y - 18, v, f_xs, col[v], simple=con_kit and "ohat" not in usadas)
-                    d.line([tx0, y, tx1, y], fill=tema["bot"], width=3)
+                        etiqueta(d, 50, y - 18, v, f_xs, ctab[v], simple=con_kit and "ohat" not in usadas)
+                    d.line([tx0, y, tx1, y], fill=tt["bot"], width=3)
                 for (te, v, g, i, b2, mano) in evs:
                     if b2 != bb:
                         continue
@@ -539,20 +561,22 @@ def render(cfg, salida):
                     rad = 11 if v in ("hat", "ride") else 15
                     if con_kit:
                         rad = 12 if (rudi and usa_manos) else int(round(rad * _esc))  # rudimentos: puntos chicos, con aire entre notas
+                    if g < 0.45:
+                        rad = int(rad * 0.62)   # nota suave (sin acento): punto mas chico
                     rad0 = rad
                     ab = bb * 16 + i
                     if ab == gs:
                         rad += int((9 if (con_kit and rudi) else 14) * (1 - fase))
-                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=tema["txt"])
+                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=tt["txt"])
                         rad -= 5
-                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=col[v])
+                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=ctab[v])
                     elif ab < gs:
-                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=col[v])
+                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=ctab[v])
                     else:
-                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], outline=col[v], width=3)
+                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], outline=ctab[v], width=3)
                     if mano:
                         mw = d.textlength(mano, font=f_xs)
-                        d.text((cx - mw / 2, (y1 + 2) if (con_kit and rudi) else (y + 16)), mano, font=f_xs, fill=tema["txt"])
+                        d.text((cx - mw / 2, (y1 + 2) if (con_kit and rudi) else (y + 16)), mano, font=f_xs, fill=tt["txt"])
         else:
             d.rounded_rectangle([40, top_y - 10, W - 40, line_y + 60], radius=24, fill=tema["lane"])
             for r, v in enumerate(usadas):
@@ -598,8 +622,8 @@ def render(cfg, salida):
             d.text((60, 1810), WATERMARK, font=f_xs, fill=tema["mut"])
         if usa_manos:
             leyenda_manos(d, 940 if con_kit else W - 40, fin_tab + 14 if con_kit else 1490, tema, f_xs)
-        if t < HOOK_T:  # el gancho va al final para tapar TODO (textos de abajo y leyenda incluidos)
-            _hook(d, fr, cfg, tema, titulo, bpm, t, f_big, f_sm, f_xs, compacto=con_kit)
+        if t < hook_t:  # el gancho va al final para tapar TODO (textos de abajo y leyenda incluidos)
+            _hook(d, fr, cfg, tema, titulo, bpm, t, f_big, f_sm, f_xs, compacto=con_kit, hook_t=hook_t)
         p.stdin.write(fr.tobytes())
     p.stdin.close(); p.wait()
     import os
