@@ -307,7 +307,7 @@ def _envuelve(d, texto, tam, max_w, max_lineas, minimo=36):
 
 def _hook(d, fr, cfg, tema, titulo, bpm, t, f_big, f_sm, f_xs, compacto=False, hook_t=None):
     """Portada de pantalla completa de los primeros segundos. No toca audio ni duración."""
-    if cfg.get("visual2"):
+    if cfg.get("visual2", True):
         import visual2
         return visual2.portada(d, fr, cfg, tema, titulo, bpm, t, f_big, f_sm, f_xs, compacto, HOOK_T if hook_t is None else hook_t, FADE_T)
     nombre = ESTILOS_TODOS[cfg["estilo"]]["nombre"]
@@ -372,7 +372,7 @@ def render(cfg, salida):
     """cfg: estilo, bpm, relleno, tema, diseno ('grilla'|'cayendo'), nivel, bars(opc)"""
     estilo, bpm, relleno = cfg["estilo"], cfg["bpm"], cfg["relleno"]
     tema = TEMAS[cfg["tema"]]
-    if cfg.get("visual2"):
+    if cfg.get("visual2", True):
         tema = dict(tema, acc=(52, 84, 200))
     bar_dur = 4 * 60.0 / bpm
     cada = int(cfg.get("relleno_cada", 4))
@@ -472,7 +472,7 @@ def render(cfg, salida):
                     br[v_] = max(0.0, 1 - (t - ts_[j]) / 0.22) if t >= ts_[j] - 0.01 else 0.0
             j = bisect.bisect_right(hh_t, t + 0.01) - 1
             abierto = j >= 0 and hh_v[j] == "ohat"
-            if cfg.get("visual2"):
+            if cfg.get("visual2", True):
                 import kit2
                 kit2.dibujar(fr, 180, tema, col, br, abierto, br.get("kick", 0) > 0.45, f_kit)
             else:
@@ -513,7 +513,7 @@ def render(cfg, salida):
                     d.text((cx - mw / 2, y + 26), mano, font=f_xs, fill=tema["txt"])
         elif cfg["diseno"] == "tablatura":
             tt, ctab = tema, col
-            if cfg.get("visual2"):
+            if cfg.get("visual2", True):
                 tt = dict(tema, lane=(24, 28, 38), bot=(48, 54, 68), mut=(122, 134, 160), txt=(240, 244, 251))
                 ctab = dict(zip(ORDER, [(255, 196, 61), (255, 166, 77), (255, 214, 10), (176, 232, 84), (86, 204, 242),
                                         (52, 224, 161), (176, 140, 255), (122, 162, 255), (255, 92, 135), (122, 162, 255)]))
@@ -546,7 +546,7 @@ def render(cfg, salida):
                 for r, v in enumerate(usadas):
                     y = y0 + r * bh + bh / 2
                     if con_kit and ("ohat" in usadas or (rudi and bh < 40)):
-                        if cfg.get("visual2") and v in ("hat", "ohat") and "ohat" in usadas:
+                        if cfg.get("visual2", True) and v in ("hat", "ohat") and "ohat" in usadas:
                             d.text((40, y - 14), "Hat cerrado" if v == "hat" else "Hat abierto", font=f_lbl, fill=ctab[v])
                         else:
                             etiqueta(d, 40, y - 14, v, f_lbl, ctab[v], simple="ohat" not in usadas)
