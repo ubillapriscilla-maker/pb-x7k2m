@@ -461,7 +461,7 @@ def render(cfg, salida):
         fr = bg.copy(); d = ImageDraw.Draw(fr)
         es_rel = relleno != "ninguno" and b % cada == fase_relleno(oculto, cada)
         if con_kit:
-            d.text((40, 28), f"BATERÍA · NIVEL {cfg['nivel']}  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}", font=f_xs, fill=tema["acc"])
+            d.text((40, 28), f"BATERÍA  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}", font=f_xs, fill=tema["acc"])
             d.text((40, 70), titulo, font=f_big_k, fill=tema["txt"])
             if variacion:
                 d.text((40, 70 + f_big_k.size + 8), variacion, font=f_var, fill=tema["acc"])
@@ -481,7 +481,7 @@ def render(cfg, salida):
                 KIT.dibujar(fr, 180, tema, col, br, abierto, br.get("kick", 0) > 0.45, f_kit)
             d = ImageDraw.Draw(fr)
         else:
-            d.text((60, 90), f"BATERÍA  ·  NIVEL {cfg['nivel']}", font=f_sm, fill=tema["acc"])
+            d.text((60, 90), "BATERÍA", font=f_sm, fill=tema["acc"])
             d.text((60, 160), titulo, font=f_big, fill=tema["txt"])
             if variacion:
                 d.text((60, 245), variacion, font=f_var, fill=tema["acc"])

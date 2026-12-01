@@ -49,7 +49,7 @@ def _imagen(cfg, tema, bpm):
     f1, l1 = D._envuelve(d, a, 118, x1 - x0, 3)
     f2, l2 = D._envuelve(d, b, 56, x1 - x0, 3, 38)
     # etiqueta superior
-    _pill(d, x0, 190, f"CURSO DE BATERÍA  ·  NIVEL {cfg['nivel']}", f_chip, relleno=oscuro)
+    _pill(d, x0, 190, "CURSO DE BATERÍA", f_chip, relleno=oscuro)
     y = 320
     h1 = int(f1.size * 1.1)
     for l in l1:
