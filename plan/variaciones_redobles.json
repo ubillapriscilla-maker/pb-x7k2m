@@ -1,0 +1,2901 @@
+[
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-01",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-02",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-03",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "baja",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-04",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "baja",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-05",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "snare",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-06",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-07",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "snare",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-08",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-09",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-10",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-11",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-12",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-13",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-14",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-15",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-16",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-17",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-18",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-19",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-20",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-21",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-22",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-23",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-24",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-25",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-26",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-27",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-28",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-29",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-30",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "snare",
+   "snare",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-31",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-32",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "snare",
+   "snare",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-33",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-34",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-35",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-36",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "snare",
+   "snare",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-37",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-38",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-39",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-40",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "sube y vuelve",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-41",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "quieto",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-42",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "quieto",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-43",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "quieto",
+  "mano": "RRLLRRLL",
+  "gains": null,
+  "codigo": "GD-44",
+  "grupo": "Golpe doble (RRLL RRLL)",
+  "sub": "Video de hoy: redoble con golpe doble",
+  "stick": "RRLLRRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-01",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-02",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-03",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "baja",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-04",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "baja",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-05",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-06",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-07",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-08",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-09",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-10",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-11",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-12",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-13",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-14",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-15",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-16",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-17",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-18",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-19",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "t1",
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-20",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-21",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-22",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-23",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-24",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-25",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "snare",
+   "snare",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-26",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-27",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-28",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-29",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-30",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-31",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-32",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-33",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-34",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-35",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-36",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-37",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-38",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-39",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-40",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "snare",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-41",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-42",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-43",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t1",
+   "t1"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-44",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t2",
+   "t2"
+  ],
+  "forma": "baja y vuelve",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-45",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "quieto",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-46",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "quieto",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-47",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "quieto",
+  "mano": "RLRRLRLL",
+  "gains": null,
+  "codigo": "PD-48",
+  "grupo": "Paradiddle (RLRR LRLL)",
+  "sub": "Video de hoy: redoble con paradiddle sobre pop",
+  "stick": "RLRRLRLL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RLLRLRRL",
+  "gains": null,
+  "codigo": "PI-01",
+  "grupo": "Paradiddle invertido (RLLR LRRL)",
+  "sub": "Para la serie de paradiddle",
+  "stick": "RLLRLRRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": "RLLRLRRL",
+  "gains": null,
+  "codigo": "PI-02",
+  "grupo": "Paradiddle invertido (RLLR LRRL)",
+  "sub": "Para la serie de paradiddle",
+  "stick": "RLLRLRRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RLLRLRRL",
+  "gains": null,
+  "codigo": "PI-03",
+  "grupo": "Paradiddle invertido (RLLR LRRL)",
+  "sub": "Para la serie de paradiddle",
+  "stick": "RLLRLRRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "sube",
+  "mano": "RLLRLRRL",
+  "gains": null,
+  "codigo": "PI-04",
+  "grupo": "Paradiddle invertido (RLLR LRRL)",
+  "sub": "Para la serie de paradiddle",
+  "stick": "RLLRLRRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "sube",
+  "mano": "RLLRLRRL",
+  "gains": null,
+  "codigo": "PI-05",
+  "grupo": "Paradiddle invertido (RLLR LRRL)",
+  "sub": "Para la serie de paradiddle",
+  "stick": "RLLRLRRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1",
+   "t1"
+  ],
+  "forma": "quieto",
+  "mano": "RLLRLRRL",
+  "gains": null,
+  "codigo": "PI-06",
+  "grupo": "Paradiddle invertido (RLLR LRRL)",
+  "sub": "Para la serie de paradiddle",
+  "stick": "RLLRLRRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2",
+   "t2"
+  ],
+  "forma": "quieto",
+  "mano": "RLLRLRRL",
+  "gains": null,
+  "codigo": "PI-07",
+  "grupo": "Paradiddle invertido (RLLR LRRL)",
+  "sub": "Para la serie de paradiddle",
+  "stick": "RLLRLRRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3",
+   "t3"
+  ],
+  "forma": "quieto",
+  "mano": "RLLRLRRL",
+  "gains": null,
+  "codigo": "PI-08",
+  "grupo": "Paradiddle invertido (RLLR LRRL)",
+  "sub": "Para la serie de paradiddle",
+  "stick": "RLLRLRRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "snare",
+   "t2",
+   "snare"
+  ],
+  "forma": "baja",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-01",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "snare",
+   "t3",
+   "snare"
+  ],
+  "forma": "baja",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-02",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "snare",
+   "t2",
+   "snare"
+  ],
+  "forma": "baja",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-03",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "snare",
+   "t3",
+   "snare"
+  ],
+  "forma": "baja",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-04",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "t3",
+   "snare",
+   "t3",
+   "snare"
+  ],
+  "forma": "baja",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-05",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "snare",
+   "t3",
+   "snare"
+  ],
+  "forma": "baja",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-06",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "t3",
+   "snare",
+   "t3",
+   "snare"
+  ],
+  "forma": "baja",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-07",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "snare",
+   "t1",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-08",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "snare",
+   "t1",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-09",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "snare",
+   "t1",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-10",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "snare",
+   "t1",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-11",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "snare",
+   "t2",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-12",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "snare",
+   "snare",
+   "snare",
+   "t3",
+   "snare",
+   "t1",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-13",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "snare",
+   "snare",
+   "snare",
+   "t3",
+   "snare",
+   "t2",
+   "snare"
+  ],
+  "forma": "sube",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-14",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "snare",
+   "t1",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-15",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "t3",
+   "snare",
+   "t1",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-16",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "t3",
+   "snare",
+   "t2",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-17",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "t3",
+   "snare",
+   "t1",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-18",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "t3",
+   "snare",
+   "t2",
+   "snare"
+  ],
+  "forma": "baja y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-19",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "snare",
+   "t2",
+   "snare"
+  ],
+  "forma": "sube y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-20",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "snare",
+   "t3",
+   "snare"
+  ],
+  "forma": "sube y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-21",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "snare",
+   "t2",
+   "snare"
+  ],
+  "forma": "sube y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-22",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "snare",
+   "t3",
+   "snare"
+  ],
+  "forma": "sube y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-23",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "snare",
+   "t3",
+   "snare"
+  ],
+  "forma": "sube y vuelve",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-24",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t1",
+   "snare",
+   "snare",
+   "snare",
+   "t1",
+   "snare",
+   "t1",
+   "snare"
+  ],
+  "forma": "un solo tom",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-25",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t2",
+   "snare",
+   "snare",
+   "snare",
+   "t2",
+   "snare",
+   "t2",
+   "snare"
+  ],
+  "forma": "un solo tom",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-26",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ },
+ {
+  "seq": [
+   "t3",
+   "snare",
+   "snare",
+   "snare",
+   "t3",
+   "snare",
+   "t3",
+   "snare"
+  ],
+  "forma": "un solo tom",
+  "mano": [
+   "R",
+   "L",
+   "L",
+   "L",
+   "R",
+   "L",
+   "R",
+   "L"
+  ],
+  "gains": [
+   1.0,
+   0.38,
+   0.38,
+   0.38,
+   1.0,
+   0.38,
+   1.0,
+   0.38
+  ],
+  "codigo": "AC-27",
+  "grupo": "Acentos A + I, la derecha marca los acentos",
+  "sub": "Video de hoy: acentos que bajan por los toms",
+  "stick": "RLLLRLRL"
+ }
+]
