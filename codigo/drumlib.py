@@ -222,7 +222,7 @@ def fase_relleno(oculto, cada=4):
     return 0 if oculto else cada - 1
 
 
-def build_events(estilo, bpm, relleno, bars, oculto=False, cada=4):
+def build_events(estilo, bpm, relleno, bars, oculto=False, cada=4, seq=None):
     """Relleno al final de cada 4 compases (crash al volver). Con oculto=True el redoble cae al final del PRIMER compas
     (tiempos 3-4 o tiempo 4), que va tapado por la portada: el compas 2 arranca con el crash ya a la vista y el loop queda cuadrado."""
     st = ESTILOS_TODOS[estilo]; rl = RELLENOS[relleno]
@@ -230,6 +230,8 @@ def build_events(estilo, bpm, relleno, bars, oculto=False, cada=4):
     ev = []  # (tiempo, voz, ganancia, paso, compas, mano)
     fase = fase_relleno(oculto, cada)
     for b in range(bars):
+        if seq:
+            relleno = seq[(b // cada) % len(seq)]; rl = RELLENOS[relleno]
         hay = relleno != "ninguno"
         al_final = hay and b % cada == fase
         tras_relleno = hay and b % cada == (fase + 1) % cada
@@ -378,7 +380,7 @@ def render(cfg, salida):
     cada = int(cfg.get("relleno_cada", 4))
     bars = cfg.get("bars") or bars_loop(bar_dur, relleno, cada)
     oculto = bool(cfg.get("redoble_oculto"))
-    ev, step = build_events(estilo, bpm, relleno, bars, oculto, cada)
+    ev, step = build_events(estilo, bpm, relleno, bars, oculto, cada, cfg.get("rellenos_seq"))
     hook_t = bar_dur if oculto else HOOK_T       # con redoble oculto la portada dura justo el primer compas
     total = bars * bar_dur
     wav = salida + ".wav"
