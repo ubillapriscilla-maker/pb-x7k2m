@@ -36,14 +36,24 @@ def _tubo(d, p0, p1, w=6):
 
 
 def _tripode(d, x, yu, yp, abre):
+    """Trípode doble refuerzo: patas, tirantes al tubo, abrazadera con tornillo y pies de goma."""
     for dx, ex in ((-abre, 0), (abre, 0), (abre * .25, 8)):
         _tubo(d, (x, yu), (x + dx, yp + ex), 5)
-        d.ellipse([(x + dx - 9) * S, (yp + ex - 4) * S, (x + dx + 9) * S, (yp + ex + 5) * S], fill=(28, 30, 34))
-    d.ellipse([(x - 9) * S, (yu - 9) * S, (x + 9) * S, (yu + 9) * S], fill=CROMO, outline=CROMO_D, width=S)
+        _tubo(d, (x, yu + (yp - yu) * .45), (x + dx * .55, yp + ex - 4), 3)
+        d.rounded_rectangle([(x + dx - 10) * S, (yp + ex - 4) * S, (x + dx + 10) * S, (yp + ex + 6) * S], radius=4 * S, fill=(26, 27, 30))
+    d.rounded_rectangle([(x - 9) * S, (yu - 8) * S, (x + 9) * S, (yu + 8) * S], radius=3 * S, fill=CROMO, outline=CROMO_D, width=S)
+    d.ellipse([(x + 8) * S, (yu - 4) * S, (x + 16) * S, (yu + 4) * S], fill=CROMO_L, outline=CROMO_D, width=S)
+
+
+def _rotula(d, x, y):
+    """Articulación cromada con tornillo mariposa (soportes de platillos y toms)."""
+    d.ellipse([(x - 8) * S, (y - 8) * S, (x + 8) * S, (y + 8) * S], fill=CROMO, outline=CROMO_D, width=S)
+    d.ellipse([(x - 4) * S, (y - 5) * S, (x + 1) * S, (y)] if False else [(x - 4) * S, (y - 5) * S, (x + 1) * S, (y - 1) * S], fill=CROMO_L)
+    d.polygon([((x + 7) * S, (y - 2) * S), ((x + 17) * S, (y - 8) * S), ((x + 17) * S, (y + 4) * S)], fill=CROMO_L, outline=CROMO_D)
 
 
 def _casco(layer, cx, cy, rx, ry, alto):
-    """Casco cilíndrico con luz de costado y dos brillos verticales."""
+    """Casco negro con chispa metálica, aro inferior cromado, orejas largas y tirantes de afinación arriba y abajo."""
     x0, x1 = int((cx - rx) * S), int((cx + rx) * S)
     yt, yb = int(cy * S), int((cy + alto + ry) * S)
     w, h = x1 - x0, yb - yt
@@ -53,14 +63,32 @@ def _casco(layer, cx, cy, rx, ry, alto):
     t = np.linspace(0, 1, w)[None, :].repeat(h, 0)
     f = 0.30 + 0.95 * np.exp(-((t - .27) / .06) ** 2) + 0.40 * np.exp(-((t - .70) / .10) ** 2) - 0.55 * np.abs(2 * t - 1) ** 3
     yy = np.linspace(0, 1, h)[:, None].repeat(w, 1)
-    f = f * (1 - 0.35 * np.clip((yy - 0.7) / 0.3, 0, 1))          # se oscurece hacia abajo
-    arr = _lerp(GRAFITO[0], GRAFITO[1], f)
+    f = f * (1 - 0.35 * np.clip((yy - 0.7) / 0.3, 0, 1))
+    rng = np.random.default_rng(int(cx * 7 + cy))
+    chispa = (rng.random((h, w)) > 0.985) * rng.random((h, w)) * 0.55
+    arr = _lerp(GRAFITO[0], GRAFITO[1], f + chispa)
     _paste_arr(layer, arr, m, x0, yt)
     d = ImageDraw.Draw(layer)
-    for tt in (.17, .38, .62, .83):                                 # tornillos/orejas cromadas
-        lx = (cx - rx + tt * 2 * rx) * S
-        d.rounded_rectangle([lx - 7 * S, (cy + alto * .22) * S, lx + 7 * S, (cy + alto * .74) * S], radius=4 * S, fill=CROMO, outline=CROMO_D, width=S)
-        d.rectangle([lx - 3 * S, (cy + alto * .30) * S, lx - 1 * S, (cy + alto * .66) * S], fill=CROMO_L)
+    # aro inferior cromado (sigue la curva de abajo)
+    for k, (c, wd) in enumerate(((CROMO_D, 9), (CROMO, 6), (CROMO_L, 2))):
+        d.arc([(cx - rx - 2) * S, (cy + alto - ry - 4 + k) * S, (cx + rx + 2) * S, (cy + alto + ry - 4 + k) * S], 0, 180, fill=c, width=wd * S)
+    n = 6 if rx > 90 else 5
+    yb_aro = cy + alto - 2
+    for i in range(n):
+        ang = math.pi * (i + 0.5) / n
+        lx = cx - rx * math.cos(ang); prof = math.sin(ang)
+        yo = ry * 0.85 * prof                               # las orejas siguen la curva frontal del casco
+        ya, yb2 = cy + yo + 4, yb_aro + yo
+        lw = max(3, 6 * (0.55 + 0.45 * prof))
+        # tirantes (varillas finas) del aro a la oreja
+        for y1, y2 in ((ya - 2, ya + alto * .22), (yb2 - alto * .22, yb2 + 2)):
+            d.line([lx * S, y1 * S, lx * S, y2 * S], fill=CROMO_L, width=2 * S)
+        # oreja tipo tubo
+        d.rounded_rectangle([(lx - lw) * S, (ya + alto * .22) * S, (lx + lw) * S, (yb2 - alto * .22) * S], radius=int(lw * S),
+                            fill=CROMO, outline=CROMO_D, width=S)
+        d.line([(lx - lw * .35) * S, (ya + alto * .26) * S, (lx - lw * .35) * S, (yb2 - alto * .26) * S], fill=CROMO_L, width=max(1, int(lw * .45 * S)))
+        # cabeza del tornillo en el aro de abajo
+        d.rectangle([(lx - 3) * S, (yb2 + 1) * S, (lx + 3) * S, (yb2 + 5) * S], fill=CROMO_D)
 
 
 def _parche(layer, cx, cy, rx, ry, base=(246, 245, 240)):
@@ -69,6 +97,7 @@ def _parche(layer, cx, cy, rx, ry, base=(246, 245, 240)):
     d.ellipse([(cx - rx - 9) * S, (cy - ry - 5) * S, (cx + rx + 9) * S, (cy + ry + 5) * S], fill=CROMO_D)
     d.ellipse([(cx - rx - 8) * S, (cy - ry - 6) * S, (cx + rx + 8) * S, (cy + ry + 3) * S], fill=CROMO)
     d.ellipse([(cx - rx - 4) * S, (cy - ry - 3) * S, (cx + rx + 4) * S, (cy + ry + 1) * S], fill=CROMO_L)
+    d.ellipse([(cx - rx - 1) * S, (cy - ry - 1) * S, (cx + rx + 1) * S, (cy + ry) * S], fill=CROMO_D)
     # parche con degradé suave y anillo de tensión
     n = 14
     for k in range(n):
@@ -77,31 +106,46 @@ def _parche(layer, cx, cy, rx, ry, base=(246, 245, 240)):
         d.ellipse([(cx - rx * a) * S, (cy - ry * a) * S, (cx + rx * a) * S, (cy + ry * a) * S], fill=c)
     d.ellipse([(cx - rx * .78) * S, (cy - ry * .78) * S, (cx + rx * .78) * S, (cy + ry * .78) * S], outline=(206, 205, 199), width=2 * S)
     d.ellipse([(cx - rx * .30) * S, (cy - ry * .34) * S, (cx + rx * .30) * S, (cy + ry * .26) * S], outline=(214, 213, 208), width=S)
+    n = 10 if rx > 90 else 8                                   # tornillos de afinación alrededor del aro
+    for i in range(n):
+        a = 2 * math.pi * (i + .5) / n
+        bx, by = cx + (rx + 6) * math.cos(a), cy + (ry + 3) * math.sin(a)
+        if math.sin(a) < -0.2:
+            d.ellipse([(bx - 3) * S, (by - 2) * S, (bx + 3) * S, (by + 2) * S], fill=CROMO_D)
+        else:
+            d.rectangle([(bx - 4) * S, (by - 3) * S, (bx + 4) * S, (by + 4) * S], fill=CROMO_L, outline=CROMO_D, width=S)
 
 
 def _platillo(layer, cx, cy, rx, ry, tono=1.0):
-    """Platillo de latón torneado: anillos finos, brillo direccional y campana."""
+    """Platillo de bronce pulido: degradé suave con reflejo ancho, torneado muy fino, campana, fieltro y mariposa."""
     pad = 8
     x0, y0 = int((cx - rx - pad) * S), int((cy - ry - pad) * S)
     w, h = int((2 * rx + 2 * pad) * S), int((2 * ry + 2 * pad) * S + 10 * S)
     yy, xx = np.mgrid[0:h, 0:w]
     ex, ey = (xx - w / 2) / (rx * S), (yy - (h - 10 * S) / 2) / (ry * S)
     r = np.sqrt(ex ** 2 + ey ** 2); th = np.arctan2(ey, ex)
-    b = 0.52 + 0.14 * np.sin(r * 130) + 0.12 * np.sin(r * 47 + 1.3) + 0.26 * np.cos(th - 0.9) * np.clip(r, 0, 1)
-    b += 0.55 * np.exp(-(r / 0.20) ** 2)                                # campana brillante
-    b -= 0.45 * np.clip((r - 0.9) / 0.1, 0, 1)                          # canto más oscuro
-    arr = _lerp(np.array(LATON[0]) * tono, LATON[1], b)
+    b = 0.50 + 0.30 * np.cos(th + 2.2) * np.clip(r * 1.3, 0, 1)            # reflejo ancho que da la vuelta
+    b += 0.22 * np.exp(-((th + 2.2) / 0.35) ** 2) * np.clip(r, 0, 1)       # brillo de la luz
+    b += 0.035 * np.sin(r * 260)                                             # torneado fino
+    b -= 0.30 * np.clip((r - 0.92) / 0.08, 0, 1)
+    camp = r < 0.24
+    b = np.where(camp, 0.62 + 0.45 * np.cos(th + 2.2) * (1 - r / 0.24) + 0.25 * (1 - r / 0.24), b)
+    oro = (np.array((128, 88, 26)) * tono, (250, 214, 110))
+    arr = _lerp(oro[0], oro[1], b)
     m = Image.new("L", (w, h), 0); md = ImageDraw.Draw(m)
     md.ellipse([w / 2 - rx * S, (h - 10 * S) / 2 - ry * S, w / 2 + rx * S, (h - 10 * S) / 2 + ry * S], fill=255)
-    # grosor del borde (sombra debajo)
     sh = Image.new("L", (w, h), 0); sd = ImageDraw.Draw(sh)
-    sd.ellipse([w / 2 - rx * S, (h - 10 * S) / 2 - ry * S + 7 * S, w / 2 + rx * S, (h - 10 * S) / 2 + ry * S + 7 * S], fill=255)
-    layer.paste(Image.new("RGB", (w, h), (92, 66, 26)), (x0, y0), sh)
+    sd.ellipse([w / 2 - rx * S, (h - 10 * S) / 2 - ry * S + 5 * S, w / 2 + rx * S, (h - 10 * S) / 2 + ry * S + 5 * S], fill=255)
+    layer.paste(Image.new("RGB", (w, h), (104, 72, 20)), (x0, y0), sh)
     _paste_arr(layer, arr, m, x0, y0)
     d = ImageDraw.Draw(layer)
     cxs, cys = cx * S, cy * S
-    d.ellipse([cxs - rx * .20 * S, cys - ry * .45 * S, cxs + rx * .20 * S, cys + ry * .35 * S], outline=(118, 84, 34), width=S)
-    d.ellipse([cxs - 5 * S, cys - 6 * S, cxs + 5 * S, cys + 4 * S], fill=CROMO_D)
+    d.ellipse([cxs - rx * .24 * S, cys - ry * .24 * S, cxs + rx * .24 * S, cys + ry * .24 * S], outline=(150, 108, 40), width=S)
+    # fieltro negro, arandela y mariposa cromada
+    d.ellipse([cxs - 8 * S, cys - 9 * S, cxs + 8 * S, cys - 1 * S], fill=(24, 24, 26))
+    d.rectangle([cxs - 2 * S, cys - 16 * S, cxs + 2 * S, cys - 4 * S], fill=CROMO)
+    d.polygon([(cxs - 2 * S, cys - 13 * S), (cxs - 10 * S, cys - 19 * S), (cxs - 9 * S, cys - 12 * S)], fill=CROMO_L)
+    d.polygon([(cxs + 2 * S, cys - 13 * S), (cxs + 10 * S, cys - 19 * S), (cxs + 9 * S, cys - 12 * S)], fill=CROMO_L)
 
 
 def _sombra(layer, cx, cy, rx, ry, alfa=95):
@@ -180,8 +224,11 @@ def _construir():
         # soportes de platillos y toms
         for v in ("crash", "ride"):
             cx, cy = P(v)[0], P(v)[1]
-            bx = cx + (10 if v == "crash" else -40)
-            _tubo(d, (cx, cy), (bx, 445), 6)
+            bx = cx + (40 if v == "crash" else -60)
+            jy = cy + 70
+            _tubo(d, (bx, jy), (bx, 445), 7)
+            _tubo(d, (bx, jy), (cx, cy + 6), 5)
+            _rotula(d, bx, jy)
             _tripode(d, bx, 445, 505, 34 if v == "crash" else 42)
         # bombo (de frente): aro y parche oscuro con puerto
         n = 22
@@ -201,6 +248,7 @@ def _construir():
         for v in ("t1", "t2"):
             cx, cy, rx, ry, al = P(v)
             _tubo(d, (cx, cy + al), (kx, ky - kry + 24), 7)
+            _rotula(d, (cx + kx) / 2, (cy + al + ky - kry + 24) / 2)
         # toms montados
         for v in ("t1", "t2"):
             cx, cy, rx, ry, al = P(v)
@@ -223,6 +271,8 @@ def _construir():
         # atril del hi-hat
         hx, hy = P("hat")[0], P("hat")[1]
         _tubo(d, (hx, hy), (hx, 455), 7)
+        _tubo(d, (hx, hy - 30), (hx, 300), 3)
+        _rotula(d, hx, 330)
         _tripode(d, hx, 455, 505, 48)
 
     im = dibujo(todo)
