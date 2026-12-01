@@ -82,7 +82,7 @@ def meta_e(c):
     titulo = f"Un {rud}, tres redobles: cómo repartirlo por la batería ({nom}, {c['bpm']} BPM) #shorts"
     if g == "AC": titulo = f"Acentos repartidos por los toms sobre {nom} a {c['bpm']} BPM #shorts"
     if c["n"] >= 6:     # títulos únicos desde el gancho de la portada
-        hk = c["hook"][0].capitalize().replace("hip-hop", "hip-hop").replace("rrll", "RRLL")
+        hk0 = c["hook"][0].capitalize(); hk = "¿" + hk0[1].upper() + hk0[2:] if hk0.startswith("¿") else hk0
         nom2 = nom.split(" (")[0]
         titulo = f"{hk} Redoble repartido sobre {nom2}, {c['bpm']} BPM #shorts"
     if len(titulo) > 100: titulo = titulo.replace(" #shorts", "")
