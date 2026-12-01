@@ -13,8 +13,11 @@ D.RELLENOS.update({
     "doble_toms": dict(nombre="Golpes dobles bajando por los toms", inicio=8, hits=pat(t1="xxxx----", t2="----xxxx"),
                        stick="RRLLRRLL", manos_todas=True),
 })
-HOOK_REL = {"doble_1": "GOLPES DOBLES", "doble_2": "GOLPES DOBLES", "paradiddle": "PARADIDDLE", "paradiddle_inv": "PARADIDDLE INVERTIDO",
-            "doble_toms": "DOBLES A LOS TOMS"}
+HOOK_REL = {"doble_1": ("¿SABES TOCAR UN REDOBLE SIN FORZAR LA MUÑECA?", "El truco está en el rebote"),
+            "doble_2": ("¿SABES TOCAR UN REDOBLE SIN FORZAR LA MUÑECA?", "El truco está en el rebote"),
+            "paradiddle": ("¿POR QUÉ ESTE REDOBLE SUENA TAN FLUIDO?", "Son solo 4 golpes: RLRR LRLL"),
+            "paradiddle_inv": ("¿Y SI EL PARADIDDLE EMPIEZA AL REVÉS?", "El doble se mueve al medio: RLLR LRRL"),
+            "doble_toms": ("¿BAJAS POR LOS TOMS SIN CRUZAR LAS MANOS?", "Golpes dobles del tom 1 al tom 2")}
 RUD_DE = {"doble_1": "golpe doble (RRLL)", "doble_2": "golpe doble (RRLL)", "paradiddle": "paradiddle (RLRR LRLL)",
           "paradiddle_inv": "paradiddle invertido (RLLR LRRL)", "doble_toms": "golpe doble (RRLL)"}
 NIV = {"doble_1": 3, "doble_2": 3, "paradiddle": 4, "paradiddle_inv": 4, "doble_toms": 4}
@@ -28,7 +31,7 @@ PLAN_C = [("rock_basico", 70, "doble_1"), ("pop_4_al_piso", 90, "paradiddle"), (
 def cfg_c(n):
     est, bpm, rel = PLAN_C[n - 1]
     return dict(n=n, tipo="tec", nivel=NIV[rel], estilo=est, bpm=bpm, relleno=rel, tema="papel", diseno="tablatura", banda=True, sin_musica=True, relleno_cada=2, visual2=True,
-                hook=(HOOK_REL[rel], "Entra al final de cada 2 compases"), redoble_oculto=True)
+                hook=HOOK_REL[rel], redoble_oculto=True)
 
 
 def archivo_c(c):

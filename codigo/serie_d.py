@@ -90,6 +90,10 @@ if __name__ == "__main__":
 # ------------------------------------------------------------------ videos
 ORDEN_TXT = {"bajando": "que bajan por los toms", "subiendo": "que suben por los toms", "tom1": "en el tom 1", "tom2": "en el tom 2",
              "piso": "en el tom de piso"}
+HOOK_D = {"bajando": "¿SABES USAR LOS TOMS COMO ACENTOS?", "subiendo": "¿SUBES DEL PISO AL TOM 1 SIN CRUZARTE?",
+          "piso": "¿Y SI EL ACENTO CAE EN EL TOM DE PISO?", "tom1": "¿SABES ACENTUAR SOLO EN EL TOM 1?", "tom2": "¿SABES ACENTUAR SOLO EN EL TOM 2?"}
+SUB_D = {"bajando": "Caja suave, golpe fuerte bajando por los toms", "subiendo": "Caja suave, golpe fuerte subiendo por los toms",
+         "piso": "Caja suave, golpe fuerte en el piso", "tom1": "Caja suave, golpe fuerte en el tom 1", "tom2": "Caja suave, golpe fuerte en el tom 2"}
 ADJ = {1: "fácil", 2: "básico", 3: "intermedio", 4: "avanzado", 5: "experto"}
 
 
@@ -107,7 +111,7 @@ def cfg_d(n):
     nombre = "Acentos " + ORDEN_TXT[orden]
     clave, r = registrar(l1, l2, modo, orden, nombre)
     c = dict(n=n, tipo="tec", nivel=4, estilo=est, bpm=bpm, relleno=clave, tema="papel", diseno="tablatura", banda=True, sin_musica=True, relleno_cada=2, visual2=True,
-             hook=("ACENTOS EN LOS TOMS" if orden != "piso" else "ACENTOS EN EL TOM DE PISO", "Dos tiempos de acentos: uno en cada tiempo"),
+             hook=(HOOK_D[orden], SUB_D[orden]),
              redoble_oculto=True)
     c["_info"] = (l1, l2, modo, orden)
     return c
