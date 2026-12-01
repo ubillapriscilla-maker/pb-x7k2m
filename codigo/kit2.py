@@ -314,7 +314,7 @@ def _ilumina(img, y0, v, color, glow):
     img.paste(Image.new("RGB", (W0, H0), color), (0, y0), m)
 
 
-ESTUDIO = True
+ESTUDIO = False
 VIVO_E = dict(crash=(255, 196, 61), ride=(255, 166, 77), hat=(255, 214, 10), snare=(122, 162, 255), t1=(86, 204, 242), t2=(52, 224, 161),
               t3=(176, 140, 255), kick=(255, 92, 135))
 
