@@ -40,12 +40,12 @@ def registrar(cod):
 # (estilo publicado, variación 1, variación 2, hook, subtítulo)
 PLAN_E = [
     ("rock_basico", "GD-03", "GD-13", "¿Y SI SACAS EL GOLPE DOBLE DE LA CAJA?", "Mismas manos, otros tambores"),
-    ("pop_4_al_piso", "PD-01", "PD-04", "EL PARADIDDLE NO ES SOLO DE CAJA", "Mismas manos, repartido por los toms"),
-    ("hat_negras", "AC-01", "AC-05", "¿DÓNDE PONES LOS ACENTOS?", "Primero en la caja, después en los toms"),
+    ("pop_4_al_piso", "PD-01", "PD-04", "¿Y SI EL PARADIDDLE SALE DE LA CAJA?", "Mismas manos, repartido por los toms", 85),
+    ("hat_negras", "AC-01", "AC-05", "¿DÓNDE PONES LOS ACENTOS?", "Primero en la caja, después en los toms", 85),
     ("ride_rock", "GD-20", "GD-36", "UN SOLO RUDIMENTO, TRES REDOBLES", "Golpe doble: caja, toms y vuelta"),
     ("rock_basico", "PD-21", "PD-33", "¿CUÁNTOS REDOBLES SALEN DE UN PARADIDDLE?", "Las manos no cambian, los tambores sí"),
     ("ride_rock", "AC:A,C,alt:1", "AC:A,C,alt:5", "¿Y SI EL ACENTO SE VA A LOS TOMS?", "Manos alternadas, el golpe fuerte en los toms"),
-    ("disco", "GD-04", "GD-29", "¿TU GOLPE DOBLE SOLO VIVE EN LA CAJA?", "El mismo RRLL bajando al tom de piso", 80),
+    ("disco", "GD-04", "GD-29", "¿TU GOLPE DOBLE SOLO VIVE EN LA CAJA?", "El mismo RRLL bajando al tom de piso", 95),
     ("hat_negras", "AC:E,J,der:17", "AC:E,J,der:72", "¿MUEVES LOS ACENTOS SIN CRUZAR LAS MANOS?", "La derecha acentúa, la izquierda va suave"),
     ("bombo_y_caja", "PI-01", "PI-04", "¿POR QUÉ EL PARADIDDLE INVERTIDO SUBE?", "RLLR LRRL: del tom hacia la caja, sin cruzar"),
     ("rock_bombo_extra", "GD-24", "GD-38", "¿CUÁNTOS CAMINOS TIENE UN GOLPE DOBLE?", "Caja, toms y vuelta, con las mismas manos"),
@@ -59,7 +59,7 @@ def cfg_e(n):
     g = v1[:2]
     base = _acc(v1) if g == "AC" and ":" in v1 else BASE[g]
     seq = [base, base, registrar(v1), registrar(v2)]
-    return dict(n=n, tipo="tec", nivel=4 if g != "GD" else 3, estilo=est, bpm=(bp[0] if bp else 70), relleno=seq[0], rellenos_seq=seq, tema="papel",
+    return dict(n=n, tipo="tec", nivel=4 if g != "GD" else 3, estilo=est, bpm=(bp[0] if bp else (70 if n == 1 else 85)), relleno=seq[0], rellenos_seq=seq, tema="papel",
                 diseno="tablatura", banda=True, sin_musica=True, relleno_cada=2, redoble_oculto=True, bars=8, hook=(hk, sub), _v=(g, v1, v2))
 
 
@@ -76,6 +76,20 @@ def recorrido(cod):
     return " → ".join(out)
 
 
+# títulos que parten por el estilo (versión corta, 2 dic)
+TIT = {2: "El redoble que suena a pop: paradiddle de la caja a los toms ({bpm} BPM) #shorts",
+       3: "El redoble que suena a rock: acentos que bajan por los toms ({bpm} BPM) #shorts",
+       4: "El redoble que suena a rock con ride: un golpe doble, tres caminos ({bpm} BPM) #shorts",
+       5: "El redoble que suena a rock: un paradiddle repartido por los toms ({bpm} BPM) #shorts",
+       6: "Rock con ride y acentos en los toms: el redoble con manos alternadas ({bpm} BPM) #shorts",
+       7: "El redoble que suena a disco: golpe doble bajando al tom de piso ({bpm} BPM) #shorts",
+       8: "Rock con acentos en los toms sin cruzar las manos ({bpm} BPM) #shorts",
+       9: "Bombo y caja con paradiddle invertido: el redoble que sube a la caja ({bpm} BPM) #shorts",
+       10: "El redoble que suena a rock: golpe doble por la caja y los toms ({bpm} BPM) #shorts",
+       11: "El redoble que suena a pop: paradiddle que va y vuelve por los toms ({bpm} BPM) #shorts",
+       12: "El redoble que suena a hip-hop: paradiddle del tom de piso a la caja ({bpm} BPM) #shorts"}
+
+
 def meta_e(c):
     g, v1, v2 = c["_v"]; nom = D.ESTILOS_TODOS[c["estilo"]]["nombre"].lower()
     rud = RUDN[g].split(" (")[0]
@@ -85,6 +99,7 @@ def meta_e(c):
         hk0 = c["hook"][0].capitalize(); hk = "¿" + hk0[1].upper() + hk0[2:] if hk0.startswith("¿") else hk0
         nom2 = nom.split(" (")[0]
         titulo = f"{hk} Redoble repartido sobre {nom2}, {c['bpm']} BPM #shorts"
+    if c["n"] in TIT: titulo = TIT[c["n"]].format(bpm=c["bpm"])
     if len(titulo) > 100: titulo = titulo.replace(" #shorts", "")
     desc = (f"El mismo redoble con las mismas manos, primero en la caja y después repartido por la batería, sobre {nom} a {c['bpm']} BPM.\n"
             f"Rudimento: {RUDN[g]}.\n"
