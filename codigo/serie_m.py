@@ -1,0 +1,43 @@
+"""Serie M (manos en las rodillas): los rudimentos y ejercicios de acentos ya usados en el canal, en formato sin batería."""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mesa as M
+import serie_d as S
+
+
+def acc(l1, l2, modo):
+    a = [int(c) for c in S.LETRAS[l1]] + [int(c) for c in S.LETRAS[l2]]
+    st = "".join(S.digitacion(modo, a)); ac = "".join("1" if x else "g" for x in a)
+    return M.mk(st * 2, ac * 2)
+
+
+PLAN_M = [
+    ("golpe_simple", 70, "Golpe simple", "Una y una: derecha, izquierda", ["¿TUS DOS", "MANOS SUENAN", "IGUAL?"], "Golpe simple: RLRL parejo",
+     M.mk("RL" * 8, "0" * 16)),
+    ("golpe_doble", 70, "Golpe doble", "Dos golpes con cada mano", ["¿PUEDES HACER", "DOS GOLPES CON", "CADA MANO?"], "Golpe doble: RRLL",
+     M.mk("RRLL" * 4, "0" * 16)),
+    ("paradiddle", 70, "Paradiddle con acentos", "El golpe fuerte va en la primera nota de cada grupo", ["¿PUEDES TOCAR", "ESTO EN TUS", "RODILLAS?"],
+     "Solo manos, sin batería", M.mk("RLRRLRLL" * 2, "1ggg" * 4)),
+    ("paradiddle_inv", 70, "Paradiddle invertido", "El golpe doble se mueve al medio", ["¿Y SI EL", "PARADIDDLE VA", "AL REVÉS?"], "RLLR LRRL",
+     M.mk("RLLRLRRL" * 2, "0" * 16)),
+    ("acentos_AI", 70, "Acentos con la derecha", "La derecha acentúa, la izquierda toca suave", ["¿TU MANO", "IZQUIERDA SABE", "TOCAR SUAVE?"],
+     "Fuerte la derecha, suave la izquierda", acc("A", "I", "der")),
+    ("acentos_AC", 70, "Acentos con manos alternadas", "Los acentos cambian de mano", ["¿PUEDES", "ACENTUAR SIN", "PERDER EL PULSO?"],
+     "Manos alternadas, acentos que se mueven", acc("A", "C", "alt")),
+    ("acentos_EJ", 70, "Acentos que cambian de lugar", "Dos fuertes seguidos, luego en el y", ["¿TE SALE ESTE", "PATRÓN DE", "ACENTOS?"],
+     "La derecha marca, la izquierda acompaña", acc("E", "J", "der")),
+]
+
+
+def cfg_m(n):
+    k, bpm, nom, sub, hk, hs, notas = PLAN_M[n - 1]
+    return dict(n=n, clave=k, bpm=bpm, nombre=nom, sub=sub, hook=hk, hook_sub=hs, notas=notas)
+
+
+def archivo_m(c): return f"m{c['n']:03d}_{c['clave']}_{c['bpm']}bpm.mp4"
+
+
+if __name__ == "__main__":
+    out = os.environ.get("SALIDA", "/home/claude/work/demo_m"); os.makedirs(out, exist_ok=True)
+    for a in sys.argv[1:]:
+        c = cfg_m(int(a)); f = os.path.join(out, archivo_m(c)); print(f, M.render(c, f), flush=True)

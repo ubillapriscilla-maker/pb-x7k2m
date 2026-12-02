@@ -217,6 +217,22 @@ VOICES = {"kick": (s_kick, .35, .55), "snare": (s_snare, .3, .5), "hat": (s_hat,
 
 
 # ---------------------------------------------------------------- construccion del video (eventos)
+SERIE_COL = {"A": (40, 90, 200), "CD": (16, 120, 128), "E": (104, 72, 196), "M": (34, 118, 72)}
+
+
+def cinta(d, c, linea2):
+    """Banda de color por serie con el nombre del ejercicio en grande: así cada video se distingue en la grilla del canal."""
+    texto, serie = c
+    col = SERIE_COL.get(serie, (40, 90, 200))
+    d.rounded_rectangle([24, 16, 1056, 166], 26, fill=col)
+    tam = 76
+    while tam > 36 and d.textlength(texto, font=ImageFont.truetype(BOLD, tam)) > 980: tam -= 2
+    d.text((52, 64), texto, font=ImageFont.truetype(BOLD, tam), fill=(255, 255, 255), anchor="lm")
+    f2 = ImageFont.truetype(BOLD, 30)
+    while d.textlength(linea2, font=f2) > 980 and f2.size > 22: f2 = ImageFont.truetype(BOLD, f2.size - 2)
+    d.text((52, 118), linea2, font=f2, fill=(236, 238, 250))
+
+
 def fase_relleno(oculto, cada=4):
     """Compas (dentro de cada 4) donde cae el relleno: el ultimo, o el primero si va bajo la portada."""
     return 0 if oculto else cada - 1
@@ -461,9 +477,12 @@ def render(cfg, salida):
         fr = bg.copy(); d = ImageDraw.Draw(fr)
         es_rel = relleno != "ninguno" and b % cada == fase_relleno(oculto, cada)
         if con_kit:
-            d.text((40, 28), f"BATERÍA  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}", font=f_xs, fill=tema["acc"])
-            d.text((40, 70), titulo, font=f_big_k, fill=tema["txt"])
-            if variacion:
+            if cfg.get("cinta"):
+                cinta(d, cfg["cinta"], f"{titulo}  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}")
+            else:
+                d.text((40, 28), f"BATERÍA  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}", font=f_xs, fill=tema["acc"])
+                d.text((40, 70), titulo, font=f_big_k, fill=tema["txt"])
+            if variacion and not cfg.get("cinta"):
                 d.text((40, 70 + f_big_k.size + 8), variacion, font=f_var, fill=tema["acc"])
             # batería dibujada: se ilumina lo que suena
             import bisect

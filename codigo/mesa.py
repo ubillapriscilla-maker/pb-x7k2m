@@ -1,0 +1,165 @@
+"""Serie MESA: ejercicios de manos para tocar en las rodillas o en la mesa (sin batería).
+Formato corto (4 compases, 12-14 s) que hace loop exacto: la portada tapa el compás 1 mientras ya suena.
+Visual: dos pads (rodilla izquierda / rodilla derecha) que se iluminan + línea de 16 notas con R/L y acentos.
+Uso: python3 mesa.py salida.mp4"""
+import sys, os, subprocess, tempfile
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import pretty_midi
+
+W, H, FPS = 1080, 1920, 30
+BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+SF2 = "/home/claude/mrbumpy409/generaluser-gs/GeneralUser-GS.sf2"
+F = lambda s, b=True: ImageFont.truetype(BOLD if b else REG, s)
+CREMA_T, CREMA_B = (247, 242, 232), (233, 225, 210)
+OSC, PAN, GRID = (30, 32, 36), (24, 28, 38), (48, 54, 68)
+COL = {"R": (122, 162, 255), "L": (255, 196, 61)}
+AZUL = (52, 84, 200)
+
+
+def _fondo():
+    t = np.linspace(0, 1, H)[:, None, None]
+    a = np.array(CREMA_T) * (1 - t) + np.array(CREMA_B) * t
+    return Image.fromarray(a.repeat(W, 1).astype(np.uint8), "RGB")
+
+
+FONDO = None
+
+
+def _pad(img, cx, cy, r, mano, brillo):
+    """Pad de práctica visto desde arriba: goma oscura, aro gris, brillo de color al golpear."""
+    d = ImageDraw.Draw(img)
+    sh = Image.new("L", img.size, 0); ImageDraw.Draw(sh).ellipse([cx - r, cy - r + 18, cx + r, cy + r + 30], fill=120)
+    img.paste((120, 108, 92), (0, 0), sh.filter(ImageFilter.GaussianBlur(18)))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(70, 74, 82))
+    d.ellipse([cx - r + 10, cy - r + 10, cx + r - 10, cy + r - 10], fill=(42, 44, 50))
+    ri = int(r * 0.62)
+    base = np.array((28, 29, 33)); c = np.array(COL[mano])
+    fill = tuple(int(x) for x in base * (1 - brillo) + c * brillo)
+    d.ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=fill)
+    d.ellipse([cx - ri * .55, cy - ri * .75, cx - ri * .05, cy - ri * .35], fill=tuple(min(255, v + 18) for v in fill))
+    if brillo > 0.05:
+        g = Image.new("L", img.size, 0); ImageDraw.Draw(g).ellipse([cx - r - 30, cy - r - 30, cx + r + 30, cy + r + 30], fill=int(140 * brillo))
+        img.paste(COL[mano], (0, 0), g.filter(ImageFilter.GaussianBlur(30)))
+        d = ImageDraw.Draw(img)
+        d.ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=fill)
+    d.text((cx, cy), mano, font=F(120), fill=(255, 255, 255) if brillo > .3 else (110, 114, 124), anchor="mm")
+
+
+def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
+    img = FONDO.copy(); d = ImageDraw.Draw(img)
+    b = int(t // bar_dur) % bars; tb = t - b * bar_dur; cur = int(tb // step)
+    import drumlib as DL
+    DL.cinta(d, (cfg["nombre"].upper(), "M"), f"Solo manos  ·  {cfg['bpm']} BPM  ·  Compás {b + 1} de {bars}")
+    d.text((70, 210), cfg["sub"], font=F(36, False), fill=(96, 88, 78))
+    # pads: izquierda a la izquierda, como los ve quien toca
+    br = {"L": 0.0, "R": 0.0}
+    for i, (m, g) in enumerate(notas):
+        if m == "-": continue
+        dt = tb - i * step
+        if 0 <= dt < 0.22: br[m] = max(br[m], (1 - dt / 0.22) * (1.0 if g >= .6 else .55))
+    _pad(img, 290, 640, 200, "L", br["L"]); _pad(img, 790, 640, 200, "R", br["R"])
+    d = ImageDraw.Draw(img)
+    d.text((290, 880), "Rodilla izquierda", font=F(34), fill=OSC, anchor="mm")
+    d.text((790, 880), "Rodilla derecha", font=F(34), fill=OSC, anchor="mm")
+    # línea de 16 notas
+    x0, x1, y0 = 60, W - 60, 980
+    d.rounded_rectangle([x0, y0, x1, y0 + 420], 28, fill=PAN)
+    cw = (x1 - x0 - 40) / 16; gx = x0 + 20
+    lab = ["1", "e", "y", "a", "2", "e", "y", "a", "3", "e", "y", "a", "4", "e", "y", "a"]
+    for s in range(16):
+        cx = gx + cw * s + cw / 2
+        d.text((cx, y0 + 50), lab[s], font=F(44 if s % 4 == 0 else 30), fill=(240, 244, 251) if s % 4 == 0 else (122, 134, 160), anchor="mm")
+        if s % 4 == 0 and s: d.line([gx + cw * s, y0 + 90, gx + cw * s, y0 + 390], fill=(96, 108, 134), width=3)
+    d.line([gx, y0 + 230, x1 - 20, y0 + 230], fill=GRID, width=3)
+    for s, (m, g) in enumerate(notas):
+        if m == "-": continue
+        cx = gx + cw * s + cw / 2; cy = y0 + 230
+        pas, now = s < cur, s == cur
+        rad = 26 if g >= .95 else (21 if g >= .6 else 14)
+        if g >= .95: d.text((cx, cy - 72), ">", font=F(46), fill=(255, 255, 255) if (pas or now) else (122, 134, 160), anchor="mm")
+        if pas or now: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=COL[m])
+        else: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=COL[m], width=4)
+        if now: d.ellipse([cx - rad - 9, cy - rad - 9, cx + rad + 9, cy + rad + 9], outline=(255, 255, 255), width=4)
+        d.text((cx, cy + 95), m, font=F(46), fill=COL[m] if (pas or now) else (110, 118, 140), anchor="mm")
+    if any(g >= .95 for _, g in notas):
+        d.text((70, 1450), "> = golpe fuerte    punto chico = golpe suave", font=F(30, False), fill=(96, 88, 78))
+    d.text((70, 1500), "Toca con las manos en las rodillas o en la mesa", font=F(36), fill=OSC)
+    return img
+
+
+PORTADA = None
+
+
+def portada(cfg):
+    img = FONDO.copy(); d = ImageDraw.Draw(img)
+    tag = "SIN BATERÍA  ·  SOLO MANOS"
+    w = d.textlength(tag, font=F(34))
+    d.rounded_rectangle([70, 190, 70 + w + 56, 190 + 70], 35, fill=OSC); d.text((98, 205), tag, font=F(34), fill=(247, 242, 232))
+    y = 330
+    tam = 108
+    while tam > 60 and max(d.textlength(l, font=F(tam)) for l in cfg["hook"]) > W - 150: tam -= 4
+    for l in cfg["hook"]:
+        d.text((73, y + 4), l, font=F(tam), fill=(255, 255, 255)); d.text((70, y), l, font=F(tam), fill=OSC); y += int(tam * 1.15)
+    d.rounded_rectangle([70, y + 20, 260, y + 32], 6, fill=OSC)
+    ts = 52
+    while ts > 32 and d.textlength(cfg["hook_sub"], font=F(ts)) > W - 150: ts -= 2
+    d.text((70, y + 70), cfg["hook_sub"], font=F(ts), fill=(96, 88, 78))
+    yy = y + 170
+    for txt, fill in ((f"{cfg['bpm']} BPM", OSC), ("En las rodillas", None)):
+        w = d.textlength(txt, font=F(34))
+        d.rounded_rectangle([70 if fill else 70 + 250, yy, (70 if fill else 320) + w + 56, yy + 70], 35, fill=fill, outline=OSC, width=0 if fill else 3)
+        d.text(((98 if fill else 348), yy + 15), txt, font=F(34), fill=(247, 242, 232) if fill else OSC)
+    img2 = img.copy()
+    for m, cx in (("L", 300), ("R", 780)):
+        _pad(img2, cx, 1270, 170, m, 0.0)
+    return img2
+
+
+def audio(notas, step, bars, total, path):
+    pm = pretty_midi.PrettyMIDI(); dr = pretty_midi.Instrument(0, is_drum=True)
+    for b in range(bars):
+        for s, (m, g) in enumerate(notas):
+            t0 = b * 16 * step + s * step
+            if s % 4 == 0:
+                dr.notes.append(pretty_midi.Note(70 if s == 0 else 45, 34 if s == 0 else 33, t0, t0 + .05))
+            if m != "-":
+                dr.notes.append(pretty_midi.Note(int(120 if g >= .95 else (92 if g >= .6 else 52)), 37 if m == "R" else 37, t0, t0 + .1))
+    pm.instruments.append(dr)
+    td = tempfile.mkdtemp(); mid = os.path.join(td, "a.mid"); wav = os.path.join(td, "a.wav"); pm.write(mid)
+    subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.9", "-R", "0", "-C", "0", "-r", "44100", "-F", wav, SF2, mid], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-t", f"{total:.3f}", "-af", "loudnorm=I=-16:TP=-1.5", path], check=True)
+
+
+def render(cfg, out):
+    global FONDO
+    FONDO = _fondo()
+    notas = cfg["notas"]; bars = cfg.get("bars", 4)
+    step = 60 / cfg["bpm"] / 4; bar_dur = 16 * step; total = bar_dur * bars
+    td = tempfile.mkdtemp(); wav = os.path.join(td, "a.wav"); audio(notas, step, bars, total, wav)
+    por = portada(cfg)
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                          "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                          "-shortest", out], stdin=subprocess.PIPE)
+    for k in range(int(round(total * FPS))):
+        t = k / FPS
+        fr = ejercicio_frame(cfg, t, notas, step, bar_dur, bars)
+        if t < bar_dur:
+            a = 1.0 if t < bar_dur - .12 else max(0, (bar_dur - t) / .12)
+            fr = Image.blend(fr, por, a)
+        p.stdin.write(fr.tobytes())
+    p.stdin.close(); p.wait()
+    return dict(duracion=round(total, 1), compases=bars)
+
+
+def mk(stick, acc):
+    """stick: 'RLRRLRLL...' (16); acc: '1000100010001000' (1 = fuerte)."""
+    return [(m, {"1": 1.0, "0": 0.75, "g": 0.4}[a]) for m, a in zip(stick, acc)]
+
+
+if __name__ == "__main__":
+    cfg = dict(bpm=70, nombre="Paradiddle con acentos", sub="El golpe fuerte va en la primera nota de cada grupo",
+               hook=["¿PUEDES TOCAR", "ESTO EN TUS", "RODILLAS?"], hook_sub="Solo manos, sin batería",
+               notas=mk("RLRRLRLLRLRRLRLL", "1ggg1ggg1ggg1ggg"))
+    print(render(cfg, sys.argv[1] if len(sys.argv) > 1 else "/home/claude/work/demo_m/m001.mp4"))

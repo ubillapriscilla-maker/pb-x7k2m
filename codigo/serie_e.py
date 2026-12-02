@@ -42,25 +42,32 @@ PLAN_E = [
     ("rock_basico", "GD-03", "GD-13", "¿Y SI SACAS EL GOLPE DOBLE DE LA CAJA?", "Mismas manos, otros tambores"),
     ("pop_4_al_piso", "PD-01", "PD-04", "¿Y SI EL PARADIDDLE SALE DE LA CAJA?", "Mismas manos, repartido por los toms", 85),
     ("hat_negras", "AC-01", "AC-05", "¿DÓNDE PONES LOS ACENTOS?", "Primero en la caja, después en los toms", 85),
-    ("ride_rock", "GD-20", "GD-36", "UN SOLO RUDIMENTO, TRES REDOBLES", "Golpe doble: caja, toms y vuelta"),
+    ("ride_rock", "GD-20", "GD-36", "¿Y SI EL GOLPE DOBLE SALTA A LOS TOMS?", "Mismas manos, otro tambor"),
     ("rock_basico", "PD-21", "PD-33", "¿CUÁNTOS REDOBLES SALEN DE UN PARADIDDLE?", "Las manos no cambian, los tambores sí"),
     ("ride_rock", "AC:A,C,alt:1", "AC:A,C,alt:5", "¿Y SI EL ACENTO SE VA A LOS TOMS?", "Manos alternadas, el golpe fuerte en los toms"),
     ("disco", "GD-04", "GD-29", "¿TU GOLPE DOBLE SOLO VIVE EN LA CAJA?", "El mismo RRLL bajando al tom de piso", 95),
     ("hat_negras", "AC:E,J,der:17", "AC:E,J,der:72", "¿MUEVES LOS ACENTOS SIN CRUZAR LAS MANOS?", "La derecha acentúa, la izquierda va suave"),
     ("bombo_y_caja", "PI-01", "PI-04", "¿POR QUÉ EL PARADIDDLE INVERTIDO SUBE?", "RLLR LRRL: del tom hacia la caja, sin cruzar"),
-    ("rock_bombo_extra", "GD-24", "GD-38", "¿CUÁNTOS CAMINOS TIENE UN GOLPE DOBLE?", "Caja, toms y vuelta, con las mismas manos"),
+    ("rock_bombo_extra", "GD-24", "GD-38", "¿CUÁNTOS CAMINOS TIENE UN GOLPE DOBLE?", "Tom 1, tom 2 y de vuelta, mismas manos"),
     ("pop_4_al_piso", "PD-28", "PD-44", "¿TU PARADIDDLE PUEDE IR Y VOLVER?", "Baja por los toms y vuelve, sin cruzar"),
     ("hiphop_boom_bap", "PD-13", "PD-37", "¿PARADIDDLE EN LOS TOMS SOBRE HIP-HOP?", "Del tom de piso a la caja, y de vuelta"),
 ]
+
+
+CORTO = lambda n: n >= 4          # desde E4: 6 compases (caja + un reparto), ~17 s
+CINTA = {4: "GOLPE DOBLE POR LOS TOMS", 5: "PARADIDDLE POR LOS TOMS", 6: "ACENTOS ALTERNADOS EN LOS TOMS", 7: "GOLPE DOBLE AL TOM DE PISO",
+         8: "ACENTOS SIN CRUZAR LAS MANOS", 9: "PARADIDDLE INVERTIDO", 10: "GOLPE DOBLE IDA Y VUELTA", 11: "PARADIDDLE IDA Y VUELTA",
+         12: "PARADIDDLE EN HIP-HOP"}
 
 
 def cfg_e(n):
     est, v1, v2, hk, sub, *bp = PLAN_E[n - 1]
     g = v1[:2]
     base = _acc(v1) if g == "AC" and ":" in v1 else BASE[g]
-    seq = [base, base, registrar(v1), registrar(v2)]
+    seq = [base, base, registrar(v1)] if CORTO(n) else [base, base, registrar(v1), registrar(v2)]
     return dict(n=n, tipo="tec", nivel=4 if g != "GD" else 3, estilo=est, bpm=(bp[0] if bp else (70 if n == 1 else 85)), relleno=seq[0], rellenos_seq=seq, tema="papel",
-                diseno="tablatura", banda=True, sin_musica=True, relleno_cada=2, redoble_oculto=True, bars=8, hook=(hk, sub), _v=(g, v1, v2))
+                diseno="tablatura", banda=True, sin_musica=True, relleno_cada=2, redoble_oculto=True, bars=6 if CORTO(n) else 8, hook=(hk, sub), _v=(g, v1, v2),
+                cinta=(CINTA[n], "E") if n in CINTA else None)
 
 
 def archivo_e(c):
@@ -79,13 +86,13 @@ def recorrido(cod):
 # títulos que parten por el estilo (versión corta, 2 dic)
 TIT = {2: "El redoble que suena a pop: paradiddle de la caja a los toms ({bpm} BPM) #shorts",
        3: "El redoble que suena a rock: acentos que bajan por los toms ({bpm} BPM) #shorts",
-       4: "El redoble que suena a rock con ride: un golpe doble, tres caminos ({bpm} BPM) #shorts",
+       4: "El redoble que suena a rock con ride: golpe doble de la caja a los toms ({bpm} BPM) #shorts",
        5: "El redoble que suena a rock: un paradiddle repartido por los toms ({bpm} BPM) #shorts",
        6: "Rock con ride y acentos en los toms: el redoble con manos alternadas ({bpm} BPM) #shorts",
        7: "El redoble que suena a disco: golpe doble bajando al tom de piso ({bpm} BPM) #shorts",
        8: "Rock con acentos en los toms sin cruzar las manos ({bpm} BPM) #shorts",
        9: "Bombo y caja con paradiddle invertido: el redoble que sube a la caja ({bpm} BPM) #shorts",
-       10: "El redoble que suena a rock: golpe doble por la caja y los toms ({bpm} BPM) #shorts",
+       10: "El redoble que suena a rock: golpe doble que va y vuelve por los toms ({bpm} BPM) #shorts",
        11: "El redoble que suena a pop: paradiddle que va y vuelve por los toms ({bpm} BPM) #shorts",
        12: "El redoble que suena a hip-hop: paradiddle del tom de piso a la caja ({bpm} BPM) #shorts"}
 
@@ -103,7 +110,7 @@ def meta_e(c):
     if len(titulo) > 100: titulo = titulo.replace(" #shorts", "")
     desc = (f"El mismo redoble con las mismas manos, primero en la caja y después repartido por la batería, sobre {nom} a {c['bpm']} BPM.\n"
             f"Rudimento: {RUDN[g]}.\n"
-            f"Redoble 1: todo en la caja.\nRedoble 2: {recorrido(v1)}.\nRedoble 3: {recorrido(v2)}.\n"
+            f"Redoble 1: todo en la caja.\nRedoble 2: {recorrido(v1)}.\n" + ("" if CORTO(c["n"]) else f"Redoble 3: {recorrido(v2)}.\n") +
             "Las manos no cambian (R derecha, L izquierda) y nunca se cruzan: la derecha siempre queda a la derecha de la izquierda.\n"
             "Practica primero en la caja, después mueve las manos a los toms sin cambiar el orden. Así un rudimento se convierte en muchos redobles.\n"
             "Mira la tablatura de izquierda a derecha, deja el video en repetición y toca junto con él.\n\n"
