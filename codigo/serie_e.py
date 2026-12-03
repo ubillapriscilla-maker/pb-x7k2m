@@ -64,7 +64,8 @@ def cfg_e(n):
     est, v1, v2, hk, sub, *bp = PLAN_E[n - 1]
     g = v1[:2]
     base = _acc(v1) if g == "AC" and ":" in v1 else BASE[g]
-    seq = [base, base, registrar(v1)] if CORTO(n) else [base, base, registrar(v1), registrar(v2)]
+    # desde E5: sin redoble en la caja; el reparto por los toms se oye desde el primer compás (bajo la portada)
+    seq = [registrar(v1), registrar(v1), registrar(v2)] if n >= 5 else ([base, base, registrar(v1)] if CORTO(n) else [base, base, registrar(v1), registrar(v2)])
     return dict(n=n, tipo="tec", nivel=4 if g != "GD" else 3, estilo=est, bpm=(bp[0] if bp else (70 if n == 1 else 85)), relleno=seq[0], rellenos_seq=seq, tema="papel",
                 diseno="tablatura", banda=True, sin_musica=True, relleno_cada=2, redoble_oculto=True, bars=6 if CORTO(n) else 8, hook=(hk, sub), _v=(g, v1, v2),
                 cinta=(CINTA[n], "E") if n in CINTA else None)
@@ -108,11 +109,14 @@ def meta_e(c):
         titulo = f"{hk} Redoble repartido sobre {nom2}, {c['bpm']} BPM #shorts"
     if c["n"] in TIT: titulo = TIT[c["n"]].format(bpm=c["bpm"])
     if len(titulo) > 100: titulo = titulo.replace(" #shorts", "")
-    desc = (f"El mismo redoble con las mismas manos, primero en la caja y después repartido por la batería, sobre {nom} a {c['bpm']} BPM.\n"
-            f"Rudimento: {RUDN[g]}.\n"
-            f"Redoble 1: todo en la caja.\nRedoble 2: {recorrido(v1)}.\n" + ("" if CORTO(c["n"]) else f"Redoble 3: {recorrido(v2)}.\n") +
+    intro = (f"Un rudimento repartido de dos formas por los toms, con las mismas manos, sobre {nom} a {c['bpm']} BPM.\n" if c["n"] >= 5 else
+             f"El mismo redoble con las mismas manos, primero en la caja y después repartido por la batería, sobre {nom} a {c['bpm']} BPM.\n")
+    desc = (intro +
+            f"Rudimento: {RUDN[g]}.\n" +
+            (f"Redoble 1: {recorrido(v1)}.\nRedoble 2: {recorrido(v2)}.\n" if c["n"] >= 5 else
+             f"Redoble 1: todo en la caja.\nRedoble 2: {recorrido(v1)}.\n" + ("" if CORTO(c["n"]) else f"Redoble 3: {recorrido(v2)}.\n")) +
             "Las manos no cambian (R derecha, L izquierda) y nunca se cruzan: la derecha siempre queda a la derecha de la izquierda.\n"
-            "Practica primero en la caja, después mueve las manos a los toms sin cambiar el orden. Así un rudimento se convierte en muchos redobles.\n"
+            "Si te cuesta, tócalo primero todo en la caja y después mueve las manos a los toms sin cambiar el orden. Así un rudimento se convierte en muchos redobles.\n"
             "Mira la tablatura de izquierda a derecha, deja el video en repetición y toca junto con él.\n\n"
             "#shorts #batería #bateria #redobles #rudimentos #comotocarbateria")
     tags = ["redobles de batería", "cómo repartir un redoble", "rudimentos en los toms", rud, "fills de batería", f"{nom} batería",
