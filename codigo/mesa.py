@@ -16,11 +16,25 @@ CREMA_T, CREMA_B = (247, 242, 232), (233, 225, 210)
 OSC, PAN, GRID = (30, 32, 36), (24, 28, 38), (48, 54, 68)
 COL = {"R": (122, 162, 255), "L": (255, 196, 61)}
 AZUL = (52, 84, 200)
+TEMA = "crema"
+TXT, SUB, SOMBRA = OSC, (96, 88, 78), (120, 108, 92)
+NAVY_T, NAVY_B = (8, 12, 28), (18, 30, 62)
+
+
+def set_tema(t):
+    """crema (original) o azul (fondo azul oscuro, texto claro)."""
+    global TEMA, TXT, SUB, SOMBRA, PAN
+    TEMA = t
+    if t == "azul":
+        TXT, SUB, SOMBRA, PAN = (236, 240, 248), (168, 180, 204), (0, 0, 0), (24, 32, 58)
+    else:
+        TXT, SUB, SOMBRA, PAN = OSC, (96, 88, 78), (120, 108, 92), (24, 28, 38)
 
 
 def _fondo():
     t = np.linspace(0, 1, H)[:, None, None]
-    a = np.array(CREMA_T) * (1 - t) + np.array(CREMA_B) * t
+    top, bot = (NAVY_T, NAVY_B) if TEMA == "azul" else (CREMA_T, CREMA_B)
+    a = np.array(top) * (1 - t) + np.array(bot) * t
     return Image.fromarray(a.repeat(W, 1).astype(np.uint8), "RGB")
 
 
@@ -31,7 +45,7 @@ def _pad(img, cx, cy, r, mano, brillo):
     """Pad de práctica visto desde arriba: goma oscura, aro gris, brillo de color al golpear."""
     d = ImageDraw.Draw(img)
     sh = Image.new("L", img.size, 0); ImageDraw.Draw(sh).ellipse([cx - r, cy - r + 18, cx + r, cy + r + 30], fill=120)
-    img.paste((120, 108, 92), (0, 0), sh.filter(ImageFilter.GaussianBlur(18)))
+    img.paste(SOMBRA, (0, 0), sh.filter(ImageFilter.GaussianBlur(18)))
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(70, 74, 82))
     d.ellipse([cx - r + 10, cy - r + 10, cx + r - 10, cy + r - 10], fill=(42, 44, 50))
     ri = int(r * 0.62)
@@ -52,7 +66,8 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
     b = int(t // bar_dur) % bars; tb = t - b * bar_dur; cur = int(tb // step)
     import drumlib as DL
     DL.cinta(d, (cfg["nombre"].upper(), "M"), f"Solo manos  ·  {cfg['bpm']} BPM  ·  Compás {b + 1} de {bars}")
-    d.text((70, 210), cfg["sub"], font=F(36, False), fill=(96, 88, 78))
+    ult = b == bars - 1
+    d.text((70, 210), "Sígueme: mañana otro ejercicio" if ult else cfg["sub"], font=F(38, True) if ult else F(36, False), fill=((255, 196, 61) if TEMA == "azul" else AZUL) if ult else SUB)
     # pads: izquierda a la izquierda, como los ve quien toca
     br = {"L": 0.0, "R": 0.0}
     for i, (m, g) in enumerate(notas):
@@ -61,11 +76,11 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         if 0 <= dt < 0.22: br[m] = max(br[m], (1 - dt / 0.22) * (1.0 if g >= .6 else .55))
     _pad(img, 290, 640, 200, "L", br["L"]); _pad(img, 790, 640, 200, "R", br["R"])
     d = ImageDraw.Draw(img)
-    d.text((290, 880), "Rodilla izquierda", font=F(34), fill=OSC, anchor="mm")
-    d.text((790, 880), "Rodilla derecha", font=F(34), fill=OSC, anchor="mm")
+    d.text((290, 880), "Rodilla izquierda", font=F(34), fill=TXT, anchor="mm")
+    d.text((790, 880), "Rodilla derecha", font=F(34), fill=TXT, anchor="mm")
     # línea de 16 notas
-    x0, x1, y0 = 60, W - 60, 980
-    d.rounded_rectangle([x0, y0, x1, y0 + 420], 28, fill=PAN)
+    x0, x1, y0 = 60, W - 60, 945
+    d.rounded_rectangle([x0, y0, x1, y0 + 415], 28, fill=PAN)
     cw = (x1 - x0 - 40) / 16; gx = x0 + 20
     lab = ["1", "e", "y", "a", "2", "e", "y", "a", "3", "e", "y", "a", "4", "e", "y", "a"]
     for s in range(16):
@@ -83,12 +98,9 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         else: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=COL[m], width=4)
         if now: d.ellipse([cx - rad - 9, cy - rad - 9, cx + rad + 9, cy + rad + 9], outline=(255, 255, 255), width=4)
         d.text((cx, cy + 95), m, font=F(46), fill=COL[m] if (pas or now) else (110, 118, 140), anchor="mm")
-    if b == bars - 1:
-        d.text((70, 1440), "Sígueme: mañana otro ejercicio", font=F(46), fill=AZUL)
-    else:
-        if any(g >= .95 for _, g in notas):
-            d.text((70, 1440), "> = golpe fuerte    punto chico = golpe suave", font=F(30, False), fill=(96, 88, 78))
-        d.text((70, 1486), "Toca con las manos en las rodillas o en la mesa", font=F(36), fill=OSC)
+    # nada de texto bajo y = 1400: esa franja la tapa la interfaz de YouTube
+    if any(g >= .95 for _, g in notas):
+        d.text((70, 1378), "> = golpe fuerte    punto chico = golpe suave", font=F(28, False), fill=SUB)
     return img
 
 
@@ -99,21 +111,23 @@ def portada(cfg):
     img = FONDO.copy(); d = ImageDraw.Draw(img)
     tag = "SIN BATERÍA  ·  SOLO MANOS"
     w = d.textlength(tag, font=F(34))
-    d.rounded_rectangle([70, 190, 70 + w + 56, 190 + 70], 35, fill=OSC); d.text((98, 205), tag, font=F(34), fill=(247, 242, 232))
+    d.rounded_rectangle([70, 190, 70 + w + 56, 190 + 70], 35, fill=CREMA_T if TEMA == "azul" else OSC); d.text((98, 205), tag, font=F(34), fill=OSC if TEMA == "azul" else (247, 242, 232))
     y = 330
     tam = 108
     while tam > 60 and max(d.textlength(l, font=F(tam)) for l in cfg["hook"]) > W - 150: tam -= 4
     for l in cfg["hook"]:
-        d.text((73, y + 4), l, font=F(tam), fill=(255, 255, 255)); d.text((70, y), l, font=F(tam), fill=OSC); y += int(tam * 1.15)
-    d.rounded_rectangle([70, y + 20, 260, y + 32], 6, fill=OSC)
+        if TEMA != "azul": d.text((73, y + 4), l, font=F(tam), fill=(255, 255, 255))
+        d.text((70, y), l, font=F(tam), fill=TXT); y += int(tam * 1.15)
+    d.rounded_rectangle([70, y + 20, 260, y + 32], 6, fill=(255, 196, 61) if TEMA == "azul" else OSC)
     ts = 52
     while ts > 32 and d.textlength(cfg["hook_sub"], font=F(ts)) > W - 150: ts -= 2
-    d.text((70, y + 70), cfg["hook_sub"], font=F(ts), fill=(96, 88, 78))
+    d.text((70, y + 70), cfg["hook_sub"], font=F(ts), fill=SUB)
     yy = y + 170
-    for txt, fill in ((f"{cfg['bpm']} BPM", OSC), ("En las rodillas", None)):
+    chip_f, chip_t = (CREMA_T, OSC) if TEMA == "azul" else (OSC, (247, 242, 232))
+    for txt, fill in ((f"{cfg['bpm']} BPM", chip_f), ("En las rodillas", None)):
         w = d.textlength(txt, font=F(34))
-        d.rounded_rectangle([70 if fill else 70 + 250, yy, (70 if fill else 320) + w + 56, yy + 70], 35, fill=fill, outline=OSC, width=0 if fill else 3)
-        d.text(((98 if fill else 348), yy + 15), txt, font=F(34), fill=(247, 242, 232) if fill else OSC)
+        d.rounded_rectangle([70 if fill else 70 + 250, yy, (70 if fill else 320) + w + 56, yy + 70], 35, fill=fill, outline=TXT, width=0 if fill else 3)
+        d.text(((98 if fill else 348), yy + 15), txt, font=F(34), fill=chip_t if fill else TXT)
     img2 = img.copy()
     for m, cx in (("L", 300), ("R", 780)):
         _pad(img2, cx, 1270, 170, m, 0.0)
@@ -137,6 +151,7 @@ def audio(notas, step, bars, total, path):
 
 def render(cfg, out):
     global FONDO
+    set_tema(cfg.get("tema", "azul"))
     FONDO = _fondo()
     notas = cfg["notas"]; bars = cfg.get("bars", 4)
     step = 60 / cfg["bpm"] / 4; bar_dur = 16 * step; total = bar_dur * bars
