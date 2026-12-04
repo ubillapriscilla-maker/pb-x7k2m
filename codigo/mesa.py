@@ -83,9 +83,12 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         else: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=COL[m], width=4)
         if now: d.ellipse([cx - rad - 9, cy - rad - 9, cx + rad + 9, cy + rad + 9], outline=(255, 255, 255), width=4)
         d.text((cx, cy + 95), m, font=F(46), fill=COL[m] if (pas or now) else (110, 118, 140), anchor="mm")
-    if any(g >= .95 for _, g in notas):
-        d.text((70, 1450), "> = golpe fuerte    punto chico = golpe suave", font=F(30, False), fill=(96, 88, 78))
-    d.text((70, 1500), "Toca con las manos en las rodillas o en la mesa", font=F(36), fill=OSC)
+    if b == bars - 1:
+        d.text((70, 1440), "Sígueme: mañana otro ejercicio", font=F(46), fill=AZUL)
+    else:
+        if any(g >= .95 for _, g in notas):
+            d.text((70, 1440), "> = golpe fuerte    punto chico = golpe suave", font=F(30, False), fill=(96, 88, 78))
+        d.text((70, 1486), "Toca con las manos en las rodillas o en la mesa", font=F(36), fill=OSC)
     return img
 
 

@@ -12,22 +12,21 @@ def acc(l1, l2, modo):
 
 
 PLAN_M = [
-    ("golpe_simple", 70, "Golpe simple", "Una y una: derecha, izquierda", ["¿TUS DOS", "MANOS SUENAN", "IGUAL?"], "Golpe simple: RLRL parejo",
-     M.mk("RL" * 8, "0" * 16)),
+    ("golpe_simple", 70, "Golpe simple con acentos", "Una y una, con el golpe fuerte en cada tiempo", ["¿PUEDES TOCAR", "ESTO CON LOS", "OJOS CERRADOS?"],
+     "Solo manos, en las rodillas", M.mk("RL" * 8, "1ggg" * 4)),
     ("golpe_doble", 70, "Golpe doble", "Dos golpes con cada mano", ["¿PUEDES HACER", "DOS GOLPES CON", "CADA MANO?"], "Golpe doble: RRLL",
      M.mk("RRLL" * 4, "0" * 16)),
     ("paradiddle", 70, "Paradiddle con acentos", "El golpe fuerte va en la primera nota de cada grupo", ["¿PUEDES TOCAR", "ESTO EN TUS", "RODILLAS?"],
      "Solo manos, sin batería", M.mk("RLRRLRLL" * 2, "1ggg" * 4)),
-    ("paradiddle_inv", 70, "Paradiddle invertido", "El golpe doble se mueve al medio", ["¿Y SI EL", "PARADIDDLE VA", "AL REVÉS?"], "RLLR LRRL",
-     M.mk("RLLRLRRL" * 2, "0" * 16)),
-    ("acentos_AI", 70, "Acentos con la derecha", "La derecha acentúa, la izquierda toca suave", ["¿TU MANO", "IZQUIERDA SABE", "TOCAR SUAVE?"],
-     "Fuerte la derecha, suave la izquierda", acc("A", "I", "der")),
-    ("acentos_AC", 70, "Acentos con manos alternadas", "Los acentos cambian de mano", ["¿PUEDES", "ACENTUAR SIN", "PERDER EL PULSO?"],
-     "Manos alternadas, acentos que se mueven", acc("A", "C", "alt")),
-    ("acentos_EJ", 70, "Acentos que cambian de lugar", "Dos fuertes seguidos, luego en el y", ["¿TE SALE ESTE", "PATRÓN DE", "ACENTOS?"],
-     "La derecha marca, la izquierda acompaña", acc("E", "J", "der")),
+    ("paradiddle_inv", 70, "Paradiddle invertido con acentos", "El golpe doble se mueve al medio", ["¿Y ESTE TE", "SALE A LA", "PRIMERA?"],
+     "Solo manos, en las rodillas", M.mk("RLLRLRRL" * 2, "1ggg" * 4)),
+    ("acentos_AI", 70, "Acentos con la derecha", "La derecha acentúa, la izquierda toca suave", ["¿TE ATREVES", "CON ESTE", "EJERCICIO?"],
+     "Solo manos, en las rodillas", acc("A", "I", "der")),
+    ("acentos_AC", 70, "Acentos con manos alternadas", "Los acentos cambian de mano", ["¿PUEDES TOCAR", "ESTO SIN", "EQUIVOCARTE?"],
+     "Solo manos, en las rodillas", acc("A", "C", "alt")),
+    ("acentos_EJ", 70, "Acentos que cambian de lugar", "Dos fuertes seguidos, luego en el y", ["¿CUÁNTAS VECES", "TE SALE", "SEGUIDO?"],
+     "Solo manos, en las rodillas", acc("E", "J", "der")),
 ]
-
 
 def cfg_m(n):
     k, bpm, nom, sub, hk, hs, notas = PLAN_M[n - 1]
