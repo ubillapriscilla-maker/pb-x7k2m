@@ -68,6 +68,16 @@ def _imagen(cfg, tema, bpm):
     x, _ = _pill(d, x, y, f"{bpm} BPM", f_chip, relleno=oscuro, **({} if claro_fondo else {"color": (30, 32, 36)})); x += 18
     _pill(d, x, y, "Toca conmigo", f_chip, borde=oscuro, color=oscuro)
     y_fin = y + 90
+    if cfg.get("conceptos"):          # ficha: qué se aprende (5 dic 2026)
+        f_c = ImageFont.truetype(D.BOLD, 40); x = x0; yc = y_fin + 8
+        for k in cfg["conceptos"]:
+            w = d.textlength(k, font=f_c) + 44
+            if x + w > W - 60: x = x0; yc += 80
+            d.rounded_rectangle([x, yc, x + w, yc + 64], 16, fill=(255, 196, 61) if k == cfg["conceptos"][0] else None,
+                                outline=(255, 196, 61), width=2)
+            d.text((x + 22, yc + 10), k, font=f_c, fill=(20, 22, 28) if k == cfg["conceptos"][0] else (255, 214, 120))
+            x += w + 14
+        y_fin = yc + 96
     # batería realista como imagen principal (por encima de la zona que tapa YouTube)
     ky = y_fin + 10
     esc = min(0.8, (1470 - ky) / 560)

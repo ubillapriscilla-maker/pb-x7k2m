@@ -48,10 +48,10 @@ PLAN_E = [
     ("disco", "GD-04", "GD-29", "¿TU GOLPE DOBLE SOLO VIVE EN LA CAJA?", "El mismo RRLL bajando al tom de piso", 95),
     ("hat_negras", "AC:E,J,der:17", "AC:E,J,der:72", "¿MUEVES LOS ACENTOS SIN CRUZAR LAS MANOS?", "La derecha acentúa, la izquierda va suave"),
     # 5 dic 2026: redobles nuevos, nunca mostrados (formato en 3 partes: rápido, lento, con ritmo)
-    ("rock_basico", "AC-27", "AC-27", "¿TE SALE ESTE REDOBLE?", "Acentos entre el tom de piso y la caja", 85),
-    ("pop_4_al_piso", "GD-15", "GD-15", "¿TU GOLPE DOBLE PUEDE SUBIR?", "Del tom de piso a la caja", 90),
+    ("rock_basico", "AC-27", "AC-27", "¿TU MANO DERECHA MARCA LOS ACENTOS?", "Fuerte en el tom de piso, suave en la caja", 85),
+    ("pop_4_al_piso", "GD-15", "GD-15", "¿TU GOLPE DOBLE PUEDE SUBIR?", "RRLL del tom de piso al tom 2 y la caja", 90),
     ("disco", "PD-23", "PD-23", "¿PUEDES DAR LA VUELTA CON UN PARADIDDLE?", "Caja, tom 2, tom 1 y de vuelta a la caja", 95),
-    ("hiphop_boom_bap", "AC-11", "AC-11", "¿TE SALEN LOS ACENTOS SUBIENDO?", "La derecha acentúa del tom de piso al tom 1", 90),
+    ("hiphop_boom_bap", "AC-11", "AC-11", "¿TE SALEN LOS ACENTOS SUBIENDO?", "La derecha acentúa: tom de piso, tom 2 y tom 1", 90),
 ]
 
 
@@ -60,6 +60,12 @@ CINTA = {4: "GOLPE DOBLE POR LOS TOMS", 5: "PARADIDDLE POR LOS TOMS", 6: "ACENTO
          8: "ACENTOS SIN CRUZAR LAS MANOS", 9: "ACENTOS EN EL TOM DE PISO", 10: "GOLPE DOBLE QUE SUBE", 11: "PARADIDDLE DE VUELTA COMPLETA",
          12: "ACENTOS QUE SUBEN"}
 
+
+# 5 dic 2026: conceptos en la portada (figura, rudimento, digitación, acentos, dónde entra)
+CONCEPTOS = {9: ["Semicorcheas", "Acentos", "RLLL RLRL", "Tiempos 3 y 4"],
+             10: ["Semicorcheas", "Golpe doble", "RRLL RRLL", "Tiempos 3 y 4"],
+             11: ["Semicorcheas", "Paradiddle", "RLRR LRLL", "Tiempos 3 y 4"],
+             12: ["Semicorcheas", "Acentos", "RLLL RLRL", "Tiempos 3 y 4"]}
 
 # 5 dic 2026: colores y tempos variados para que la serie no se vea repetida
 COLOR = {9: "violeta", 10: "verde", 11: "azul", 12: "violeta"}
@@ -74,7 +80,7 @@ def cfg_e(n):
     seq = [registrar(v1), registrar(v1), registrar(v2)] if n >= 4 else ([base, base, registrar(v1)] if CORTO(n) else [base, base, registrar(v1), registrar(v2)])
     return dict(n=n, tipo="tec", nivel=4 if g != "GD" else 3, estilo=est, bpm=BPM_N.get(n, bp[0] if bp else (70 if n == 1 else 85)), relleno=seq[0], rellenos_seq=seq, tema=COLOR.get(n, "papel"),
                 diseno="tablatura", banda=True, sin_musica=True, relleno_cada=2, redoble_oculto=True, bars=6 if CORTO(n) else 8, hook=(hk, sub), _v=(g, v1, v2),
-                cinta=(CINTA[n], "E") if n in CINTA else None, zona_yt=n >= 9)
+                cinta=(CINTA[n], "E") if n in CINTA else None, zona_yt=n >= 9, conceptos=CONCEPTOS.get(n))
 
 
 def archivo_e(c):
@@ -98,7 +104,7 @@ TIT = {2: "El redoble que suena a pop: paradiddle de la caja a los toms ({bpm} B
        6: "Rock con ride y acentos en los toms: el redoble con manos alternadas ({bpm} BPM) #shorts",
        7: "El redoble que suena a disco: golpe doble bajando al tom de piso ({bpm} BPM) #shorts",
        8: "Rock con acentos en los toms sin cruzar las manos ({bpm} BPM) #shorts",
-       9: "¿Te sale este redoble? Acentos entre el tom de piso y la caja: rápido, lento y con ritmo #shorts",
+       9: "¿Tu mano derecha marca los acentos? Redoble en semicorcheas: rápido, lento y con ritmo #shorts",
        10: "¿Tu golpe doble puede subir? Del tom de piso a la caja: rápido, lento y con ritmo #shorts",
        11: "¿Puedes dar la vuelta con un paradiddle? Rápido, lento y con ritmo disco #shorts",
        12: "¿Te salen los acentos subiendo por los toms? Rápido, lento y con ritmo hip-hop #shorts"}
