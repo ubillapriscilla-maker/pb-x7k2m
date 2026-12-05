@@ -60,15 +60,20 @@ CINTA = {4: "GOLPE DOBLE POR LOS TOMS", 5: "PARADIDDLE POR LOS TOMS", 6: "ACENTO
          12: "PARADIDDLE EN HIP-HOP"}
 
 
+# 5 dic 2026: colores y tempos variados para que la serie no se vea repetida
+COLOR = {9: "violeta", 10: "verde", 11: "azul", 12: "violeta"}
+BPM_N = {9: 80, 10: 100, 11: 90, 12: 90}
+
+
 def cfg_e(n):
     est, v1, v2, hk, sub, *bp = PLAN_E[n - 1]
     g = v1[:2]
     base = _acc(v1) if g == "AC" and ":" in v1 else BASE[g]
     # desde E5: sin redoble en la caja; el reparto por los toms se oye desde el primer compás (bajo la portada)
     seq = [registrar(v1), registrar(v1), registrar(v2)] if n >= 4 else ([base, base, registrar(v1)] if CORTO(n) else [base, base, registrar(v1), registrar(v2)])
-    return dict(n=n, tipo="tec", nivel=4 if g != "GD" else 3, estilo=est, bpm=(bp[0] if bp else (70 if n == 1 else 85)), relleno=seq[0], rellenos_seq=seq, tema="papel",
+    return dict(n=n, tipo="tec", nivel=4 if g != "GD" else 3, estilo=est, bpm=BPM_N.get(n, bp[0] if bp else (70 if n == 1 else 85)), relleno=seq[0], rellenos_seq=seq, tema=COLOR.get(n, "papel"),
                 diseno="tablatura", banda=True, sin_musica=True, relleno_cada=2, redoble_oculto=True, bars=6 if CORTO(n) else 8, hook=(hk, sub), _v=(g, v1, v2),
-                cinta=(CINTA[n], "E") if n in CINTA else None)
+                cinta=(CINTA[n], "E") if n in CINTA else None, zona_yt=n >= 9)
 
 
 def archivo_e(c):
@@ -92,10 +97,10 @@ TIT = {2: "El redoble que suena a pop: paradiddle de la caja a los toms ({bpm} B
        6: "Rock con ride y acentos en los toms: el redoble con manos alternadas ({bpm} BPM) #shorts",
        7: "El redoble que suena a disco: golpe doble bajando al tom de piso ({bpm} BPM) #shorts",
        8: "Rock con acentos en los toms sin cruzar las manos ({bpm} BPM) #shorts",
-       9: "Bombo y caja con paradiddle invertido: el redoble que sube a la caja ({bpm} BPM) #shorts",
-       10: "El redoble que suena a rock: golpe doble que va y vuelve por los toms ({bpm} BPM) #shorts",
-       11: "El redoble que suena a pop: paradiddle que va y vuelve por los toms ({bpm} BPM) #shorts",
-       12: "El redoble que suena a hip-hop: paradiddle del tom de piso a la caja ({bpm} BPM) #shorts"}
+       9: "¿Te sale el paradiddle invertido en los toms? Redoble sobre bombo y caja ({bpm} BPM) #shorts",
+       10: "¿Puedes llevar el golpe doble por los toms y volver? Rock a {bpm} BPM #shorts",
+       11: "¿Tu paradiddle puede ir y volver por los toms? Pop a {bpm} BPM #shorts",
+       12: "¿Paradiddle en los toms sobre hip-hop? Pruébalo a {bpm} BPM #shorts"}
 
 
 def meta_e(c):

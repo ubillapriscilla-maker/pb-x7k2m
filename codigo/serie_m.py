@@ -26,11 +26,26 @@ PLAN_M = [
      "Solo manos, en las rodillas", acc("A", "C", "alt")),
     ("acentos_EJ", 70, "Acentos que cambian de lugar", "Dos fuertes seguidos, luego en el y", ["¿CUÁNTAS VECES", "TE SALE", "SEGUIDO?"],
      "Solo manos, en las rodillas", acc("E", "J", "der")),
+    # 5 dic 2026: nuevos, siempre con acentos y pregunta desafío
+    ("izquierda_sola", 70, "Solo mano izquierda con acentos", "La mano débil también manda", ["¿TU MANO", "IZQUIERDA", "AGUANTA ESTO?"],
+     "Solo la izquierda, en la rodilla", M.mk("L" * 16, "1ggg" * 4)),
+    ("doble_acentos", 80, "Golpe doble con acentos", "El primer golpe de cada par va fuerte", ["¿TU GOLPE", "DOBLE SUENA", "PAREJO?"],
+     "Solo manos, en las rodillas", M.mk("RRLL" * 4, "1g1g" * 4)),
+    ("paradiddle_desplazado", 75, "Paradiddle con el acento corrido", "El golpe fuerte va en la segunda nota", ["¿PUEDES MOVER", "EL ACENTO SIN", "PERDERTE?"],
+     "Solo manos, en las rodillas", M.mk("RLRRLRLL" * 2, "g1gg" * 4)),
+    ("acentos_BD", 85, "Acentos con manos alternadas", "Los acentos saltan de mano", ["¿LO TOCAS", "SIN MIRAR", "LAS MANOS?"],
+     "Solo manos, en las rodillas", acc("B", "D", "alt")),
+    ("acentos_FK", 80, "Acentos que se mueven", "La derecha acentúa, la izquierda va suave", ["¿CUÁNTAS VUELTAS", "AGUANTAS", "SIN FALLAR?"],
+     "Solo manos, en las rodillas", acc("F", "K", "der")),
+    ("simple_en_la_e", 90, "Golpe simple con acento en la e", "El golpe fuerte cae entre los tiempos", ["¿PUEDES ACENTUAR", "LA NOTA QUE", "NADIE ESPERA?"],
+     "Solo manos, en las rodillas", M.mk("RL" * 8, "g1gg" * 4)),
 ]
+# colores alternados (5 dic 2026)
+TEMA_M = {1: "verde", 4: "azul", 8: "violeta", 9: "azul", 10: "verde", 11: "violeta", 12: "azul", 13: "verde"}
 
 def cfg_m(n):
     k, bpm, nom, sub, hk, hs, notas = PLAN_M[n - 1]
-    return dict(n=n, clave=k, bpm=bpm, nombre=nom, sub=sub, hook=hk, hook_sub=hs, notas=notas)
+    return dict(n=n, clave=k, bpm=bpm, nombre=nom, sub=sub, hook=hk, hook_sub=hs, notas=notas, tema=TEMA_M.get(n, "azul"))
 
 
 def archivo_m(c): return f"m{c['n']:03d}_{c['clave']}_{c['bpm']}bpm.mp4"

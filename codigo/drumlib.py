@@ -148,9 +148,15 @@ TEMAS = {
 
 # Identidad del curso (pedido de Priscilla, 22 nov 2026): TODOS los videos en crema ('papel').
 # Cualquier nombre de tema que pidan los generadores se resuelve a crema.
+ACENTO = (255, 45, 205)   # fucsia: golpe fuerte
 TEMA_CURSO = 'papel'
 for _k in list(TEMAS):
     TEMAS[_k] = TEMAS[TEMA_CURSO]
+# Desde el 5 dic 2026 (pedido de Priscilla): los redobles van variando entre fondos oscuros.
+_OSC = dict(txt=(240, 244, 251), mut=(168, 180, 204), acc=(255, 196, 61), cols=TEMAS["papel"]["cols"])
+TEMAS["azul"] = dict(_OSC, top=(8, 12, 28), bot=(18, 30, 62), lane=(24, 32, 58))
+TEMAS["verde"] = dict(_OSC, top=(4, 20, 20), bot=(10, 46, 42), lane=(16, 40, 40))
+TEMAS["violeta"] = dict(_OSC, top=(16, 10, 32), bot=(40, 24, 74), lane=(34, 26, 60))
 
 
 
@@ -390,7 +396,7 @@ def render(cfg, salida):
     """cfg: estilo, bpm, relleno, tema, diseno ('grilla'|'cayendo'), nivel, bars(opc)"""
     estilo, bpm, relleno = cfg["estilo"], cfg["bpm"], cfg["relleno"]
     tema = TEMAS[cfg["tema"]]
-    if cfg.get("visual2", True):
+    if cfg.get("visual2", True) and cfg["tema"] == "papel":
         tema = dict(tema, acc=(52, 84, 200))
     bar_dur = 4 * 60.0 / bpm
     cada = int(cfg.get("relleno_cada", 4))
@@ -478,7 +484,7 @@ def render(cfg, salida):
         es_rel = relleno != "ninguno" and b % cada == fase_relleno(oculto, cada)
         if con_kit:
             if cfg.get("cinta"):
-                cinta(d, cfg["cinta"], f"{titulo}  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}")
+                cinta(d, cfg["cinta"], "Sígueme: mañana otro ejercicio" if (cfg.get("zona_yt") and b == bars - 1) else f"{titulo}  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}")
             else:
                 d.text((40, 28), f"BATERÍA  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}", font=f_xs, fill=tema["acc"])
                 d.text((40, 70), titulo, font=f_big_k, fill=tema["txt"])
@@ -585,19 +591,20 @@ def render(cfg, salida):
                     if g < 0.45:
                         rad = int(rad * 0.62)   # nota suave (sin acento): punto mas chico
                     rad0 = rad
+                    cv = ACENTO if (g >= 0.95 and v in ("snare", "t1", "t2", "t3")) else ctab[v]   # acento en fucsia
                     ab = bb * 16 + i
                     if ab == gs:
                         rad += int((9 if (con_kit and rudi) else 14) * (1 - fase))
                         d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=tt["txt"])
                         rad -= 5
-                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=ctab[v])
+                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=cv)
                     elif ab < gs:
-                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=ctab[v])
+                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=cv)
                     else:
-                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], outline=ctab[v], width=3)
+                        d.ellipse([cx - rad, y - rad, cx + rad, y + rad], outline=cv, width=3)
                     if mano:
                         mw = d.textlength(mano, font=f_xs)
-                        d.text((cx - mw / 2, (y1 + 2) if (con_kit and rudi) else (y + 16)), mano, font=f_xs, fill=tt["txt"])
+                        d.text((cx - mw / 2, (y1 + 2) if (con_kit and rudi) else (y + 16)), mano, font=f_xs, fill=cv if cv == ACENTO else tt["txt"])
         else:
             d.rounded_rectangle([40, top_y - 10, W - 40, line_y + 60], radius=24, fill=tema["lane"])
             for r, v in enumerate(usadas):
@@ -620,7 +627,9 @@ def render(cfg, salida):
                             mw = d.textlength(mano, font=f_xs)
                             d.text((cx - mw / 2, y - 19), mano, font=f_xs, fill=tema["bot"])
         ya, yb = (1565, 1630) if con_kit else (1640, 1720)
-        if con_kit:  # español grande + inglés chico debajo (la tablatura se entiende en cualquier idioma)
+        if cfg.get("zona_yt"):   # 5 dic 2026: nada de texto en la franja que tapa YouTube
+            pass
+        elif con_kit:  # español grande + inglés chico debajo (la tablatura se entiende en cualquier idioma)
             if cfg.get("cta", True) and t >= total * 0.65:
                 d.text((40, y_txt), "Sígueme: mañana otro ritmo", font=f_md, fill=tema["acc"])
                 if not sin_ingles:

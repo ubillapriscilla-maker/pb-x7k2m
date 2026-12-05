@@ -15,18 +15,25 @@ F = lambda s, b=True: ImageFont.truetype(BOLD if b else REG, s)
 CREMA_T, CREMA_B = (247, 242, 232), (233, 225, 210)
 OSC, PAN, GRID = (30, 32, 36), (24, 28, 38), (48, 54, 68)
 COL = {"R": (122, 162, 255), "L": (255, 196, 61)}
+ACC = (255, 45, 205)   # fucsia: golpe fuerte (acento), en la tablatura y en el pad
 AZUL = (52, 84, 200)
 TEMA = "crema"
 TXT, SUB, SOMBRA = OSC, (96, 88, 78), (120, 108, 92)
 NAVY_T, NAVY_B = (8, 12, 28), (18, 30, 62)
+PALETAS = {"azul": ((8, 12, 28), (18, 30, 62), (24, 32, 58)),
+           "verde": ((4, 20, 20), (10, 46, 42), (16, 40, 40)),
+           "violeta": ((16, 10, 32), (40, 24, 74), (34, 26, 60))}
 
 
 def set_tema(t):
     """crema (original) o azul (fondo azul oscuro, texto claro)."""
     global TEMA, TXT, SUB, SOMBRA, PAN
     TEMA = t
-    if t == "azul":
-        TXT, SUB, SOMBRA, PAN = (236, 240, 248), (168, 180, 204), (0, 0, 0), (24, 32, 58)
+    global NAVY_T, NAVY_B
+    if t in PALETAS:
+        NAVY_T, NAVY_B, PAN = PALETAS[t]
+        TXT, SUB, SOMBRA = (236, 240, 248), (168, 180, 204), (0, 0, 0)
+        TEMA = "azul"
     else:
         TXT, SUB, SOMBRA, PAN = OSC, (96, 88, 78), (120, 108, 92), (24, 28, 38)
 
@@ -41,7 +48,7 @@ def _fondo():
 FONDO = None
 
 
-def _pad(img, cx, cy, r, mano, brillo):
+def _pad(img, cx, cy, r, mano, brillo, acento=False):
     """Pad de práctica visto desde arriba: goma oscura, aro gris, brillo de color al golpear."""
     d = ImageDraw.Draw(img)
     sh = Image.new("L", img.size, 0); ImageDraw.Draw(sh).ellipse([cx - r, cy - r + 18, cx + r, cy + r + 30], fill=120)
@@ -49,13 +56,14 @@ def _pad(img, cx, cy, r, mano, brillo):
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(70, 74, 82))
     d.ellipse([cx - r + 10, cy - r + 10, cx + r - 10, cy + r - 10], fill=(42, 44, 50))
     ri = int(r * 0.62)
-    base = np.array((28, 29, 33)); c = np.array(COL[mano])
+    cc = ACC if acento else COL[mano]
+    base = np.array((28, 29, 33)); c = np.array(cc)
     fill = tuple(int(x) for x in base * (1 - brillo) + c * brillo)
     d.ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=fill)
     d.ellipse([cx - ri * .55, cy - ri * .75, cx - ri * .05, cy - ri * .35], fill=tuple(min(255, v + 18) for v in fill))
     if brillo > 0.05:
         g = Image.new("L", img.size, 0); ImageDraw.Draw(g).ellipse([cx - r - 30, cy - r - 30, cx + r + 30, cy + r + 30], fill=int(140 * brillo))
-        img.paste(COL[mano], (0, 0), g.filter(ImageFilter.GaussianBlur(30)))
+        img.paste(cc, (0, 0), g.filter(ImageFilter.GaussianBlur(30)))
         d = ImageDraw.Draw(img)
         d.ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=fill)
     d.text((cx, cy), mano, font=F(120), fill=(255, 255, 255) if brillo > .3 else (110, 114, 124), anchor="mm")
@@ -69,12 +77,14 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
     ult = b == bars - 1
     d.text((70, 210), "Sígueme: mañana otro ejercicio" if ult else cfg["sub"], font=F(38, True) if ult else F(36, False), fill=((255, 196, 61) if TEMA == "azul" else AZUL) if ult else SUB)
     # pads: izquierda a la izquierda, como los ve quien toca
-    br = {"L": 0.0, "R": 0.0}
+    br = {"L": 0.0, "R": 0.0}; ac = {"L": False, "R": False}
     for i, (m, g) in enumerate(notas):
         if m == "-": continue
         dt = tb - i * step
-        if 0 <= dt < 0.22: br[m] = max(br[m], (1 - dt / 0.22) * (1.0 if g >= .6 else .55))
-    _pad(img, 290, 640, 200, "L", br["L"]); _pad(img, 790, 640, 200, "R", br["R"])
+        if 0 <= dt < 0.22:
+            v = (1 - dt / 0.22) * (1.0 if g >= .6 else .55)
+            if v >= br[m]: br[m] = v; ac[m] = g >= .95
+    _pad(img, 290, 640, 200, "L", br["L"], ac["L"]); _pad(img, 790, 640, 200, "R", br["R"], ac["R"])
     d = ImageDraw.Draw(img)
     d.text((290, 880), "Rodilla izquierda", font=F(34), fill=TXT, anchor="mm")
     d.text((790, 880), "Rodilla derecha", font=F(34), fill=TXT, anchor="mm")
@@ -93,14 +103,16 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         cx = gx + cw * s + cw / 2; cy = y0 + 230
         pas, now = s < cur, s == cur
         rad = 26 if g >= .95 else (21 if g >= .6 else 14)
-        if g >= .95: d.text((cx, cy - 72), ">", font=F(46), fill=(255, 255, 255) if (pas or now) else (122, 134, 160), anchor="mm")
-        if pas or now: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=COL[m])
-        else: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=COL[m], width=4)
+        cc = ACC if g >= .95 else COL[m]
+        if g >= .95: d.text((cx, cy - 72), ">", font=F(46), fill=ACC, anchor="mm")
+        if pas or now: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=cc)
+        else: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=cc, width=4)
         if now: d.ellipse([cx - rad - 9, cy - rad - 9, cx + rad + 9, cy + rad + 9], outline=(255, 255, 255), width=4)
-        d.text((cx, cy + 95), m, font=F(46), fill=COL[m] if (pas or now) else (110, 118, 140), anchor="mm")
+        d.text((cx, cy + 95), m, font=F(46), fill=cc if (pas or now or g >= .95) else (110, 118, 140), anchor="mm")
     # nada de texto bajo y = 1400: esa franja la tapa la interfaz de YouTube
     if any(g >= .95 for _, g in notas):
-        d.text((70, 1378), "> = golpe fuerte    punto chico = golpe suave", font=F(28, False), fill=SUB)
+        d.text((70, 1378), "Fucsia = golpe fuerte", font=F(28, True), fill=ACC)
+        d.text((480, 1378), "punto chico = golpe suave", font=F(28, False), fill=SUB)
     return img
 
 

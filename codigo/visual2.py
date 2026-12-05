@@ -13,7 +13,8 @@ def _fondo(tema):
     arr = (top * (1 - t) + bot * t).repeat(W, 1)
     img = Image.fromarray(arr.astype(np.uint8), "RGB").convert("RGBA")
     # manchas de luz suaves
-    for cx, cy, r, a in ((880, 260, 460, 90), (120, 1180, 520, 60)):
+    luz = 1.0 if tema["txt"][0] < 128 else 0.2      # en fondos oscuros, apenas un brillo
+    for cx, cy, r, a in ((880, 260, 460, int(90 * luz)), (120, 1180, 520, int(60 * luz))):
         m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).ellipse([cx - r, cy - r, cx + r, cy + r], fill=a)
         m = m.filter(ImageFilter.GaussianBlur(120))
         img.paste(Image.new("RGBA", (W, H), (255, 255, 255, 255)), (0, 0), m)
@@ -43,26 +44,28 @@ def _imagen(cfg, tema, bpm):
         return _cache[clave]
     img = _fondo(tema)
     d = ImageDraw.Draw(img)
-    oscuro = (30, 32, 36)
+    claro_fondo = tema["txt"][0] < 128          # fondo crema = texto oscuro
+    oscuro = (30, 32, 36) if claro_fondo else (247, 242, 232)
+    gris = (96, 88, 78) if claro_fondo else (168, 180, 204)
     x0, x1 = 70, W - 170
     f_chip = ImageFont.truetype(D.BOLD, 34)
     f1, l1 = D._envuelve(d, a, 118, x1 - x0, 3)
     f2, l2 = D._envuelve(d, b, 56, x1 - x0, 3, 38)
     # etiqueta superior
-    _pill(d, x0, 190, "CURSO DE BATERÍA", f_chip, relleno=oscuro)
+    _pill(d, x0, 190, "CURSO DE BATERÍA", f_chip, relleno=oscuro) if claro_fondo else _pill(d, x0, 190, "CURSO DE BATERÍA", f_chip, relleno=oscuro, color=(30, 32, 36))
     y = 320
     h1 = int(f1.size * 1.1)
     for l in l1:
-        d.text((x0 + 3, y + 4), l, font=f1, fill=(255, 255, 255))     # leve relieve
+        if claro_fondo: d.text((x0 + 3, y + 4), l, font=f1, fill=(255, 255, 255))     # leve relieve
         d.text((x0, y), l, font=f1, fill=oscuro); y += h1
     y += 18
-    d.rounded_rectangle([x0, y, x0 + 190, y + 12], radius=6, fill=oscuro); y += 44
+    d.rounded_rectangle([x0, y, x0 + 190, y + 12], radius=6, fill=oscuro if claro_fondo else (255, 196, 61)); y += 44
     h2 = int(f2.size * 1.25)
     for l in l2:
-        d.text((x0, y), l, font=f2, fill=(96, 88, 78)); y += h2
+        d.text((x0, y), l, font=f2, fill=gris); y += h2
     y += 36
     x = x0
-    x, _ = _pill(d, x, y, f"{bpm} BPM", f_chip, relleno=oscuro); x += 18
+    x, _ = _pill(d, x, y, f"{bpm} BPM", f_chip, relleno=oscuro, **({} if claro_fondo else {"color": (30, 32, 36)})); x += 18
     _pill(d, x, y, "Toca conmigo", f_chip, borde=oscuro, color=oscuro)
     y_fin = y + 90
     # batería realista como imagen principal (por encima de la zona que tapa YouTube)
