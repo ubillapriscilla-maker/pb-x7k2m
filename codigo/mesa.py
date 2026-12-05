@@ -14,8 +14,8 @@ SF2 = "/home/claude/mrbumpy409/generaluser-gs/GeneralUser-GS.sf2"
 F = lambda s, b=True: ImageFont.truetype(BOLD if b else REG, s)
 CREMA_T, CREMA_B = (247, 242, 232), (233, 225, 210)
 OSC, PAN, GRID = (30, 32, 36), (24, 28, 38), (48, 54, 68)
-COL = {"R": (122, 162, 255), "L": (255, 196, 61)}
-ACC = (255, 45, 205)   # fucsia: golpe fuerte (acento), en la tablatura y en el pad
+COL = {"R": (232, 236, 246), "L": (150, 168, 204)}   # 5 dic 2026: tonos sobrios
+ACC = (255, 196, 61)   # dorado: golpe fuerte (acento), en la tablatura y en el pad
 AZUL = (52, 84, 200)
 TEMA = "crema"
 TXT, SUB, SOMBRA = OSC, (96, 88, 78), (120, 108, 92)
@@ -111,7 +111,7 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         d.text((cx, cy + 95), m, font=F(46), fill=cc if (pas or now or g >= .95) else (110, 118, 140), anchor="mm")
     # nada de texto bajo y = 1400: esa franja la tapa la interfaz de YouTube
     if any(g >= .95 for _, g in notas):
-        d.text((70, 1378), "Fucsia = golpe fuerte", font=F(28, True), fill=ACC)
+        d.text((70, 1378), "Dorado = golpe fuerte", font=F(28, True), fill=ACC)
         d.text((480, 1378), "punto chico = golpe suave", font=F(28, False), fill=SUB)
     return img
 

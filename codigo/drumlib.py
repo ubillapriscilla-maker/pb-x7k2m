@@ -148,7 +148,8 @@ TEMAS = {
 
 # Identidad del curso (pedido de Priscilla, 22 nov 2026): TODOS los videos en crema ('papel').
 # Cualquier nombre de tema que pidan los generadores se resuelve a crema.
-ACENTO = (255, 45, 205)   # fucsia: golpe fuerte
+ACENTO = (255, 196, 61)   # dorado: golpe fuerte (5 dic 2026: sin fucsia, look sobrio)
+SOBRIO = (206, 214, 230)  # notas en un solo tono claro
 TEMA_CURSO = 'papel'
 for _k in list(TEMAS):
     TEMAS[_k] = TEMAS[TEMA_CURSO]
@@ -230,7 +231,9 @@ def cinta(d, c, linea2):
     """Banda de color por serie con el nombre del ejercicio en grande: así cada video se distingue en la grilla del canal."""
     texto, serie = c
     col = SERIE_COL.get(serie, (40, 90, 200))
-    d.rounded_rectangle([24, 16, 1056, 166], 26, fill=col)
+    # 5 dic 2026: banda sobria (oscura) con una línea del color de la serie, para un look más profesional
+    d.rounded_rectangle([24, 16, 1056, 166], 22, fill=(16, 19, 29), outline=(58, 64, 82), width=2)
+    d.rounded_rectangle([24, 16, 36, 166], 6, fill=col)
     tam = 76
     while tam > 36 and d.textlength(texto, font=ImageFont.truetype(BOLD, tam)) > 980: tam -= 2
     d.text((52, 64), texto, font=ImageFont.truetype(BOLD, tam), fill=(255, 255, 255), anchor="lm")
@@ -266,6 +269,7 @@ def build_events(estilo, bpm, relleno, bars, oculto=False, cada=4, seq=None):
                 if al_final and i >= rl["inicio"] and voz != "crash":
                     continue
                 g = 1.0 if i % 4 == 0 else (0.8 if i % 2 == 0 else 0.6) if voz in ("hat", "ride") else 1.0
+                if voz in ("snare", "t1", "t2", "t3"): g = min(g, 0.94)   # solo los acentos escritos van en fucsia
                 if i in st.get("suave", {}).get(voz, ()):
                     g *= 0.5
                 mano0 = st["manos"][i] if voz == "snare" and st.get("manos") else ""
@@ -277,7 +281,7 @@ def build_events(estilo, bpm, relleno, bars, oculto=False, cada=4, seq=None):
                         mano = rl["stick"][j] if (voz == "snare" or rl.get("manos_todas")) and j < len(rl["stick"]) else ""
                         if relleno in ("paradiddle_toms", "redoble_toms") and voz != "snare":
                             mano = ""
-                        ev.append((((b * 16) + rl["inicio"] + j) * step, voz, (rl["gains"][j] if rl.get("gains") else 1.0), rl["inicio"] + j, b, mano))
+                        ev.append((((b * 16) + rl["inicio"] + j) * step, voz, (rl["gains"][j] if rl.get("gains") else 0.94), rl["inicio"] + j, b, mano))
         if tras_relleno:
             ev.append((b * 16 * step, "crash", 1.0, 0, b, ""))
     return ev, step
@@ -403,7 +407,9 @@ def render(cfg, salida):
     bars = cfg.get("bars") or bars_loop(bar_dur, relleno, cada)
     oculto = bool(cfg.get("redoble_oculto"))
     ev, step = build_events(estilo, bpm, relleno, bars, oculto, cada, cfg.get("rellenos_seq"))
+    if cfg.get("sin_crash"): ev = [e for e in ev if e[1] != "crash"]
     hook_t = bar_dur if oculto else HOOK_T       # con redoble oculto la portada dura justo el primer compas
+    if cfg.get("sin_portada"): hook_t = 0.0
     total = bars * bar_dur
     wav = salida + ".wav"
     if cfg.get("banda"):  # batería grabada + banda por estilo, compuestas juntas para este video (desde 26 nov 2026)
@@ -419,8 +425,9 @@ def render(cfg, salida):
             w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())
     else:
         audio(ev, total, wav)
-    usadas = [v for v in ORDER_VIS if any(e[1] == v for e in ev)]
+    usadas = [v for v in ORDER_VIS if any(e[1] == v for e in ev) and v not in cfg.get("ocultar", ())]
     col = {v: tema["cols"][ORDER.index("snare" if v == "aro" else v)] for v in ORDER}
+    if cfg.get("sobrio"): col = {v: (236, 240, 248) for v in ORDER}
     f_xs = ImageFont.truetype(BOLD, 34); f_sm = ImageFont.truetype(BOLD, 42); f_md = ImageFont.truetype(BOLD, 54)
     titulo = ESTILOS_TODOS[estilo]["nombre"]
     variacion = ""
@@ -465,13 +472,13 @@ def render(cfg, salida):
     sin_ingles = False
     una_caja = False  # muchas filas: se muestra solo el compás que suena, con filas grandes
     _bhk = (1480 - 142 - _sep - 865 - _gapk - 20 - 2 * _extra) / (2 * _n)
-    if _bhk < 40:
+    if _bhk < 40 or cfg.get("un_compas"):
         una_caja = True
         _bhk = (1480 - 142 - _sep - 865 - 20 - _extra) / _n
     _bhk = max(30, min(68, _bhk))
     _esc = min(1.4, _bhk / 44)  # escala de puntos según el alto de fila
     rudi = str(cfg.get("estilo", "")).startswith("rud_")
-    if not rudi:  # ritmos: diseño original (Priscilla, 25 nov 2026: el espaciado nuevo es solo para rudimentos)
+    if not rudi and not cfg.get("un_compas"):  # ritmos: diseño original (Priscilla, 25 nov 2026: el espaciado nuevo es solo para rudimentos)
         _gapk, _extra, una_caja, sin_ingles, _esc = 104, 0, False, False, 1.0
         _bhk = min(44, 216 / _n)
     fin_tab = (865 + _bhk * nrows + 20 + _extra) if una_caja else (865 + 2 * _bhk * nrows + _gapk + 20 + 2 * _extra)  # borde inferior de la tablatura (modo batería dibujada)
@@ -484,7 +491,7 @@ def render(cfg, salida):
         es_rel = relleno != "ninguno" and b % cada == fase_relleno(oculto, cada)
         if con_kit:
             if cfg.get("cinta"):
-                cinta(d, cfg["cinta"], "Sígueme: mañana otro ejercicio" if (cfg.get("zona_yt") and b == bars - 1) else f"{titulo}  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}")
+                cinta(d, cfg["cinta"], "Sígueme: mañana otro ejercicio" if (cfg.get("zona_yt") and cfg.get("cta_final", True) and b == bars - 1) else (cfg.get("linea2") or f"{titulo}  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}"))
             else:
                 d.text((40, 28), f"BATERÍA  ·  {bpm} BPM  ·  Compás {b + 1} de {bars}", font=f_xs, fill=tema["acc"])
                 d.text((40, 70), titulo, font=f_big_k, fill=tema["txt"])
@@ -544,6 +551,8 @@ def render(cfg, salida):
                 tt = dict(tema, lane=(24, 28, 38), bot=(48, 54, 68), mut=(122, 134, 160), txt=(240, 244, 251))
                 ctab = dict(zip(ORDER, [(255, 196, 61), (255, 166, 77), (255, 214, 10), (176, 232, 84), (86, 204, 242),
                                         (52, 224, 161), (176, 140, 255), (122, 162, 255), (255, 92, 135), (122, 162, 255)]))
+            if cfg.get("sobrio"):
+                ctab = {v: SOBRIO for v in ORDER}
             # dos compases completos, quietos, de izquierda a derecha; solo se marca la nota que suena
             tx0, tx1 = 230, 1030; tc = (tx1 - tx0) / 16
             if con_kit:
@@ -581,7 +590,7 @@ def render(cfg, salida):
                         etiqueta(d, 50, y - 18, v, f_xs, ctab[v], simple=con_kit and "ohat" not in usadas)
                     d.line([tx0, y, tx1, y], fill=tt["bot"], width=3)
                 for (te, v, g, i, b2, mano) in evs:
-                    if b2 != bb:
+                    if b2 != bb or v not in usadas:
                         continue
                     y = y0 + usadas.index(v) * bh + bh / 2
                     cx = tx0 + tc * i + tc / 2
@@ -602,6 +611,8 @@ def render(cfg, salida):
                         d.ellipse([cx - rad, y - rad, cx + rad, y + rad], fill=cv)
                     else:
                         d.ellipse([cx - rad, y - rad, cx + rad, y + rad], outline=cv, width=3)
+                    if cv == ACENTO:
+                        d.text((cx, y - rad0 - 16), ">", font=f_xs, fill=ACENTO, anchor="mm")
                     if mano:
                         mw = d.textlength(mano, font=f_xs)
                         d.text((cx - mw / 2, (y1 + 2) if (con_kit and rudi) else (y + 16)), mano, font=f_xs, fill=cv if cv == ACENTO else tt["txt"])

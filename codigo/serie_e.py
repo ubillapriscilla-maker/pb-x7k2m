@@ -47,22 +47,23 @@ PLAN_E = [
     ("ride_rock", "AC:A,C,alt:1", "AC:A,C,alt:5", "¿Y SI EL ACENTO SE VA A LOS TOMS?", "Manos alternadas, el golpe fuerte en los toms"),
     ("disco", "GD-04", "GD-29", "¿TU GOLPE DOBLE SOLO VIVE EN LA CAJA?", "El mismo RRLL bajando al tom de piso", 95),
     ("hat_negras", "AC:E,J,der:17", "AC:E,J,der:72", "¿MUEVES LOS ACENTOS SIN CRUZAR LAS MANOS?", "La derecha acentúa, la izquierda va suave"),
-    ("bombo_y_caja", "PI-01", "PI-04", "¿POR QUÉ EL PARADIDDLE INVERTIDO SUBE?", "RLLR LRRL: del tom hacia la caja, sin cruzar"),
-    ("rock_bombo_extra", "GD-24", "GD-38", "¿CUÁNTOS CAMINOS TIENE UN GOLPE DOBLE?", "Tom 1, tom 2 y de vuelta, mismas manos"),
-    ("pop_4_al_piso", "PD-28", "PD-44", "¿TU PARADIDDLE PUEDE IR Y VOLVER?", "Baja por los toms y vuelve, sin cruzar"),
-    ("hiphop_boom_bap", "PD-13", "PD-37", "¿PARADIDDLE EN LOS TOMS SOBRE HIP-HOP?", "Del tom de piso a la caja, y de vuelta"),
+    # 5 dic 2026: redobles nuevos, nunca mostrados (formato en 3 partes: rápido, lento, con ritmo)
+    ("rock_basico", "AC-27", "AC-27", "¿TE SALE ESTE REDOBLE?", "Acentos entre el tom de piso y la caja", 85),
+    ("pop_4_al_piso", "GD-15", "GD-15", "¿TU GOLPE DOBLE PUEDE SUBIR?", "Del tom de piso a la caja", 90),
+    ("disco", "PD-23", "PD-23", "¿PUEDES DAR LA VUELTA CON UN PARADIDDLE?", "Caja, tom 2, tom 1 y de vuelta a la caja", 95),
+    ("hiphop_boom_bap", "AC-11", "AC-11", "¿TE SALEN LOS ACENTOS SUBIENDO?", "La derecha acentúa del tom de piso al tom 1", 90),
 ]
 
 
 CORTO = lambda n: n >= 4          # desde E4: 6 compases (caja + un reparto), ~17 s
 CINTA = {4: "GOLPE DOBLE POR LOS TOMS", 5: "PARADIDDLE POR LOS TOMS", 6: "ACENTOS ALTERNADOS EN LOS TOMS", 7: "GOLPE DOBLE AL TOM DE PISO",
-         8: "ACENTOS SIN CRUZAR LAS MANOS", 9: "PARADIDDLE INVERTIDO", 10: "GOLPE DOBLE IDA Y VUELTA", 11: "PARADIDDLE IDA Y VUELTA",
-         12: "PARADIDDLE EN HIP-HOP"}
+         8: "ACENTOS SIN CRUZAR LAS MANOS", 9: "ACENTOS EN EL TOM DE PISO", 10: "GOLPE DOBLE QUE SUBE", 11: "PARADIDDLE DE VUELTA COMPLETA",
+         12: "ACENTOS QUE SUBEN"}
 
 
 # 5 dic 2026: colores y tempos variados para que la serie no se vea repetida
 COLOR = {9: "violeta", 10: "verde", 11: "azul", 12: "violeta"}
-BPM_N = {9: 80, 10: 100, 11: 90, 12: 90}
+BPM_N = {}
 
 
 def cfg_e(n):
@@ -97,10 +98,10 @@ TIT = {2: "El redoble que suena a pop: paradiddle de la caja a los toms ({bpm} B
        6: "Rock con ride y acentos en los toms: el redoble con manos alternadas ({bpm} BPM) #shorts",
        7: "El redoble que suena a disco: golpe doble bajando al tom de piso ({bpm} BPM) #shorts",
        8: "Rock con acentos en los toms sin cruzar las manos ({bpm} BPM) #shorts",
-       9: "¿Te sale el paradiddle invertido en los toms? Redoble sobre bombo y caja ({bpm} BPM) #shorts",
-       10: "¿Puedes llevar el golpe doble por los toms y volver? Rock a {bpm} BPM #shorts",
-       11: "¿Tu paradiddle puede ir y volver por los toms? Pop a {bpm} BPM #shorts",
-       12: "¿Paradiddle en los toms sobre hip-hop? Pruébalo a {bpm} BPM #shorts"}
+       9: "¿Te sale este redoble? Acentos entre el tom de piso y la caja: rápido, lento y con ritmo #shorts",
+       10: "¿Tu golpe doble puede subir? Del tom de piso a la caja: rápido, lento y con ritmo #shorts",
+       11: "¿Puedes dar la vuelta con un paradiddle? Rápido, lento y con ritmo disco #shorts",
+       12: "¿Te salen los acentos subiendo por los toms? Rápido, lento y con ritmo hip-hop #shorts"}
 
 
 def meta_e(c):
