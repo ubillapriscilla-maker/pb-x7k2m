@@ -232,14 +232,15 @@ def cinta(d, c, linea2):
     texto, serie = c
     col = SERIE_COL.get(serie, (40, 90, 200))
     # 5 dic 2026: banda sobria (oscura) con una línea del color de la serie, para un look más profesional
-    d.rounded_rectangle([24, 16, 1056, 166], 22, fill=(16, 19, 29), outline=(58, 64, 82), width=2)
-    d.rounded_rectangle([24, 16, 36, 166], 6, fill=col)
+    # 5 dic 2026: la banda baja a y=120 para no quedar bajo la flecha y la lupa de YouTube
+    d.rounded_rectangle([24, 175, 1056, 310], 22, fill=(16, 19, 29), outline=(58, 64, 82), width=2)
+    d.rounded_rectangle([24, 175, 36, 310], 6, fill=col)
     tam = 76
     while tam > 36 and d.textlength(texto, font=ImageFont.truetype(BOLD, tam)) > 980: tam -= 2
-    d.text((52, 64), texto, font=ImageFont.truetype(BOLD, tam), fill=(255, 255, 255), anchor="lm")
+    d.text((52, 218), texto, font=ImageFont.truetype(BOLD, tam), fill=(255, 255, 255), anchor="lm")
     f2 = ImageFont.truetype(BOLD, 30)
     while d.textlength(linea2, font=f2) > 980 and f2.size > 22: f2 = ImageFont.truetype(BOLD, f2.size - 2)
-    d.text((52, 118), linea2, font=f2, fill=(236, 238, 250))
+    d.text((52, 268), linea2, font=f2, fill=(236, 238, 250))
 
 
 def fase_relleno(oculto, cada=4):
@@ -471,17 +472,17 @@ def render(cfg, salida):
     _sep = 78 if usa_manos else 34  # de la tablatura al texto (con leyenda de manos si hay)
     sin_ingles = False
     una_caja = False  # muchas filas: se muestra solo el compás que suena, con filas grandes
-    _bhk = (1480 - 142 - _sep - 865 - _gapk - 20 - 2 * _extra) / (2 * _n)
+    _bhk = (1480 - 142 - _sep - 1000 - _gapk - 20 - 2 * _extra) / (2 * _n)
     if _bhk < 40 or cfg.get("un_compas"):
         una_caja = True
-        _bhk = (1480 - 142 - _sep - 865 - 20 - _extra) / _n
+        _bhk = (1480 - 142 - _sep - 1000 - 20 - _extra) / _n
     _bhk = max(30, min(68, _bhk))
     _esc = min(1.4, _bhk / 44)  # escala de puntos según el alto de fila
     rudi = str(cfg.get("estilo", "")).startswith("rud_")
     if not rudi and not cfg.get("un_compas"):  # ritmos: diseño original (Priscilla, 25 nov 2026: el espaciado nuevo es solo para rudimentos)
         _gapk, _extra, una_caja, sin_ingles, _esc = 104, 0, False, False, 1.0
         _bhk = min(44, 216 / _n)
-    fin_tab = (865 + _bhk * nrows + 20 + _extra) if una_caja else (865 + 2 * _bhk * nrows + _gapk + 20 + 2 * _extra)  # borde inferior de la tablatura (modo batería dibujada)
+    fin_tab = (1000 + _bhk * nrows + 20 + _extra) if una_caja else (1000 + 2 * _bhk * nrows + _gapk + 20 + 2 * _extra)  # borde inferior de la tablatura (modo batería dibujada)
     y_txt = fin_tab + (78 if usa_manos else 34)
     for k in range(nfr):
         t = k / FPS
@@ -508,9 +509,9 @@ def render(cfg, salida):
             abierto = j >= 0 and hh_v[j] == "ohat"
             if cfg.get("visual2", True):
                 import kit2
-                kit2.dibujar(fr, 180, tema, col, br, abierto, br.get("kick", 0) > 0.45, f_kit)
+                kit2.dibujar(fr, 325, tema, col, br, abierto, br.get("kick", 0) > 0.45, f_kit)
             else:
-                KIT.dibujar(fr, 180, tema, col, br, abierto, br.get("kick", 0) > 0.45, f_kit)
+                KIT.dibujar(fr, 325, tema, col, br, abierto, br.get("kick", 0) > 0.45, f_kit)
             d = ImageDraw.Draw(fr)
         else:
             d.text((60, 90), "BATERÍA", font=f_sm, fill=tema["acc"])
@@ -560,7 +561,7 @@ def render(cfg, salida):
             par = b if (con_kit and una_caja) else (b // 2) * 2
             ty = 560; bh = min(120, 360 / nrows); gap = 150
             if con_kit:
-                ty = 865; bh = _bhk; gap = _gapk
+                ty = 1000; bh = _bhk; gap = _gapk
             for k2 in range(1 if (con_kit and una_caja) else 2):
                 bb = par + k2
                 if bb >= bars:

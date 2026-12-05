@@ -77,7 +77,7 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
     import drumlib as DL
     DL.cinta(d, (cfg["nombre"].upper(), "M"), f"Solo manos  ·  {cfg['bpm']} BPM  ·  Compás {b + 1} de {bars}")
     ult = b == bars - 1
-    d.text((70, 210), "Sígueme: mañana otro ejercicio" if ult else cfg["sub"], font=F(38, True) if ult else F(36, False), fill=((255, 196, 61) if TEMA == "azul" else AZUL) if ult else SUB)
+    d.text((70, 340), "Sígueme: mañana otro ejercicio" if ult else cfg["sub"], font=F(38, True) if ult else F(36, False), fill=((255, 196, 61) if TEMA == "azul" else AZUL) if ult else SUB)
     # pads: izquierda a la izquierda, como los ve quien toca
     br = {"L": 0.0, "R": 0.0}; ac = {"L": False, "R": False}
     for i, (m, g) in enumerate(notas):
@@ -86,12 +86,12 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         if 0 <= dt < 0.22:
             v = (1 - dt / 0.22) * (1.0 if g >= .6 else .55)
             if v >= br[m]: br[m] = v; ac[m] = g >= .95
-    _pad(img, 245, 640, 185, "L", br["L"], ac["L"]); _pad(img, 685, 640, 185, "R", br["R"], ac["R"])
+    _pad(img, 245, 690, 180, "L", br["L"], ac["L"]); _pad(img, 685, 690, 180, "R", br["R"], ac["R"])
     d = ImageDraw.Draw(img)
-    d.text((245, 870), "Rodilla izquierda", font=F(34), fill=TXT, anchor="mm")
-    d.text((685, 870), "Rodilla derecha", font=F(34), fill=TXT, anchor="mm")
+    d.text((245, 900), "Rodilla izquierda", font=F(34), fill=TXT, anchor="mm")
+    d.text((685, 900), "Rodilla derecha", font=F(34), fill=TXT, anchor="mm")
     # línea de 16 notas
-    x0, x1, y0 = 40, 890, 945   # borde derecho libre: ahí van los botones de YouTube
+    x0, x1, y0 = 40, 890, 975   # borde derecho libre: ahí van los botones de YouTube
     d.rounded_rectangle([x0, y0, x1, y0 + 415], 28, fill=PAN)
     cw = (x1 - x0 - 40) / 16; gx = x0 + 20
     lab = ["1", "e", "y", "a", "2", "e", "y", "a", "3", "e", "y", "a", "4", "e", "y", "a"]
@@ -113,8 +113,8 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         d.text((cx, cy + 95), m, font=F(40), fill=cc if (pas or now or g >= .95) else (110, 118, 140), anchor="mm")
     # nada de texto bajo y = 1400: esa franja la tapa la interfaz de YouTube
     if any(g >= .95 for _, g in notas):
-        d.text((70, 1378), "Dorado = golpe fuerte", font=F(28, True), fill=ACC)
-        d.text((480, 1378), "punto chico = golpe suave", font=F(28, False), fill=SUB)
+        d.text((70, 1402), "Dorado = golpe fuerte", font=F(28, True), fill=ACC)
+        d.text((480, 1402), "punto chico = golpe suave", font=F(28, False), fill=SUB)
     return img
 
 

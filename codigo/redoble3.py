@@ -34,7 +34,7 @@ def render(n, salida, fill=None, rapido=None, lento=60):
              cinta=(c["hook"][0], "E"), linea2=f"1 · Así suena rápido  ·  {rapido} BPM", cta_final=False),
         dict(comun, estilo="solo_redoble", bpm=lento, relleno=fill, rellenos_seq=None, relleno_cada=1, bars=2, sin_crash=True, un_compas=True, ocultar=("aro",),
              cinta=("AHORA LENTO, PARA APRENDER", "E"), linea2=f"2 · {nom}  ·  {lento} BPM", cta_final=False),
-        dict(comun, bpm=c["bpm"], relleno=fill, rellenos_seq=None, relleno_cada=2, bars=2,
+        dict(comun, bpm=c["bpm"], relleno=fill, rellenos_seq=None, relleno_cada=2, bars=2, un_compas=True,
              cinta=("AHORA CON EL RITMO", "E"), linea2=f"3 · {D.ESTILOS_TODOS[c['estilo']]['nombre']}  ·  {c['bpm']} BPM", cta_final=True),
     ]
     tmp = tempfile.mkdtemp(); fs = []
