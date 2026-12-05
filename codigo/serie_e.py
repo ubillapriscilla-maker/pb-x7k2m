@@ -62,13 +62,14 @@ CINTA = {4: "GOLPE DOBLE POR LOS TOMS", 5: "PARADIDDLE POR LOS TOMS", 6: "ACENTO
 
 
 # 5 dic 2026: conceptos en la portada (figura, rudimento, digitación, acentos, dónde entra)
-CONCEPTOS = {9: ["Semicorcheas", "Acentos", "RLLL RLRL", "Tiempos 3 y 4"],
+CONCEPTOS = {8: ["Semicorcheas", "Acentos", "RRLL LRLR", "Derecha acentúa"],
+             9: ["Semicorcheas", "Acentos", "RLLL RLRL", "Tiempos 3 y 4"],
              10: ["Semicorcheas", "Golpe doble", "RRLL RRLL", "Tiempos 3 y 4"],
              11: ["Semicorcheas", "Paradiddle", "RLRR LRLL", "Tiempos 3 y 4"],
              12: ["Semicorcheas", "Acentos", "RLLL RLRL", "Tiempos 3 y 4"]}
 
 # 5 dic 2026: colores y tempos variados para que la serie no se vea repetida
-COLOR = {9: "violeta", 10: "verde", 11: "azul", 12: "violeta"}
+COLOR = {8: "azul", 9: "violeta", 10: "verde", 11: "azul", 12: "violeta"}
 BPM_N = {}
 
 
@@ -80,7 +81,7 @@ def cfg_e(n):
     seq = [registrar(v1), registrar(v1), registrar(v2)] if n >= 4 else ([base, base, registrar(v1)] if CORTO(n) else [base, base, registrar(v1), registrar(v2)])
     return dict(n=n, tipo="tec", nivel=4 if g != "GD" else 3, estilo=est, bpm=BPM_N.get(n, bp[0] if bp else (70 if n == 1 else 85)), relleno=seq[0], rellenos_seq=seq, tema=COLOR.get(n, "papel"),
                 diseno="tablatura", banda=True, sin_musica=True, relleno_cada=2, redoble_oculto=True, bars=6 if CORTO(n) else 8, hook=(hk, sub), _v=(g, v1, v2),
-                cinta=(CINTA[n], "E") if n in CINTA else None, zona_yt=n >= 9, conceptos=CONCEPTOS.get(n))
+                cinta=(CINTA[n], "E") if n in CINTA else None, zona_yt=n >= 8, conceptos=CONCEPTOS.get(n))
 
 
 def archivo_e(c):
@@ -103,7 +104,7 @@ TIT = {2: "El redoble que suena a pop: paradiddle de la caja a los toms ({bpm} B
        5: "El redoble que suena a rock: un paradiddle repartido por los toms ({bpm} BPM) #shorts",
        6: "Rock con ride y acentos en los toms: el redoble con manos alternadas ({bpm} BPM) #shorts",
        7: "El redoble que suena a disco: golpe doble bajando al tom de piso ({bpm} BPM) #shorts",
-       8: "Rock con acentos en los toms sin cruzar las manos ({bpm} BPM) #shorts",
+       8: "¿Mueves los acentos sin cruzar las manos? Redoble en semicorcheas: rápido, lento y con ritmo #shorts",
        9: "¿Tu mano derecha marca los acentos? Redoble en semicorcheas: rápido, lento y con ritmo #shorts",
        10: "¿Tu golpe doble puede subir? Del tom de piso a la caja: rápido, lento y con ritmo #shorts",
        11: "¿Puedes dar la vuelta con un paradiddle? Rápido, lento y con ritmo disco #shorts",
