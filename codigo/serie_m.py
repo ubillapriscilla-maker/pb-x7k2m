@@ -43,9 +43,23 @@ PLAN_M = [
 # colores alternados (5 dic 2026)
 TEMA_M = {1: "verde", 4: "azul", 8: "violeta", 9: "azul", 10: "verde", 11: "violeta", 12: "azul", 13: "verde"}
 
+RUD = {"golpe_simple": "Golpe simple", "golpe_doble": "Golpe doble", "paradiddle": "Paradiddle", "paradiddle_inv": "Paradiddle invertido",
+       "izquierda_sola": "Mano izquierda", "doble_acentos": "Golpe doble", "paradiddle_desplazado": "Paradiddle", "simple_en_la_e": "Golpe simple"}
+
+
+def conceptos(k, notas):
+    st = "".join(m for m, _ in notas[:8]); dig = st[:4] + " " + st[4:]
+    rud = RUD.get(k, "Acentos")
+    hay = any(g >= .95 for _, g in notas)
+    cuarto = "Con acentos" if (hay and rud != "Acentos") else ("Manos alternadas" if "alt" in k or k.startswith("acentos_A") and "C" in k else "Sin acentos")
+    if rud == "Acentos": cuarto = "Manos alternadas" if all(a != b for a, b in zip(st, st[1:])) else "Derecha acentúa"
+    cuarto = {"simple_en_la_e": "Acento en la e", "paradiddle_desplazado": "Acento corrido"}.get(k, cuarto)
+    return ["Semicorcheas", rud, dig, cuarto]
+
+
 def cfg_m(n):
     k, bpm, nom, sub, hk, hs, notas = PLAN_M[n - 1]
-    return dict(n=n, clave=k, bpm=bpm, nombre=nom, sub=sub, hook=hk, hook_sub=hs, notas=notas, tema=TEMA_M.get(n, "azul"))
+    return dict(conceptos=conceptos(k, notas), n=n, clave=k, bpm=bpm, nombre=nom, sub=sub, hook=hk, hook_sub=hs, notas=notas, tema=TEMA_M.get(n, "azul"))
 
 
 def archivo_m(c): return f"m{c['n']:03d}_{c['clave']}_{c['bpm']}bpm.mp4"

@@ -142,9 +142,18 @@ def portada(cfg):
         w = d.textlength(txt, font=F(34))
         d.rounded_rectangle([70 if fill else 70 + 250, yy, (70 if fill else 320) + w + 56, yy + 70], 35, fill=fill, outline=TXT, width=0 if fill else 3)
         d.text(((98 if fill else 348), yy + 15), txt, font=F(34), fill=chip_t if fill else TXT)
+    if cfg.get("conceptos"):          # ficha de conceptos, igual que en los redobles (5 dic 2026)
+        x = 70; yc = yy + 96
+        for k in cfg["conceptos"]:
+            w = d.textlength(k, font=F(40)) + 44
+            if x + w > W - 60: x = 70; yc += 80
+            pri = k == cfg["conceptos"][0]
+            d.rounded_rectangle([x, yc, x + w, yc + 64], 16, fill=(255, 196, 61) if pri else None, outline=(255, 196, 61), width=2)
+            d.text((x + 22, yc + 10), k, font=F(40), fill=(20, 22, 28) if pri else (255, 214, 120))
+            x += w + 14
     img2 = img.copy()
     for m, cx in (("L", 300), ("R", 780)):
-        _pad(img2, cx, 1270, 170, m, 0.0)
+        _pad(img2, cx, 1300 if cfg.get("conceptos") else 1270, 160 if cfg.get("conceptos") else 170, m, 0.0)
     return img2
 
 
