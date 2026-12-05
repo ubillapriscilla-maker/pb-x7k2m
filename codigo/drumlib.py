@@ -155,9 +155,9 @@ for _k in list(TEMAS):
     TEMAS[_k] = TEMAS[TEMA_CURSO]
 # Desde el 5 dic 2026 (pedido de Priscilla): los redobles van variando entre fondos oscuros.
 _OSC = dict(txt=(240, 244, 251), mut=(168, 180, 204), acc=(255, 196, 61), cols=TEMAS["papel"]["cols"])
-TEMAS["azul"] = dict(_OSC, top=(8, 12, 28), bot=(18, 30, 62), lane=(24, 32, 58))
-TEMAS["verde"] = dict(_OSC, top=(4, 20, 20), bot=(10, 46, 42), lane=(16, 40, 40))
-TEMAS["violeta"] = dict(_OSC, top=(16, 10, 32), bot=(40, 24, 74), lane=(34, 26, 60))
+TEMAS["azul"] = dict(_OSC, top=(6, 8, 14), bot=(14, 19, 32), lane=(22, 27, 40))      # azul noche
+TEMAS["verde"] = dict(_OSC, top=(6, 9, 10), bot=(15, 21, 24), lane=(22, 29, 32))     # acero
+TEMAS["violeta"] = dict(_OSC, top=(8, 8, 10), bot=(20, 20, 24), lane=(28, 28, 33))   # grafito
 
 
 

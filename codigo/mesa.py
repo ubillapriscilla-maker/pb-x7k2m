@@ -20,9 +20,11 @@ AZUL = (52, 84, 200)
 TEMA = "crema"
 TXT, SUB, SOMBRA = OSC, (96, 88, 78), (120, 108, 92)
 NAVY_T, NAVY_B = (8, 12, 28), (18, 30, 62)
-PALETAS = {"azul": ((8, 12, 28), (18, 30, 62), (24, 32, 58)),
-           "verde": ((4, 20, 20), (10, 46, 42), (16, 40, 40)),
-           "violeta": ((16, 10, 32), (40, 24, 74), (34, 26, 60))}
+# 5 dic 2026: fondos casi negros y neutros (pedido de Priscilla). Los nombres se mantienen:
+# azul = azul noche, verde = acero, violeta = grafito.
+PALETAS = {"azul": ((6, 8, 14), (14, 19, 32), (22, 27, 40)),
+           "verde": ((6, 9, 10), (15, 21, 24), (22, 29, 32)),
+           "violeta": ((8, 8, 10), (20, 20, 24), (28, 28, 33))}
 
 
 def set_tema(t):
