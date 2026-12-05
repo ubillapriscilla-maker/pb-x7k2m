@@ -86,31 +86,31 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         if 0 <= dt < 0.22:
             v = (1 - dt / 0.22) * (1.0 if g >= .6 else .55)
             if v >= br[m]: br[m] = v; ac[m] = g >= .95
-    _pad(img, 290, 640, 200, "L", br["L"], ac["L"]); _pad(img, 790, 640, 200, "R", br["R"], ac["R"])
+    _pad(img, 245, 640, 185, "L", br["L"], ac["L"]); _pad(img, 685, 640, 185, "R", br["R"], ac["R"])
     d = ImageDraw.Draw(img)
-    d.text((290, 880), "Rodilla izquierda", font=F(34), fill=TXT, anchor="mm")
-    d.text((790, 880), "Rodilla derecha", font=F(34), fill=TXT, anchor="mm")
+    d.text((245, 870), "Rodilla izquierda", font=F(34), fill=TXT, anchor="mm")
+    d.text((685, 870), "Rodilla derecha", font=F(34), fill=TXT, anchor="mm")
     # línea de 16 notas
-    x0, x1, y0 = 60, W - 60, 945
+    x0, x1, y0 = 40, 890, 945   # borde derecho libre: ahí van los botones de YouTube
     d.rounded_rectangle([x0, y0, x1, y0 + 415], 28, fill=PAN)
     cw = (x1 - x0 - 40) / 16; gx = x0 + 20
     lab = ["1", "e", "y", "a", "2", "e", "y", "a", "3", "e", "y", "a", "4", "e", "y", "a"]
     for s in range(16):
         cx = gx + cw * s + cw / 2
-        d.text((cx, y0 + 50), lab[s], font=F(44 if s % 4 == 0 else 30), fill=(240, 244, 251) if s % 4 == 0 else (122, 134, 160), anchor="mm")
+        d.text((cx, y0 + 50), lab[s], font=F(40 if s % 4 == 0 else 26), fill=(240, 244, 251) if s % 4 == 0 else (122, 134, 160), anchor="mm")
         if s % 4 == 0 and s: d.line([gx + cw * s, y0 + 90, gx + cw * s, y0 + 390], fill=(96, 108, 134), width=3)
     d.line([gx, y0 + 230, x1 - 20, y0 + 230], fill=GRID, width=3)
     for s, (m, g) in enumerate(notas):
         if m == "-": continue
         cx = gx + cw * s + cw / 2; cy = y0 + 230
         pas, now = s < cur, s == cur
-        rad = 26 if g >= .95 else (21 if g >= .6 else 14)
+        rad = 22 if g >= .95 else (17 if g >= .6 else 11)
         cc = ACC if g >= .95 else COL[m]
-        if g >= .95: d.text((cx, cy - 72), ">", font=F(46), fill=ACC, anchor="mm")
+        if g >= .95: d.text((cx, cy - 72), ">", font=F(40), fill=ACC, anchor="mm")
         if pas or now: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=cc)
         else: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=cc, width=4)
         if now: d.ellipse([cx - rad - 9, cy - rad - 9, cx + rad + 9, cy + rad + 9], outline=(255, 255, 255), width=4)
-        d.text((cx, cy + 95), m, font=F(46), fill=cc if (pas or now or g >= .95) else (110, 118, 140), anchor="mm")
+        d.text((cx, cy + 95), m, font=F(40), fill=cc if (pas or now or g >= .95) else (110, 118, 140), anchor="mm")
     # nada de texto bajo y = 1400: esa franja la tapa la interfaz de YouTube
     if any(g >= .95 for _, g in notas):
         d.text((70, 1378), "Dorado = golpe fuerte", font=F(28, True), fill=ACC)
@@ -152,7 +152,7 @@ def portada(cfg):
             d.text((x + 22, yc + 10), k, font=F(40), fill=(20, 22, 28) if pri else (255, 214, 120))
             x += w + 14
     img2 = img.copy()
-    for m, cx in (("L", 300), ("R", 780)):
+    for m, cx in (("L", 245), ("R", 685)):
         _pad(img2, cx, 1300 if cfg.get("conceptos") else 1270, 160 if cfg.get("conceptos") else 170, m, 0.0)
     return img2
 

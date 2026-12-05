@@ -556,7 +556,7 @@ def render(cfg, salida):
             # dos compases completos, quietos, de izquierda a derecha; solo se marca la nota que suena
             tx0, tx1 = 230, 1030; tc = (tx1 - tx0) / 16
             if con_kit:
-                tx0, tx1 = 215, 925; tc = (tx1 - tx0) / 16
+                tx0, tx1 = 200, 880; tc = (tx1 - tx0) / 16
             par = b if (con_kit and una_caja) else (b // 2) * 2
             ty = 560; bh = min(120, 360 / nrows); gap = 150
             if con_kit:
@@ -568,7 +568,7 @@ def render(cfg, salida):
                 ex = _extra if con_kit else 0
                 y0 = ty + k2 * (bh * nrows + gap + ex)
                 y1 = y0 + bh * nrows
-                d.rounded_rectangle([30, y0 - 80, (945 if con_kit else W - 30), y1 + 20 + ex], radius=20, fill=tt["lane"])
+                d.rounded_rectangle([30, y0 - 80, (900 if con_kit else W - 30), y1 + 20 + ex], radius=20, fill=tt["lane"])
                 d.text((50, y0 - 66), f"Comp. {bb + 1}", font=f_xs, fill=tt["mut"])
                 for s_ in range(17):
                     x = tx0 + tc * s_
@@ -662,7 +662,7 @@ def render(cfg, salida):
         if not con_kit:
             d.text((60, 1810), WATERMARK, font=f_xs, fill=tema["mut"])
         if usa_manos:
-            leyenda_manos(d, 940 if con_kit else W - 40, fin_tab + 14 if con_kit else 1490, tema, f_xs)
+            leyenda_manos(d, 895 if con_kit else W - 40, fin_tab + 14 if con_kit else 1490, tema, f_xs)
         if t < hook_t:  # el gancho va al final para tapar TODO (textos de abajo y leyenda incluidos)
             _hook(d, fr, cfg, tema, titulo, bpm, t, f_big, f_sm, f_xs, compacto=con_kit, hook_t=hook_t)
         p.stdin.write(fr.tobytes())
