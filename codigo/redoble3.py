@@ -30,6 +30,7 @@ def render(n, salida, fill=None, rapido=None, lento=60):
     comun = dict(c, sin_portada=True, redoble_oculto=False, hook=None, zona_yt=True, sobrio=True)
     partes = [
         dict(comun, estilo="solo_redoble_ini", bpm=rapido, relleno=al_inicio(fill), rellenos_seq=None, relleno_cada=1, bars=2, sin_crash=True, un_compas=True, ocultar=("aro",),
+             sin_portada=False, hook=c["hook"],   # portada al inicio: gancho y miniatura distinta para cada video
              cinta=(c["hook"][0], "E"), linea2=f"1 · Así suena rápido  ·  {rapido} BPM", cta_final=False),
         dict(comun, estilo="solo_redoble", bpm=lento, relleno=fill, rellenos_seq=None, relleno_cada=1, bars=2, sin_crash=True, un_compas=True, ocultar=("aro",),
              cinta=("AHORA LENTO, PARA APRENDER", "E"), linea2=f"2 · {nom}  ·  {lento} BPM", cta_final=False),
