@@ -150,6 +150,7 @@ def portada(cfg):
         w = d.textlength(txt, font=F(34))
         d.rounded_rectangle([70 if fill else 70 + 250, yy, (70 if fill else 320) + w + 56, yy + 70], 35, fill=fill, outline=TXT, width=0 if fill else 3)
         d.text(((98 if fill else 348), yy + 15), txt, font=F(34), fill=chip_t if fill else TXT)
+    yc = yy + 96
     if cfg.get("conceptos"):          # ficha de conceptos, igual que en los redobles (5 dic 2026)
         x = 70; yc = yy + 96
         for k in cfg["conceptos"]:
@@ -159,15 +160,16 @@ def portada(cfg):
             d.rounded_rectangle([x, yc, x + w, yc + 64], 16, fill=(255, 196, 61) if pri else None, outline=(255, 196, 61), width=2)
             d.text((x + 22, yc + 10), k, font=F(40), fill=(20, 22, 28) if pri else (255, 214, 120))
             x += w + 14
+    yr = 1095
     if cfg.get("reto"):
         rt = f"RETO: {cfg.get('bars', 4) - 1} vueltas seguidas sin equivocarte"
-        yr = 1095
+        yr = max(1095, yc + 64 + 22) if cfg.get("conceptos") else 1095
         w = d.textlength(rt, font=F(34, True))
         d.rounded_rectangle([70, yr, 70 + w + 50, yr + 66], 14, outline=(255, 196, 61), width=3)
         d.text((95, yr + 13), rt, font=F(34, True), fill=(255, 214, 120))
     img2 = img.copy()
     for m, cx in (("L", 245), ("R", 685)):
-        _pad(img2, cx, (1320 if cfg.get("reto") else 1300) if cfg.get("conceptos") else 1270, (130 if cfg.get("reto") else 160) if cfg.get("conceptos") else 170, m, 0.0)
+        _pad(img2, cx, (max(1320, yr + 66 + 150) if cfg.get("reto") else 1300) if cfg.get("conceptos") else 1270, (120 if cfg.get("reto") else 160) if cfg.get("conceptos") else 170, m, 0.0)
     return img2
 
 

@@ -31,14 +31,16 @@ PLAN_M = [
      "Solo la izquierda, en la rodilla", M.mk("L" * 16, "1ggg" * 4)),
     ("doble_acentos", 80, "Golpe doble con acentos", "El primer golpe de cada par va fuerte", ["¿TU GOLPE", "DOBLE SUENA", "PAREJO?"],
      "Solo manos, en las rodillas", M.mk("RRLL" * 4, "1g1g" * 4)),
-    ("paradiddle_desplazado", 75, "Paradiddle con el acento corrido", "El golpe fuerte va en la segunda nota", ["¿PUEDES MOVER", "EL ACENTO SIN", "PERDERTE?"],
-     "Solo manos, en las rodillas", M.mk("RLRRLRLL" * 2, "g1gg" * 4)),
-    ("acentos_BD", 85, "Acentos con manos alternadas", "Los acentos saltan de mano", ["¿LO TOCAS", "SIN MIRAR", "LAS MANOS?"],
-     "Solo manos, en las rodillas", acc("B", "D", "alt")),
-    ("acentos_FK", 80, "Acentos que se mueven", "La derecha acentúa, la izquierda va suave", ["¿CUÁNTAS VUELTAS", "AGUANTAS", "SIN FALLAR?"],
-     "Solo manos, en las rodillas", acc("F", "K", "der")),
-    ("simple_en_la_e", 90, "Golpe simple con acento en la e", "El golpe fuerte cae entre los tiempos", ["¿PUEDES ACENTUAR", "LA NOTA QUE", "NADIE ESPERA?"],
-     "Solo manos, en las rodillas", M.mk("RL" * 8, "g1gg" * 4)),
+    # 7 dic 2026: ejercicios literales del sistema de acentos del libro (una letra repetida todo el compás,
+    # digitación 1 = manos alternadas, digitación 2 = la derecha acentúa y la izquierda toca suave)
+    ("libro_B_alt", 75, "Acento B · manos alternadas", "El golpe fuerte cae en la e de cada tiempo", ["¿PUEDES ACENTUAR", "LA NOTA QUE", "NADIE ESPERA?"],
+     "Ejercicio B, con manos alternadas", acc("B", "B", "alt")),
+    ("libro_C_der", 80, "Acento C · la derecha acentúa", "Fuerte en la y, todo lo demás suave con la izquierda", ["¿TU IZQUIERDA", "AGUANTA TRES", "SEGUIDAS?"],
+     "Ejercicio C, la derecha acentúa", acc("C", "C", "der")),
+    ("libro_K_alt", 80, "Acento K · manos alternadas", "Tres fuertes y uno suave en cada tiempo", ["¿AGUANTAS TRES", "ACENTOS", "SEGUIDOS?"],
+     "Ejercicio K, con manos alternadas", acc("K", "K", "alt")),
+    ("libro_N_der", 85, "Acento N · la derecha acentúa", "Fuerte, fuerte, suave, fuerte", ["¿LO TOCAS", "SIN MIRAR", "LAS MANOS?"],
+     "Ejercicio N, la derecha acentúa", acc("N", "N", "der")),
 ]
 # colores alternados (5 dic 2026)
 TEMA_M = {1: "verde", 4: "azul", 8: "violeta", 9: "azul", 10: "verde", 11: "violeta", 12: "azul", 13: "verde"}
@@ -54,6 +56,9 @@ def conceptos(k, notas):
     cuarto = "Con acentos" if (hay and rud != "Acentos") else ("Manos alternadas" if "alt" in k or k.startswith("acentos_A") and "C" in k else "Sin acentos")
     if rud == "Acentos": cuarto = "Manos alternadas" if all(a != b for a, b in zip(st, st[1:])) else "Derecha acentúa"
     cuarto = {"simple_en_la_e": "Acento en la e", "paradiddle_desplazado": "Acento corrido"}.get(k, cuarto)
+    if k.startswith("libro_"):
+        _, le, mo = k.split("_")
+        return ["Semicorcheas", f"Acento {le}", dig, "Manos alternadas" if mo == "alt" else "Derecha acentúa"]
     return ["Semicorcheas", rud, dig, cuarto]
 
 
