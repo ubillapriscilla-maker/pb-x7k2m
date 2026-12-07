@@ -41,9 +41,14 @@ PLAN_M = [
      "Ejercicio K, con manos alternadas", acc("K", "K", "alt")),
     ("libro_N_der", 85, "Acento N · la derecha acentúa", "Fuerte, fuerte, suave, fuerte", ["¿LO TOCAS", "SIN MIRAR", "LAS MANOS?"],
      "Ejercicio N, la derecha acentúa", acc("N", "N", "der")),
+    # 7 dic 2026: los dos propios se mantienen (Priscilla: "los vamos a usar igual")
+    ("paradiddle_desplazado", 75, "Paradiddle con el acento corrido", "El golpe fuerte va en la segunda nota", ["¿PUEDES MOVER", "EL ACENTO SIN", "PERDERTE?"],
+     "Solo manos, en las rodillas", M.mk("RLRRLRLL" * 2, "g1gg" * 4)),
+    ("simple_en_la_e", 90, "Golpe simple con acento en la e", "El golpe fuerte cae entre los tiempos", ["¿Y SI LO", "SUBES A", "90 BPM?"],
+     "El acento en la e, ahora más rápido", M.mk("RL" * 8, "g1gg" * 4)),
 ]
 # colores alternados (5 dic 2026)
-TEMA_M = {1: "verde", 4: "azul", 8: "violeta", 9: "azul", 10: "verde", 11: "violeta", 12: "azul", 13: "verde"}
+TEMA_M = {14: "violeta", 15: "azul", 1: "verde", 4: "azul", 8: "violeta", 9: "azul", 10: "verde", 11: "violeta", 12: "azul", 13: "verde"}
 
 RUD = {"golpe_simple": "Golpe simple", "golpe_doble": "Golpe doble", "paradiddle": "Paradiddle", "paradiddle_inv": "Paradiddle invertido",
        "izquierda_sola": "Mano izquierda", "doble_acentos": "Golpe doble", "paradiddle_desplazado": "Paradiddle", "simple_en_la_e": "Golpe simple"}
