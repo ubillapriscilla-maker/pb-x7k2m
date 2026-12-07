@@ -75,9 +75,17 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
     img = FONDO.copy(); d = ImageDraw.Draw(img)
     b = int(t // bar_dur) % bars; tb = t - b * bar_dur; cur = int(tb // step)
     import drumlib as DL
-    DL.cinta(d, (cfg["nombre"].upper(), "M"), f"Solo manos  ·  {cfg['bpm']} BPM  ·  Compás {b + 1} de {bars}")
+    DL.cinta(d, (cfg["nombre"].upper(), "M"), f"Solo manos  ·  {cfg['bpm']} BPM" + ("" if cfg.get("reto") else f"  ·  Compás {b + 1} de {bars}"))
     ult = b == bars - 1
     d.text((70, 340), "Sígueme: mañana otro ejercicio" if ult else cfg["sub"], font=F(38, True) if ult else F(36, False), fill=((255, 196, 61) if TEMA == "azul" else AZUL) if ult else SUB)
+    if cfg.get("reto"):               # 7 dic 2026: contador de vueltas y meta, para que intenten de nuevo
+        nv = bars - 1; v = max(1, b)
+        d.text((70, 392), f"VUELTA {v} DE {nv}", font=F(46, True), fill=ACC)
+        for i in range(nv):
+            cx = 470 + i * 46
+            if i < v: d.ellipse([cx - 14, 412 - 14, cx + 14, 412 + 14], fill=ACC)
+            else: d.ellipse([cx - 14, 412 - 14, cx + 14, 412 + 14], outline=ACC, width=3)
+        d.text((70, 450), f"Reto: {nv} vueltas seguidas sin equivocarte", font=F(32, False), fill=SUB)
     # pads: izquierda a la izquierda, como los ve quien toca
     br = {"L": 0.0, "R": 0.0}; ac = {"L": False, "R": False}
     for i, (m, g) in enumerate(notas):
@@ -151,9 +159,15 @@ def portada(cfg):
             d.rounded_rectangle([x, yc, x + w, yc + 64], 16, fill=(255, 196, 61) if pri else None, outline=(255, 196, 61), width=2)
             d.text((x + 22, yc + 10), k, font=F(40), fill=(20, 22, 28) if pri else (255, 214, 120))
             x += w + 14
+    if cfg.get("reto"):
+        rt = f"RETO: {cfg.get('bars', 4) - 1} vueltas seguidas sin equivocarte"
+        yr = 1095
+        w = d.textlength(rt, font=F(34, True))
+        d.rounded_rectangle([70, yr, 70 + w + 50, yr + 66], 14, outline=(255, 196, 61), width=3)
+        d.text((95, yr + 13), rt, font=F(34, True), fill=(255, 214, 120))
     img2 = img.copy()
     for m, cx in (("L", 245), ("R", 685)):
-        _pad(img2, cx, 1300 if cfg.get("conceptos") else 1270, 160 if cfg.get("conceptos") else 170, m, 0.0)
+        _pad(img2, cx, (1320 if cfg.get("reto") else 1300) if cfg.get("conceptos") else 1270, (130 if cfg.get("reto") else 160) if cfg.get("conceptos") else 170, m, 0.0)
     return img2
 
 

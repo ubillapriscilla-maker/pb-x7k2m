@@ -59,7 +59,7 @@ def conceptos(k, notas):
 
 def cfg_m(n):
     k, bpm, nom, sub, hk, hs, notas = PLAN_M[n - 1]
-    return dict(conceptos=conceptos(k, notas), n=n, clave=k, bpm=bpm, nombre=nom, sub=sub, hook=hk, hook_sub=hs, notas=notas, tema=TEMA_M.get(n, "azul"))
+    return dict(conceptos=conceptos(k, notas), n=n, clave=k, bpm=bpm, nombre=nom, sub=sub, hook=hk, hook_sub=hs, notas=notas, tema=TEMA_M.get(n, "azul"), reto=n >= 10)
 
 
 def archivo_m(c): return f"m{c['n']:03d}_{c['clave']}_{c['bpm']}bpm.mp4"
