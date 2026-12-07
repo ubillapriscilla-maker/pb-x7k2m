@@ -142,3 +142,26 @@ if __name__ == "__main__":
     for a in sys.argv[1:]:
         c = cfg_e(int(a)); f = os.path.join(out, archivo_e(c))
         r = D.render({k: v for k, v in c.items() if k != "_v"}, f); print(f, r, meta_e(c)["titulo"], flush=True)
+
+
+# 7 dic 2026: tanda del 10 al 20 de diciembre (formato corto: lento y con ritmo). Redobles nunca mostrados.
+_NUEVOS = [
+    (13, "ride_rock", "PD-06", "¿TU PARADIDDLE SUBE A LA CAJA?", "Tom 1 y de vuelta a la caja", 85, "PARADIDDLE QUE SUBE", "azul"),
+    (14, "hat_negras", "AC-03", "¿ACENTÚAS EN DOS TOMS DISTINTOS?", "Fuerte en el tom 1 y el tom 2, suave en la caja", 80, "ACENTOS EN DOS TOMS", "violeta"),
+    (15, "medio_tiempo", "GD-42", "¿TU GOLPE DOBLE SUENA PAREJO EN UN TOM?", "Todo el redoble en el tom 1", 80, "GOLPE DOBLE EN UN TOM", "verde"),
+    (16, "rock_basico", "PI-02", "¿TE SALE EL PARADIDDLE INVERTIDO EN LOS TOMS?", "Del tom 2 a la caja", 80, "PARADIDDLE INVERTIDO QUE SUBE", "azul"),
+    (17, "pop_4_al_piso", "GD-37", "¿PUEDES IR Y VOLVER CON UN GOLPE DOBLE?", "Tom de piso, caja y tom 1", 90, "GOLPE DOBLE IDA Y VUELTA", "violeta"),
+    (18, "disco", "AC-25", "¿TU DERECHA ACENTÚA SIEMPRE EN EL MISMO TOM?", "Fuerte en el tom 1, suave en la caja", 95, "ACENTOS EN UN SOLO TOM", "verde"),
+    (19, "hiphop_boom_bap", "PD-29", "¿PUEDES IR AL TOM 2 Y VOLVER?", "Paradiddle: tom 1, tom 2 y tom 1", 85, "PARADIDDLE IDA Y VUELTA", "azul"),
+    (20, "rock_bombo_extra", "GD-09", "¿SUBES DEL TOM 2 A LA CAJA SIN PERDERTE?", "Golpe doble: tom 2, tom 1 y caja", 85, "GOLPE DOBLE QUE SUBE", "violeta"),
+    (21, "ride_rock", "AC-21", "¿TE SALEN LOS ACENTOS EN TRES TOMS?", "Fuerte en el tom 2, el tom 1 y el tom de piso", 85, "ACENTOS EN TRES TOMS", "verde"),
+    (22, "medio_tiempo", "PI-05", "¿Y SI EL PARADIDDLE INVERTIDO EMPIEZA ABAJO?", "Del tom de piso al tom 2", 75, "PARADIDDLE INVERTIDO DESDE ABAJO", "azul"),
+    (23, "rock_basico", "PD-39", "¿RECORRES TODA LA BATERÍA CON UN PARADIDDLE?", "Tom 2, tom de piso, tom 1 y caja", 90, "PARADIDDLE POR TODA LA BATERÍA", "violeta"),
+]
+_DIG = {"GD": ("Golpe doble", "RRLL RRLL"), "PD": ("Paradiddle", "RLRR LRLL"), "PI": ("Paradiddle invertido", "RLLR LRRL"), "AC": ("Acentos", "RLLL RLRL")}
+for _n, _est, _v, _hk, _sub, _bpm, _cin, _col in _NUEVOS:
+    while len(PLAN_E) < _n - 1: PLAN_E.append(None)
+    if len(PLAN_E) >= _n: PLAN_E[_n - 1] = (_est, _v, _v, _hk, _sub, _bpm)
+    else: PLAN_E.append((_est, _v, _v, _hk, _sub, _bpm))
+    CINTA[_n] = _cin; COLOR[_n] = _col
+    CONCEPTOS[_n] = ["Semicorcheas", _DIG[_v[:2]][0], _DIG[_v[:2]][1], "Tiempos 3 y 4"]

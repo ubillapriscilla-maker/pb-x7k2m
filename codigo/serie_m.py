@@ -60,7 +60,7 @@ def conceptos(k, notas):
     hay = any(g >= .95 for _, g in notas)
     cuarto = "Con acentos" if (hay and rud != "Acentos") else ("Manos alternadas" if "alt" in k or k.startswith("acentos_A") and "C" in k else "Sin acentos")
     if rud == "Acentos": cuarto = "Manos alternadas" if all(a != b for a, b in zip(st, st[1:])) else "Derecha acentúa"
-    cuarto = {"simple_en_la_e": "Acento en la e", "paradiddle_desplazado": "Acento corrido"}.get(k, cuarto)
+    cuarto = {"simple_en_la_e": "Acento en la e", "paradiddle_desplazado": "Acento corrido", "doble_acento_2": "Acento en el segundo"}.get(k, cuarto)
     if k.startswith("libro_"):
         _, le, mo = k.split("_")
         return ["Semicorcheas", f"Acento {le}", dig, "Manos alternadas" if mo == "alt" else "Derecha acentúa"]
@@ -79,3 +79,50 @@ if __name__ == "__main__":
     out = os.environ.get("SALIDA", "/home/claude/work/demo_m"); os.makedirs(out, exist_ok=True)
     for a in sys.argv[1:]:
         c = cfg_m(int(a)); f = os.path.join(out, archivo_m(c)); print(f, M.render(c, f), flush=True)
+
+
+# 7 dic 2026: tanda del 11 al 20 de diciembre. Sistema de acentos del libro (digitación 1 = alternadas, 2 = la derecha acentúa)
+# + dos ejercicios propios. Siempre con reto.
+_DESC = {"A": "en el 1 de cada tiempo", "B": "en la e", "C": "en la y", "D": "en la a", "E": "en el 1 y la e", "F": "en la e y la y",
+         "G": "en la y y la a", "H": "en el 1 y la a", "I": "en el 1 y la y", "J": "en la e y la a", "L": "en la e, la y y la a",
+         "M": "en el 1, la y y la a", "K": "en el 1, la e y la y", "N": "en el 1, la e y la a"}
+_TANDA = [  # (n, letra o clave propia, modo, bpm, gancho en 3 líneas)
+    (16, "A", "alt", 70, ["¿EMPIEZAS", "FUERTE CADA", "TIEMPO?"]),
+    (17, "A", "der", 70, ["¿TU IZQUIERDA", "TOCA SUAVE", "TRES VECES?"]),
+    (18, "B", "der", 75, ["¿TU DERECHA", "ENTRA JUSTO", "EN LA E?"]),
+    (19, "C", "alt", 75, ["¿ACENTÚAS", "LA Y SIN", "ADELANTARTE?"]),
+    (20, "D", "alt", 75, ["¿TU IZQUIERDA", "MARCA", "LA A?"]),
+    (21, "D", "der", 75, ["¿TE ATREVES", "CON EL ACENTO", "AL FINAL?"]),
+    (22, "E", "alt", 80, ["¿DOS FUERTES", "Y DOS", "SUAVES?"]),
+    (23, "I", "alt", 80, ["¿SOLO TU", "DERECHA VA", "FUERTE?"]),
+    (24, "J", "alt", 80, ["¿Y SI SOLO", "LA IZQUIERDA", "VA FUERTE?"]),
+    (25, "triple_paradiddle", None, 75, ["¿AGUANTAS UN", "TRIPLE", "PARADIDDLE?"]),
+    (26, "F", "alt", 80, ["¿ACENTÚAS", "LAS DOS DEL", "MEDIO?"]),
+    (27, "F", "der", 75, ["¿TU DERECHA", "TOCA DOS", "SEGUIDAS?"]),
+    (28, "G", "alt", 80, ["¿LOS FUERTES", "VAN AL", "FINAL?"]),
+    (29, "G", "der", 75, ["¿CAMBIAS", "DE MANO SIN", "PERDERTE?"]),
+    (30, "H", "alt", 80, ["¿FUERTE AL", "INICIO Y AL", "FINAL?"]),
+    (31, "H", "der", 80, ["¿TU DERECHA", "ABRE Y CIERRA", "CADA TIEMPO?"]),
+    (32, "doble_acento_2", None, 80, ["¿ACENTÚAS EL", "SEGUNDO GOLPE", "DEL DOBLE?"]),
+    (33, "L", "alt", 85, ["¿EMPIEZAS", "SUAVE Y TERMINAS", "FUERTE?"]),
+    (34, "M", "alt", 85, ["¿TE PIERDES", "CON ESTE", "ACENTO?"]),
+    (35, "M", "der", 85, ["¿LA IZQUIERDA", "SOLO ENTRA", "EN LA E?"]),
+]
+_PROPIOS = {
+    "triple_paradiddle": ("Triple paradiddle con acentos", "El golpe fuerte va en la primera nota de cada grupo", "Solo manos, en las rodillas",
+                          M.mk("RLRLRLRRLRLRLRLL", "1ggggggg1ggggggg")),
+    "doble_acento_2": ("Golpe doble con acento en el segundo", "El segundo golpe de cada par va fuerte", "Solo manos, en las rodillas",
+                       M.mk("RRLL" * 4, "g1g1" * 4)),
+}
+RUD.update({"triple_paradiddle": "Triple paradiddle", "doble_acento_2": "Golpe doble"})
+_temas = ["verde", "violeta", "azul"]
+for _n, _k, _mo, _bpm, _hk in _TANDA:
+    if _mo:
+        clave = f"libro_{_k}_{_mo}"; nom = f"Acento {_k} · " + ("manos alternadas" if _mo == "alt" else "la derecha acentúa")
+        sub = "Golpe fuerte " + _DESC[_k]; hs = f"Ejercicio {_k}, " + ("con manos alternadas" if _mo == "alt" else "la derecha acentúa")
+        notas = acc(_k, _k, _mo)
+    else:
+        clave = _k; nom, sub, hs, notas = _PROPIOS[_k]
+    while len(PLAN_M) < _n - 1: PLAN_M.append(None)
+    PLAN_M.append((clave, _bpm, nom, sub, _hk, hs, notas))
+    TEMA_M[_n] = _temas[_n % 3]
