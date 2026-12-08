@@ -30,11 +30,25 @@ def cabecera(d, titulo, nivel, bpm, bpms, sub):
         d.text((x + 18, 186), s, font=F(30), fill=c); x -= 12
 
 
+_CACHE = {}
+def _ev(estilo, bpm, relleno, bars):
+    k = (estilo, bpm, relleno, bars)
+    if k not in _CACHE: _CACHE[k] = D.build_events(estilo, bpm, relleno, bars)
+    return _CACHE[k]
+
+
+_FONDO = None
+def _fondo():
+    global _FONDO
+    if _FONDO is None: _FONDO = D.fondo(T).resize((W, H))
+    return _FONDO
+
+
 def cuadro(estilo, bpm, relleno, nivel, bars, t, bpms, sub="Toca junto con el video", falta=None, conteo=None):
-    ev, step = D.build_events(estilo, bpm, relleno, bars)
+    ev, step = _ev(estilo, bpm, relleno, bars)
     usadas = [v for v in D.ORDER_VIS if any(e[1] == v for e in ev)]
     gs = int(t / step); b = gs // 16; fase = (t % step) / step
-    fr = D.fondo(T).resize((W, H)); d = ImageDraw.Draw(fr)
+    fr = _fondo().copy(); d = ImageDraw.Draw(fr)
     cabecera(d, D.ESTILOS_TODOS[estilo]["nombre"], nivel, bpm, bpms, sub)
     # batería
     tv = {}
@@ -83,9 +97,9 @@ def cuadro(estilo, bpm, relleno, nivel, bars, t, bpms, sub="Toca junto con el vi
         xx = x0 + i * (wseg + 10)
         d.rounded_rectangle([xx, yb + 10, xx + wseg, yb + 30], 8, fill=ORO if i < b else ((255, 214, 120) if i == b else (44, 52, 70)))
     if falta:
-        tx = f"Sube a {falta[0]} BPM en {falta[1]}"; w = d.textlength(tx, font=F(34))
+        tx = falta if isinstance(falta, str) else f"Sube a {falta[0]} BPM en {falta[1]}"; w = d.textlength(tx, font=F(34))
         d.rounded_rectangle([W - 60 - w - 48, yb - 8, W - 60, yb + 50], 29, outline=ORO, width=3)
-        d.text((W - 60 - w - 24, yb + 1), tx, font=F(34), fill=(255, 214, 120))
+        d.text((W - 60 - w - 24, yb + 1), tx[:-4] if tx == CAJA_FALTA.replace("000", tx.split()[2]) else tx, font=F(34), fill=(255, 214, 120))
     d.text((60, 1020), D.WATERMARK, font=F(28), fill=(110, 120, 142))
     D.leyenda_manos(d, W - 60, 1022, dict(T, lane=PAN), F(24))
     if conteo:
@@ -99,10 +113,50 @@ def cuadro(estilo, bpm, relleno, nivel, bars, t, bpms, sub="Toca junto con el vi
     return fr
 
 
+
+import subprocess, wave
+CAJA_FALTA = "Sube a 000 BPM en 0:00"     # ancho fijo de la cápsula; el tiempo lo escribe ffmpeg encima
+
+
+def _video(frames_fn, n, total, salida):
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", "30", "-t", f"{total:.3f}", "-an", salida],
+                         stdin=subprocess.PIPE)
+    for k in range(n): p.stdin.write(frames_fn(k / FPS).tobytes())
+    p.stdin.close(); p.wait()
+
+
+def seg(estilo, bpm, relleno, nivel, bars, salida, bpms, siguiente=None, musica=False, tono=0, drums_gain=0.85, pd=None, sub="Toca junto con el video"):
+    """Tramo de un tempo con el diseño nuevo. Devuelve (duración, wav)."""
+    ev, step = _ev(estilo, bpm, relleno, bars); total = bars * 4 * 60.0 / bpm
+    wav = salida + ".wav"; D.audio(ev, total, wav)
+    if musica:
+        import cancion
+        cancion.agregar_musica(wav, ev, bpm, bars, D.RELLENOS[relleno]["inicio"] if relleno != "ninguno" else None, tono, drums_gain=drums_gain, pd=pd)
+    falta = f"Sube a {siguiente} BPM en" if siguiente else "Último tempo: aguanta hasta el final"
+    if siguiente: falta = CAJA_FALTA.replace("000", str(siguiente))
+    _video(lambda t: cuadro(estilo, bpm, relleno, nivel, bars, t, bpms, sub, falta=falta), int(round(total * FPS)), total, salida)
+    return total, wav
+
+
+def conteo(estilo, bpm, relleno, nivel, bars, salida, bpms, sub="Toca junto con el video"):
+    """Un compás de conteo (1, 2, 3, 4 con clic) al tempo que viene."""
+    total = 4 * 60.0 / bpm; wav = salida + ".wav"
+    D.audio([(i * 60.0 / bpm, "aro", 1.0 if i == 0 else 0.7) for i in range(4)], total, wav)
+    _video(lambda t: cuadro(estilo, bpm, relleno, nivel, bars, 0.0, bpms, sub, conteo=min(4, int(t / (60.0 / bpm)) + 1)), int(round(total * FPS)), total, salida)
+    return total, wav
+
+
+def x_tiempo():
+    """Posición x donde ffmpeg escribe el tiempo que falta dentro de la cápsula."""
+    im = Image.new("RGB", (10, 10)); d = ImageDraw.Draw(im)
+    w = d.textlength(CAJA_FALTA, font=F(34)); x0 = W - 60 - w - 24
+    return x0 + d.textlength(CAJA_FALTA[:-4], font=F(34))
+
+
 if __name__ == "__main__":
     out = "/home/claude/work/demo_largo"; os.makedirs(out, exist_ok=True)
     bp = [60, 65, 70, 75, 80]
     st = 60 / 65 / 4
     cuadro("hiphop_boom_bap", 65, "redoble_1", 2, 8, (2 * 16 + 5) * st, bp, falta=(70, "0:48")).save(f"{out}/a_normal.png")
-    cuadro("hiphop_boom_bap", 65, "redoble_1", 2, 8, (7 * 16 + 13) * st, bp, falta=(70, "0:31")).save(f"{out}/b_relleno.png")
     cuadro("hiphop_boom_bap", 70, "redoble_1", 2, 8, 0.1, bp, conteo=3).save(f"{out}/c_conteo.png")

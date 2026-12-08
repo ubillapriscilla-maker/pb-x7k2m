@@ -141,6 +141,12 @@ def dibujar(img, y0, tema, col, brillo, hat_abierto, bombo_abajo, fuente):
            "t3": (770, 250), "kick": (560, 452)}
     for v, (x, y) in pos.items():
         on = b(v) > 0.3 or (v == "hat" and b("ohat") > 0.3) or (v == "snare" and b("aro") > 0.3)
-        d.text((x, y + y0), ETIQ[v], font=fuente, fill=col.get(v, borde) if on else tema["mut"])
+        # 7 dic 2026: placa oscura detrás del nombre, para que se lea encima de los parches claros
+        if v in ("snare", "kick", "t1", "t2", "t3"):
+            w = d.textlength(ETIQ[v], font=fuente)
+            d.rounded_rectangle([x - 8, y + y0 - 3, x + w + 8, y + y0 + fuente.size + 5], 8, fill=(14, 17, 26))
+            d.text((x, y + y0), ETIQ[v], font=fuente, fill=(255, 196, 61) if on else (226, 230, 240))
+        else:
+            d.text((x, y + y0), ETIQ[v], font=fuente, fill=col.get(v, borde) if on else tema["mut"])
     d.text((hx + 44, y0 + 532), "Pedal hi-hat", font=fuente, fill=tema["mut"])
     d.text((kx + 44, y0 + 532), "Pedal bombo", font=fuente, fill=tema["mut"])

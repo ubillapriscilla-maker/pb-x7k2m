@@ -17,7 +17,7 @@ def concat_wavs(paths, out):
         w = wave.open(p); o.writeframes(w.readframes(w.getnframes())); w.close()
     o.close()
 
-def construir(nombre, estilo, bpms, relleno, tema, nivel, seg_seg=120, musica=True, tono=0, drums_gain=0.85, pd=None, sub='Toca junto con el video', bars=8):
+def construir_viejo(nombre, estilo, bpms, relleno, tema, nivel, seg_seg=120, musica=True, tono=0, drums_gain=0.85, pd=None, sub='Toca junto con el video', bars=8):
     nueva = musica and pd is None  # musica2: cancion con estructura (intro, estrofa, coro, final) que avanza sin repetir el loop
     args = [(estilo, b, relleno, tema, nivel, i, musica and not nueva, tono, drums_gain, pd, sub, bars) for i, b in enumerate(bpms)]
     with Pool(2) as p: res = sorted(p.map(job, args))
@@ -51,14 +51,25 @@ def construir(nombre, estilo, bpms, relleno, tema, nivel, seg_seg=120, musica=Tr
         '-i', '/home/claude/shorts/tmp_largo/audio.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], check=True)
     return out, caps, t
 
+def construir(*a, **k):
+    # 7 dic 2026: todos los largos nuevos salen con el diseño nuevo (oscuro y dorado, conteo, aviso de subida)
+    import build_largo2
+    return build_largo2.construir(*a, **k)
+
+
 def miniatura(nombre, titulo, sub, tema_n):
-    tema = D.TEMAS[tema_n]
+    # 7 dic 2026: fondo casi negro y dorado, como los Shorts
+    tema = dict(D.TEMAS['azul'], txt=(240, 244, 251), acc=(255, 196, 61), mut=(150, 162, 186))
     im = D.fondo(tema).resize((1280, 720)); d = ImageDraw.Draw(im)
     f1 = ImageFont.truetype(D.BOLD, 120); f2 = ImageFont.truetype(D.BOLD, 62)
     y = 90
-    for ln in titulo.split('\n'):
-        d.text((70, y), ln, font=f1, fill=tema['txt']); y += 135
-    d.text((70, y + 25), sub, font=f2, fill=tema['acc'])
+    lns = titulo.split('\n'); tam = 120
+    while tam > 60 and max(d.textlength(l, font=ImageFont.truetype(D.BOLD, tam)) for l in lns) > 1140: tam -= 4
+    f1 = ImageFont.truetype(D.BOLD, tam)
+    for ln in lns:
+        d.text((70, y), ln, font=f1, fill=tema['txt']); y += int(tam * 1.12)
+    d.rounded_rectangle([70, y + 10, 230, y + 22], 6, fill=tema['acc'])
+    d.text((70, y + 45), sub, font=f2, fill=tema['acc'])
     d.text((70, 650), D.WATERMARK, font=ImageFont.truetype(D.BOLD, 34), fill=tema['mut'])
     im.save(f'/home/claude/shorts/largos/{nombre}.png')
 
