@@ -23,6 +23,7 @@ FONDO = None
 def cabecera(d, titulo, bloques, ib, resto):
     d.rounded_rectangle([60, 36, 60 + d.textlength("RUTINA GUIADA  ·  SIN BATERÍA", font=F(28)) + 40, 84], 24, fill=ACC)
     d.text((80, 44), "RUTINA GUIADA  ·  SIN BATERÍA", font=F(28), fill=(16, 18, 24))
+    d.text((60 + d.textlength("RUTINA GUIADA  ·  SIN BATERÍA", font=F(28)) + 64, 48), "Guided routine  ·  no drum kit", font=F(26), fill=MUT)
     d.text((60, 100), titulo, font=F(60), fill=CL)
     # progreso de la rutina
     x = 60; wtot = 1800; n = len(bloques); wb = (wtot - 10 * (n - 1)) / n
@@ -49,8 +50,9 @@ def cuadro(blk, t, bloques, ib, resto, conteo=None):
     notas = blk["notas"]; step = 60 / blk["bpm"] / 4; gs = int(t / step); cur = gs % 16; fase = (t % step) / step
     vuelta = gs // 16 + 1
     d.text((60, 260), f"{blk['bpm']} BPM", font=F(110), fill=ACC)
-    d.text((60, 400), blk["sub"], font=F(34), fill=MUT)
-    if blk.get("etapa"): d.text((60, 450), blk["etapa"], font=F(40), fill=CL)
+    d.text((60, 392), blk["sub"], font=F(34), fill=MUT)
+    if blk.get("en"): d.text((60, 438), blk["en"], font=F(30, False), fill=(120, 132, 156))
+    if blk.get("etapa"): d.text((60, 490), blk["etapa"], font=F(40), fill=CL)
     # pads
     m, g = notas[cur]
     for mm, cx in (("L", 1180), ("R", 1600)):
@@ -65,7 +67,7 @@ def cuadro(blk, t, bloques, ib, resto, conteo=None):
         sb = "".join("X" if notas[bt * 4 + k][0] != "-" else "-" for k in range(4))
         xa = x0 + cw * bt * 4
         G.notacion(d, xa + .15 * cw, xa + 4.15 * cw, y0 + 410, sb, activo=(cur % 4) if cur // 4 == bt and notas[cur][0] != "-" else None, escala=.55)
-    d.text((1860, y0 - 50), "Abajo, escrito: 4 semicorcheas = 1 tiempo", font=F(26), fill=MUT, anchor="ra")
+    d.text((1860, y0 - 50), "Abajo, escrito: 4 semicorcheas = 1 tiempo  ·  4 sixteenths = 1 beat", font=F(26), fill=MUT, anchor="ra")
     for s in range(16):
         cx = x0 + cw * s + cw / 2; big = s % 4 == 0
         d.text((cx, y0 + 30), LAB[s], font=F(46 if big else 32), fill=CL if big else (110, 122, 146), anchor="mm")
@@ -78,12 +80,13 @@ def cuadro(blk, t, bloques, ib, resto, conteo=None):
         else: d.ellipse([cx - r, y0 + 160 - r, cx + r, y0 + 160 + r], outline=c, width=4)
         if s == cur: d.ellipse([cx - r - 10, y0 + 150 - r, cx + r + 10, y0 + 170 + r], outline=(255, 255, 255), width=4)
         d.text((cx, y0 + 250), mm, font=F(44), fill=c if (fuerte or s <= cur) else (120, 132, 156), anchor="mm")
-    d.text((60, 1050), "Dorado = golpe fuerte   ·   R = mano derecha (rodilla derecha)   ·   L = mano izquierda", font=F(26, False), fill=MUT)
+    d.text((60, 1050), "Dorado = golpe fuerte (gold = accent)   ·   R = mano derecha (right hand)   ·   L = mano izquierda (left hand)", font=F(26, False), fill=MUT)
     if conteo:
         ov = Image.new("RGBA", (W, H), (4, 6, 10, 225)); img = Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB"); d = ImageDraw.Draw(img)
-        d.text((W / 2, 250), "SIGUIENTE", font=F(40), fill=MUT, anchor="mm")
-        d.text((W / 2, 340), blk["nombre"], font=F(80), fill=CL, anchor="mm")
-        d.text((W / 2, 440), f"{blk['bpm']} BPM  ·  {blk['sub']}", font=F(40), fill=ACC, anchor="mm")
+        d.text((W / 2, 220), "SIGUIENTE  ·  NEXT", font=F(40), fill=MUT, anchor="mm")
+        d.text((W / 2, 310), blk["nombre"], font=F(80), fill=CL, anchor="mm")
+        if blk.get("en"): d.text((W / 2, 392), blk["en"], font=F(38, False), fill=MUT, anchor="mm")
+        d.text((W / 2, 460), f"{blk['bpm']} BPM  ·  {blk['sub']}", font=F(40), fill=ACC, anchor="mm")
         for i in range(4):
             cx = W / 2 + (i - 1.5) * 200; on = i < conteo
             d.ellipse([cx - 75, 640 - 75, cx + 75, 640 + 75], fill=ACC if on else None, outline=ACC, width=5)
@@ -134,9 +137,9 @@ def render(titulo, bloques_def, out, seg_etapa=45):
     tramos = []; eventos = []; t = 0.0
     for ib, b in enumerate(bloques_def):
         for ie, bpm in enumerate(b["bpms"]):
-            blk = dict(b, bpm=bpm, etapa=f"Tempo {ie + 1} de {len(b['bpms'])}")
+            blk = dict(b, bpm=bpm, etapa=f"Tempo {ie + 1} de {len(b['bpms'])}  ·  {ie + 1} of {len(b['bpms'])}")
             step = 60 / bpm / 4; bar = 16 * step
-            sig = dict(blk, nombre=b["nombre"] if ie == 0 else f"Sube a {bpm} BPM")
+            sig = dict(blk, nombre=b["nombre"] if ie == 0 else f"Sube a {bpm} BPM", en=b.get("en") if ie == 0 else f"Speed up to {bpm} BPM")
             for q in range(4): eventos.append((t + q * 4 * step, 76, 80))
             tramos.append(("c", t, bar, sig, ib, bar)); t += bar
             reps = max(2, round(seg_etapa / bar))
@@ -149,7 +152,7 @@ def render(titulo, bloques_def, out, seg_etapa=45):
     total = t
     td = tempfile.mkdtemp(); wav = os.path.join(td, "a.wav"); _audio_total(eventos, total, wav)
     dt = (f"drawtext=fontfile={M.BOLD}:fontsize=30:fontcolor=0x96A2BA:x=w-60-tw:y=120:"
-          f"text='Quedan %{{eif\\:floor(({total:.2f}-t)/60)\\:d}}\\:%{{eif\\:mod(floor({total:.2f}-t),60)\\:d\\:2}}'")
+          f"text='Quedan · Time left  %{{eif\\:floor(({total:.2f}-t)/60)\\:d}}\\:%{{eif\\:mod(floor({total:.2f}-t),60)\\:d\\:2}}'")
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
                           "-vf", dt, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-g", "60",
                           "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-16:TP=-1.5", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
@@ -171,7 +174,7 @@ def render(titulo, bloques_def, out, seg_etapa=45):
     return out, total
 
 
-def miniatura(linea1, linea2, bpm_txt, minutos, out):
+def miniatura(linea1, linea2, bpm_txt, minutos, out, linea_en="Daily hand routine  ·  no drum kit"):
     """Miniatura 1280x720 de la rutina: fondo oscuro, dorado como único acento."""
     global FONDO
     M.set_tema("azul"); FONDO = fondo()
@@ -180,13 +183,15 @@ def miniatura(linea1, linea2, bpm_txt, minutos, out):
     d.text((305, 75), "RUTINA DIARIA · SIN BATERÍA", font=F(30), fill=(12, 14, 20), anchor="mm")
     d.text((50, 150), linea1, font=F(96), fill=CL)
     d.text((50, 262), linea2, font=F(96), fill=ACC)
-    d.text((50, 400), bpm_txt, font=F(58), fill=CL)
-    d.text((50, 480), "Practica conmigo hasta el final", font=F(40), fill=MUT)
+    d.text((50, 372), linea_en, font=F(40), fill=MUT)
+    d.text((50, 440), bpm_txt, font=F(58), fill=CL)
+    d.text((50, 522), "Practica conmigo hasta el final", font=F(36), fill=MUT)
+    d.text((50, 568), "Practice with me to the end", font=F(32, False), fill=MUT)
     for mm, cx in (("L", 900), ("R", 1120)):
         pad(img, cx, 560, 105, mm, 1.0 if mm == "R" else 0.0, mm == "R")
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((1010, 50, 1230, 170), 20, fill=(20, 24, 34), outline=ACC, width=4)
     d.text((1120, 95), f"{minutos}", font=F(64), fill=ACC, anchor="mm")
-    d.text((1120, 148), "MINUTOS", font=F(26), fill=CL, anchor="mm")
+    d.text((1120, 148), "MINUTOS · MIN", font=F(24), fill=CL, anchor="mm")
     img.convert("RGB").save(out, quality=90)
     return out
