@@ -118,16 +118,17 @@ def audio(s, step, bars, total, path, intro=1):
 def render(cfg, out):
     M.set_tema(cfg.get("tema", "azul")); M.FONDO = M._fondo()
     s = FIG[cfg["fig"]][0]; bars = 3; step = 60 / cfg["bpm"] / 4; bar = 16 * step; total = bars * bar
-    td = tempfile.mkdtemp(); wav = os.path.join(td, "a.wav"); audio(s, step, bars, total, wav)
+    td = tempfile.mkdtemp(); wav = os.path.join(td, "a.wav"); audio(s, step, bars, total, wav, intro=0)  # 9 dic: suena desde el segundo 0
     por = portada(cfg)
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", out],
                          stdin=subprocess.PIPE)
     for k in range(int(round(total * FPS))):
         t = k / FPS
-        if t < bar:
-            fr = por if t < bar - .15 else Image.blend(frame(cfg, 0.0, step), por, max(0, (bar - t) / .15))
-        else: fr = frame(cfg, t - bar, step)
+        tp = bar / 2   # 9 dic: la portada dura 2 s (antes un compás de 4 s solo con clic)
+        if t < tp:
+            fr = por if t < tp - .15 else Image.blend(frame(cfg, t, step), por, max(0, (tp - t) / .15))
+        else: fr = frame(cfg, t, step)
         p.stdin.write(fr.tobytes())
     p.stdin.close(); p.wait()
 
