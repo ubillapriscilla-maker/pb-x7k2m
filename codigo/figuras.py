@@ -190,10 +190,13 @@ def portada2(cfg):
     import kit as KIT
     hits = REDOBLE[cfg["fig"]][0]
     yv = yy + 18
-    d.text((60, yv), "60 BPM", font=F(48), fill=(236, 240, 248))
-    xa = 60 + d.textlength("60 BPM", font=F(48)) + 24
-    d.line([xa, yv + 29, xa + 100, yv + 29], fill=ACC, width=9); d.polygon([(xa + 100, yv + 12), (xa + 136, yv + 29), (xa + 100, yv + 46)], fill=ACC)
-    d.text((xa + 156, yv), "100 BPM", font=F(48), fill=ACC)
+    if cfg.get("practica"):
+        d.text((60, yv), "100 BPM  ·  en bucle para practicar", font=F(48), fill=ACC)
+    else:
+        d.text((60, yv), "60 BPM", font=F(48), fill=(236, 240, 248))
+        xa = 60 + d.textlength("60 BPM", font=F(48)) + 24
+        d.line([xa, yv + 29, xa + 100, yv + 29], fill=ACC, width=9); d.polygon([(xa + 100, yv + 12), (xa + 136, yv + 29), (xa + 100, yv + 46)], fill=ACC)
+        d.text((xa + 156, yv), "100 BPM", font=F(48), fill=ACC)
     y0 = yv + 90
     d.rounded_rectangle([50, y0, 880, y0 + 250], 26, fill=M.PAN)
     notacion(d, 120, 470, y0 + 200, s, escala=0.75)
@@ -211,3 +214,21 @@ def portada2(cfg):
     KIT.dibujar(img, y0 + 250, DL.TEMAS["azul"], {v: (236, 240, 248) for v in DL.ORDER}, {v: 1.0 for v in hits}, False, False, F(26))
     d = ImageDraw.Draw(img)
     return img
+
+
+def practica(cfg, out, estilo="rock_basico", bpm=100, bars=4):
+    """9 dic 2026 (prueba A/B): versión de práctica pura. El redoble con la figura en todos los compases,
+    en bucle y sin cambios de sección (~10 s). La portada de la figura tapa los primeros 2 s mientras ya suena."""
+    import serie_e as E
+    hits, stick, sub = REDOBLE[cfg["fig"]]; nom = FIG[cfg["fig"]][1]
+    DL.RELLENOS["fig_" + cfg["fig"]] = dict(nombre=f"Redoble con {nom.lower()}", inicio=8, hits=hits, stick=stick, manos_todas=True)
+    rc = dict(E.cfg_e(13), estilo=estilo, bpm=bpm, relleno="fig_" + cfg["fig"], rellenos_seq=None, relleno_cada=1, bars=bars, un_compas=True,
+              sin_portada=True, hook=None, zona_yt=True, sobrio=True, cinta=(f"REDOBLE CON {nom.upper()}", "E"),
+              linea2=f"{DL.ESTILOS_TODOS[estilo]['nombre']}  ·  {bpm} BPM  ·  {sub}", cta_final=False)
+    td = tempfile.mkdtemp(); b = os.path.join(td, "b.mp4"); png = os.path.join(td, "p.png")
+    DL.render(rc, b)
+    M.set_tema(cfg.get("tema", "azul")); M.FONDO = M._fondo(); portada(dict(cfg, practica=True)).save(png)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", b, "-loop", "1", "-t", "2.2", "-i", png, "-filter_complex",
+                    "[1:v]format=rgba,fade=t=out:st=1.85:d=0.3:alpha=1[p];[0:v][p]overlay=0:0:eof_action=pass[v]",
+                    "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "copy", out], check=True)
+    return out
