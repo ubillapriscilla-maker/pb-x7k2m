@@ -114,33 +114,58 @@ def _seg(frames, n, wav, out):
     p.stdin.close(); p.wait()
 
 
+def _audio_total(eventos, tot, path):
+    """eventos: (t0, nota_midi, velocidad). Un solo audio continuo, sin cortes entre compases."""
+    import pretty_midi
+    pm = pretty_midi.PrettyMIDI(); dr = pretty_midi.Instrument(0, is_drum=True)
+    for t0, n, v in eventos: dr.notes.append(pretty_midi.Note(v, n, t0, t0 + .08))
+    pm.instruments.append(dr); td = tempfile.mkdtemp(); mid = os.path.join(td, "a.mid"); raw = os.path.join(td, "r.wav"); pm.write(mid)
+    subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.9", "-R", "0", "-C", "0", "-r", "44100", "-F", raw, M.SF2, mid], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-t", f"{tot:.3f}", "-af", "volume=2.0", "-ar", "44100", "-ac", "2", path], check=True)
+
+
 def render(titulo, bloques_def, out, seg_etapa=45):
-    """bloques_def: dicts con corto, nombre, sub, notas y bpms (lista de tempos, una etapa por tempo)."""
+    """bloques_def: dicts con corto, nombre, sub, notas y bpms (lista de tempos, una etapa por tempo).
+    El audio se genera como una sola pista continua y el video en una sola pasada, para que el pulso
+    nunca se corra al repetir el compás."""
     global FONDO
     M.set_tema("azul"); FONDO = fondo()
-    td = tempfile.mkdtemp(); lista = []; nombres = [b["corto"] for b in bloques_def]; t = 0.0; cajas = []
+    nombres = [b["corto"] for b in bloques_def]
+    tramos = []; eventos = []; t = 0.0
     for ib, b in enumerate(bloques_def):
         for ie, bpm in enumerate(b["bpms"]):
             blk = dict(b, bpm=bpm, etapa=f"Tempo {ie + 1} de {len(b['bpms'])}")
-            bar = 4 * 60 / bpm
-            # compás de conteo
-            wc = os.path.join(td, f"c{ib}_{ie}.wav"); _audio(b["notas"], bpm, 1, True, wc)
-            vc = os.path.join(td, f"c{ib}_{ie}.mp4")
+            step = 60 / bpm / 4; bar = 16 * step
             sig = dict(blk, nombre=b["nombre"] if ie == 0 else f"Sube a {bpm} BPM")
-            _seg(lambda tt: cuadro(sig, 0.0, nombres, ib, 0, conteo=min(4, int(tt / (bar / 4)) + 1)), int(round(bar * FPS)), wc, vc)
-            lista.append(vc); t += bar
-            # un compás del ejercicio, repetido
+            for q in range(4): eventos.append((t + q * 4 * step, 76, 80))
+            tramos.append(("c", t, bar, sig, ib, bar)); t += bar
             reps = max(2, round(seg_etapa / bar))
-            we = os.path.join(td, f"e{ib}_{ie}.wav"); _audio(b["notas"], bpm, 1, False, we)
-            ve = os.path.join(td, f"e{ib}_{ie}.mp4")
-            _seg(lambda tt: cuadro(blk, tt, nombres, ib, 0), int(round(bar * FPS)), we, ve)
-            lista += [ve] * reps; t += reps * bar
+            for k in range(reps):
+                for s_, (m, g) in enumerate(b["notas"]):
+                    t0 = t + k * bar + s_ * step
+                    if s_ % 4 == 0: eventos.append((t0, 33, 80 if s_ == 0 else 45))
+                    if m != "-": eventos.append((t0, 37, int(120 if g >= .95 else 70)))
+            tramos.append(("e", t, reps * bar, blk, ib, bar)); t += reps * bar
     total = t
-    lst = os.path.join(td, "l.txt"); open(lst, "w").write("".join(f"file '{x}'\n" for x in lista))
-    tmp = os.path.join(td, "todo.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", tmp], check=True)
+    td = tempfile.mkdtemp(); wav = os.path.join(td, "a.wav"); _audio_total(eventos, total, wav)
     dt = (f"drawtext=fontfile={M.BOLD}:fontsize=30:fontcolor=0x96A2BA:x=w-60-tw:y=120:"
           f"text='Quedan %{{eif\\:floor(({total:.2f}-t)/60)\\:d}}\\:%{{eif\\:mod(floor({total:.2f}-t),60)\\:d\\:2}}'")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-vf", dt, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-16:TP=-1.5", "-movflags", "+faststart", out], check=True)
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
+                          "-vf", dt, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-g", "60",
+                          "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-16:TP=-1.5", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    nfr = int(round(total * FPS)); it = 0; cache = {}
+    for k in range(nfr):
+        tg = k / FPS
+        while it + 1 < len(tramos) and tg >= tramos[it + 1][1]: it += 1
+        tipo, t0, dur, blk, ib, bar = tramos[it]; tl = tg - t0
+        if tipo == "c":
+            conteo = min(4, int(tl / (bar / 4)) + 1); key = (it, conteo)
+            if key not in cache: cache = {key: cuadro(blk, 0.0, nombres, ib, 0, conteo=conteo).tobytes()}
+        else:
+            tb = tl % bar; key = (it, int(tb * FPS * 2))
+            if key not in cache:
+                if len(cache) > 400: cache = {}
+                cache[key] = cuadro(blk, tb, nombres, ib, 0).tobytes()
+        p.stdin.write(cache[key])
+    p.stdin.close(); p.wait()
     return out, total
