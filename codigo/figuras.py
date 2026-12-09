@@ -191,7 +191,7 @@ def portada2(cfg):
     hits = REDOBLE[cfg["fig"]][0]
     yv = yy + 18
     if cfg.get("practica"):
-        d.text((60, yv), "100 BPM  ·  en bucle para practicar", font=F(48), fill=ACC)
+        d.text((60, yv), "100 BPM  ·  toca junto con el video", font=F(48), fill=ACC)
     else:
         d.text((60, yv), "60 BPM", font=F(48), fill=(236, 240, 248))
         xa = 60 + d.textlength("60 BPM", font=F(48)) + 24

@@ -20,18 +20,18 @@ POS = {"1": "1", "e": "e", "y": "&", "a": "a"}
 FIJAS = {
  "Toca con las manos en las rodillas (o en la mesa). La rodilla izquierda es la mano L y la derecha la mano R. Los golpes fuertes están en dorado y los puntos chicos van suaves.":
  "Play with your hands on your knees (or on a table). Left knee = L hand, right knee = R hand. Gold notes are accents; small dots are soft.",
- "Reto: 3 vueltas seguidas sin equivocarte. Deja el video en repetición y sigue el clic del metrónomo. Cuando te salga limpio, sube 5 BPM.":
- "Challenge: 3 rounds in a row with no mistakes. Loop the video and follow the metronome click. Once it's clean, go up 5 BPM.",
+ "Reto: 3 vueltas seguidas sin equivocarte, siguiendo el clic del video. Cuando te salga limpio, practica más tiempo con la rutina completa del canal (el tempo sube solo, tú solo la sigues): https://youtu.be/y2CwrWyQ_Y0":
+ "Challenge: 3 rounds in a row with no mistakes, following the click in the video. Once it's clean, practice longer with the full routine on my channel (the tempo goes up by itself, you just follow along): https://youtu.be/y2CwrWyQ_Y0",
  "Un ejercicio nuevo cada día. Más ejercicios sin batería: https://www.youtube.com/playlist?list=PLT19iIAfvwvU":
  "A new exercise every day. More exercises without a drum kit: https://www.youtube.com/playlist?list=PLT19iIAfvwvU",
  "Listas: https://www.youtube.com/@priscillaubillasoriano/playlists": "Playlists: https://www.youtube.com/@priscillaubillasoriano/playlists",
- "Deja el video en repetición y toca junto con él.": "Loop the video and play along.",
+ "Toca junto con el video y después sigue con la rutina completa del canal: https://youtu.be/y2CwrWyQ_Y0": "Play along with the video, then keep going with the full routine on my channel: https://youtu.be/y2CwrWyQ_Y0",
  "Practica más tiempo con los videos largos (rutinas guiadas de manos): https://www.youtube.com/@priscillaubillasoriano/videos":
  "Practice longer with the full-length videos (guided hand routines): https://www.youtube.com/@priscillaubillasoriano/videos",
  "Las manos no se cruzan.": "Your hands never cross.",
  "Las manos van mano a mano: la mano de la casilla vacía no toca, y no se cruzan.":
  "Hands alternate the whole time: the hand on an empty box doesn't play, and your hands never cross.",
- "Reto: tócala 3 vueltas seguidas sin equivocarte. Deja el video en repetición.": "Challenge: play it 3 rounds in a row with no mistakes. Loop the video.",
+ "Reto: tócala 3 vueltas seguidas sin equivocarte. Después, practica más tiempo con la rutina completa del canal: https://youtu.be/y2CwrWyQ_Y0": "Challenge: play it 3 rounds in a row with no mistakes. Then practice longer with the full routine on my channel: https://youtu.be/y2CwrWyQ_Y0",
  "La derecha toca los acentos en los toms y la izquierda toca suave en la caja.": "The right hand plays the accents on the toms; the left plays soft on the snare.",
  "Los golpes fuertes van en dorado con el signo de acento.": "Accents are in gold with the accent mark.",
  "Los golpes fuertes van en dorado con el signo de acento. Las manos no se cruzan.": "Accents are in gold with the accent mark. Your hands never cross.",

@@ -117,11 +117,11 @@ def p_como_leer(n):
     d.text((110, y + 66), "4 sixteenth notes = 1 beat", font=F(28, False), fill=GRI2)
     y += 150
     d.text((110, y), "Cómo practicar", font=F(44), fill=BLA); y += 74
-    for i, t in enumerate(["Pon el metrónomo lento: 60 BPM está perfecto para empezar.",
+    for i, t in enumerate(["Practica con los videos del canal: el clic ya viene en el tempo justo, no necesitas metrónomo.",
                            "Cuenta en voz alta: 1 e y a, 2 e y a...",
-                           "Meta: 3 vueltas seguidas sin equivocarte. Recién ahí sube 5 BPM.",
+                           "Meta: 3 vueltas seguidas sin equivocarte. Después sigue con la rutina guiada del canal, que sube el tempo de a poco por ti.",
                            "Toca suave lo suave y fuerte lo fuerte: la diferencia es lo que entrena tus manos.",
-                           "Si te equivocas, baja 5 BPM. Lento y limpio siempre gana a rápido y sucio."], 1):
+                           "Si te equivocas, no te apures: vuelve a la parte lenta del video. Lento y limpio siempre gana a rápido y sucio."], 1):
         d.text((110, y), f"{i}.", font=F(34), fill=ACC); y = parrafo(d, 165, y, t, 34, BLA, 1380) + 14
     return img
 

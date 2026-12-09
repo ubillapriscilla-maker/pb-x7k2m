@@ -46,8 +46,8 @@ def tarjeta_largo():
     img = _fondo(1920, 1080); d = ImageDraw.Draw(img)
     d.text((960, 150), "¡TERMINASTE LA RUTINA DE HOY!", font=F(76), fill=BLA, anchor="mm")
     d.text((960, 232), "You finished today's routine!", font=F(34, False), fill=GRI2, anchor="mm")
-    d.text((960, 320), "Mañana repítela y sube 5 BPM, o sigue con la próxima rutina", font=F(40), fill=ACC, anchor="mm")
-    d.text((960, 372), "Tomorrow: repeat it 5 BPM faster, or go on to the next routine", font=F(28, False), fill=GRI2, anchor="mm")
+    d.text((960, 320), "Mañana vuelve: la próxima rutina sube el tempo por ti", font=F(40), fill=ACC, anchor="mm")
+    d.text((960, 372), "Come back tomorrow: the next routine raises the tempo for you", font=F(28, False), fill=GRI2, anchor="mm")
     d.text((560, 470), "Siguiente rutina  ·  Next routine", font=F(30), fill=GRI, anchor="mm")
     d.text((1430, 470), "Suscríbete  ·  Subscribe", font=F(30), fill=GRI, anchor="mm")
     d.rounded_rectangle([170, 510, 950, 950], 26, outline=(52, 60, 80), width=3)       # aquí va el video sugerido

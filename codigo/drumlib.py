@@ -730,8 +730,8 @@ def meta(c):
     titulo = f"Ritmo de batería {adj}: {st['nombre']} a {c['bpm']} BPM | Cómo tocar batería #shorts"
     desc = (f"Cómo tocar batería: ritmo {adj} de {st['nombre'].lower()} a {c['bpm']} BPM (nivel {niv.lower()}).\n"
             + (f"Incluye un relleno cada 4 compases: {rl['nombre'].lower()}.\n" if c["relleno"] != "ninguno" else "Ritmo constante, ideal para ganar control y tiempo.\n")
-            + "Mira la tablatura de izquierda a derecha, deja el video en repetición y toca junto con él. "
-              "Cuando te salga limpio, sube 5 BPM.\n"
+            + "Mira la tablatura de izquierda a derecha, toca junto con el video. "
+              "Para practicar más tiempo, sigue con la rutina completa del canal.\n"
               "Es parte de un curso de batería para principiantes. Sigue la serie para ir subiendo de nivel.\n"
               "El sonido de la batería es sintético, hecho para estudiar.\n\n"
               "#shorts #batería #bateria #comotocarbateria #aprenderbatería #ritmosdebatería")
