@@ -61,7 +61,7 @@ def _ruta(txt):
 
 def linea(l):
     if l in FIJAS: return FIJAS[l]
-    if l.startswith("Descarga GRATIS"): return f"FREE PDF guide (in Spanish, with tabs anyone can read) with grooves, fills and accents: {GUIA}"
+    if l.startswith("Descarga GRATIS"): return f"FREE PDF guide (in Spanish, easy to follow) with hand exercises, accents and rhythmic figures: {GUIA}"
     m = re.match(r"(\d+:\d\d) (.+) \((\d+) a (\d+) BPM\)$", l)
     if m: return f"- {CAP[m[2]]} ({m[3]} to {m[4]} BPM)"  # sin minutos: los capítulos de YouTube los toma del español
     m = re.match(r"Ejercicio de batería sin batería: el acento (\w) del sistema de acentos, a (\d+) BPM\.$", l)
