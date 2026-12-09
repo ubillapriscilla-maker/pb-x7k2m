@@ -162,13 +162,14 @@ def portada(cfg):
     tag = "SIN BATERÍA  ·  SOLO MANOS"
     w = d.textlength(tag, font=F(34))
     d.rounded_rectangle([70, 190, 70 + w + 56, 190 + 70], 35, fill=CREMA_T if TEMA == "azul" else OSC); d.text((98, 205), tag, font=F(34), fill=OSC if TEMA == "azul" else (247, 242, 232))
-    if cfg.get("bil"): d.text((70 + w + 76, 212), "No drum kit · hands only", font=F(28, False), fill=SUB)
+    if cfg.get("bil"): d.text((76, 272), "No drum kit · hands only", font=F(26, False), fill=SUB)   # bajo la etiqueta, lejos de la columna derecha
     y = 330
     tam = 108
     while tam > 60 and max(d.textlength(l, font=F(tam)) for l in cfg["hook"]) > W - 150: tam -= 4
+    paso = 1.07 if cfg.get("hook_en") else 1.15   # con la línea en inglés, el gancho se aprieta para no bajar la portada
     for l in cfg["hook"]:
         if TEMA != "azul": d.text((73, y + 4), l, font=F(tam), fill=(255, 255, 255))
-        d.text((70, y), l, font=F(tam), fill=TXT); y += int(tam * 1.15)
+        d.text((70, y), l, font=F(tam), fill=TXT); y += int(tam * paso)
     d.rounded_rectangle([70, y + 20, 260, y + 32], 6, fill=(255, 196, 61) if TEMA == "azul" else OSC)
     ts = 52
     while ts > 32 and d.textlength(cfg["hook_sub"], font=F(ts)) > W - 150: ts -= 2
