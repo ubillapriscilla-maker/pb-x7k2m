@@ -48,6 +48,7 @@ def notacion(d, x0, x1, y, s, activo=None, escala=1.0):
 
 
 def portada(cfg):
+    if cfg.get("fig") in REDOBLE and not cfg.get("portada_simple"): return portada2(cfg)
     img = M._fondo(); d = ImageDraw.Draw(img); s, nom, pal, esc = FIG[cfg["fig"]]
     tag = "FIGURAS RÍTMICAS  ·  1 TIEMPO"; w = d.textlength(tag, font=F(34))
     d.rounded_rectangle([60, 200, 60 + w + 44, 256], 28, fill=(247, 242, 232)); d.text((82, 208), tag, font=F(34), fill=(16, 18, 24))
@@ -166,3 +167,46 @@ def con_redoble(cfg, out, estilo="rock_basico", bpm=100):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", a, "-i", b, "-filter_complex", "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][x]",
                     "-map", "[v]", "-map", "[x]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", out], check=True)
     return out
+
+
+def portada2(cfg):
+    """9 dic 2026: portada con más gancho: pregunta-reto con la figura en dorado, chips, la figura escrita
+    y, debajo, la batería con los tambores del redoble encendidos (de la figura al redoble)."""
+    import kit as KIT
+    s, nom, pal, esc = FIG[cfg["fig"]]; hits = REDOBLE[cfg["fig"]][0]
+    img = M._fondo(); d = ImageDraw.Draw(img)
+    tag = "RETO DE REDOBLES  ·  FIGURAS"; w = d.textlength(tag, font=F(34))
+    d.rounded_rectangle([60, 190, 60 + w + 44, 246], 28, fill=ACC); d.text((82, 198), tag, font=F(34), fill=(16, 18, 24))
+    yy = 280; clave = nom.split()[0].upper()
+    for ln in cfg["hook"]:
+        x = 60
+        for k, pal_ in enumerate(ln.split(" ")):
+            limpio = pal_.strip("¿?").upper()
+            c = ACC if limpio.startswith(clave[:5]) else (240, 244, 251)
+            d.text((x, yy), pal_ + " ", font=F(100), fill=c); x += d.textlength(pal_ + " ", font=F(100))
+        yy += 112
+    # 9 dic 2026 (v4): la batería dibujada directo sobre el fondo (sin recuadro), con los tambores del redoble encendidos
+    import kit as KIT
+    hits = REDOBLE[cfg["fig"]][0]
+    yv = yy + 18
+    d.text((60, yv), "60 BPM", font=F(48), fill=(236, 240, 248))
+    xa = 60 + d.textlength("60 BPM", font=F(48)) + 24
+    d.line([xa, yv + 29, xa + 100, yv + 29], fill=ACC, width=9); d.polygon([(xa + 100, yv + 12), (xa + 136, yv + 29), (xa + 100, yv + 46)], fill=ACC)
+    d.text((xa + 156, yv), "100 BPM", font=F(48), fill=ACC)
+    y0 = yv + 90
+    d.rounded_rectangle([50, y0, 880, y0 + 250], 26, fill=M.PAN)
+    notacion(d, 120, 470, y0 + 200, s, escala=0.75)
+    u = (470 - 120) / 4
+    for pos, du in duraciones(s):
+        cx = 120 + u * pos + u * .35; hr = 30 * .75
+        d.ellipse([cx - hr * 1.25, y0 + 200 - hr * .85, cx + hr * 1.25, y0 + 200 + hr * .85], fill=ACC)
+    cw = 330 / 4
+    for i in range(4):
+        xa = 530 + cw * i; on = s[i] == "X"
+        d.text((xa + cw / 2, y0 + 70), LAB[i], font=F(38 if i == 0 else 32), fill=(236, 240, 248) if i == 0 else (150, 162, 186), anchor="mm")
+        if on: d.ellipse([xa + cw / 2 - 24, y0 + 150 - 24, xa + cw / 2 + 24, y0 + 150 + 24], fill=ACC)
+        else: d.text((xa + cw / 2, y0 + 150), "–", font=F(54), fill=(90, 100, 124), anchor="mm")
+    if pal: d.text((695, y0 + 215), "-".join(pal).upper(), font=F(28), fill=(150, 162, 186), anchor="mm")
+    KIT.dibujar(img, y0 + 250, DL.TEMAS["azul"], {v: (236, 240, 248) for v in DL.ORDER}, {v: 1.0 for v in hits}, False, False, F(26))
+    d = ImageDraw.Draw(img)
+    return img
