@@ -75,7 +75,7 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
     img = FONDO.copy(); d = ImageDraw.Draw(img)
     b = int(t // bar_dur) % bars; tb = t - b * bar_dur; cur = int(tb // step)
     import drumlib as DL
-    DL.cinta(d, (cfg["nombre"].upper(), "M"), f"Solo manos  ·  {cfg['bpm']} BPM" + ("" if cfg.get("reto") else f"  ·  Compás {b + 1} de {bars}"))
+    DL.cinta(d, (cfg["nombre"].upper(), "M"), (f"Solo manos · Hands only  ·  {cfg['bpm']} BPM" if cfg.get("bil") else f"Solo manos  ·  {cfg['bpm']} BPM") + ("" if cfg.get("reto") else f"  ·  Compás {b + 1} de {bars}"))
     ult = b == bars - 1
     d.text((70, 340), "Sígueme: mañana otro ejercicio" if ult else cfg["sub"], font=F(38, True) if ult else F(36, False), fill=((255, 196, 61) if TEMA == "azul" else AZUL) if ult else SUB)
     if cfg.get("reto"):               # 7 dic 2026: contador de vueltas y meta, para que intenten de nuevo
@@ -86,6 +86,7 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
             if i < v: d.ellipse([cx - 14, 412 - 14, cx + 14, 412 + 14], fill=ACC)
             else: d.ellipse([cx - 14, 412 - 14, cx + 14, 412 + 14], outline=ACC, width=3)
         d.text((70, 450), f"Reto: {nv} vueltas seguidas sin equivocarte", font=F(32, False), fill=SUB)
+        if cfg.get("bil"): d.text((470 + nv * 46 + 10, 398), f"Round {v} of {nv}", font=F(30, False), fill=(150, 162, 186))
     # pads: izquierda a la izquierda, como los ve quien toca
     br = {"L": 0.0, "R": 0.0}; ac = {"L": False, "R": False}
     for i, (m, g) in enumerate(notas):
@@ -98,6 +99,9 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
     d = ImageDraw.Draw(img)
     d.text((245, 900), "Rodilla izquierda", font=F(34), fill=TXT, anchor="mm")
     d.text((685, 900), "Rodilla derecha", font=F(34), fill=TXT, anchor="mm")
+    if cfg.get("bil"):
+        d.text((245, 942), "Left knee", font=F(26, False), fill=(120, 132, 156), anchor="mm")
+        d.text((685, 942), "Right knee", font=F(26, False), fill=(120, 132, 156), anchor="mm")
     # línea de 16 notas
     x0, x1, y0 = 40, 890, 975   # borde derecho libre: ahí van los botones de YouTube
     d.rounded_rectangle([x0, y0, x1, y0 + 415], 28, fill=PAN)
@@ -141,8 +145,12 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         d.text((cx, cy + 95), m, font=F(40), fill=cc if (pas or now or g >= .95) else (110, 118, 140), anchor="mm")
     # nada de texto bajo y = 1400: esa franja la tapa la interfaz de YouTube
     if any(g >= .95 for _, g in notas):
-        d.text((70, 1402), "Dorado = golpe fuerte", font=F(28, True), fill=ACC)
-        d.text((480, 1402), "punto chico = golpe suave", font=F(28, False), fill=SUB)
+        if cfg.get("bil"):
+            d.text((70, 1402), "Dorado = golpe fuerte (accent)", font=F(26, True), fill=ACC)
+            d.text((560, 1402), "punto chico = suave (soft)", font=F(26, False), fill=SUB)
+        else:
+            d.text((70, 1402), "Dorado = golpe fuerte", font=F(28, True), fill=ACC)
+            d.text((480, 1402), "punto chico = golpe suave", font=F(28, False), fill=SUB)
     return img
 
 
@@ -154,6 +162,7 @@ def portada(cfg):
     tag = "SIN BATERÍA  ·  SOLO MANOS"
     w = d.textlength(tag, font=F(34))
     d.rounded_rectangle([70, 190, 70 + w + 56, 190 + 70], 35, fill=CREMA_T if TEMA == "azul" else OSC); d.text((98, 205), tag, font=F(34), fill=OSC if TEMA == "azul" else (247, 242, 232))
+    if cfg.get("bil"): d.text((70 + w + 76, 212), "No drum kit · hands only", font=F(28, False), fill=SUB)
     y = 330
     tam = 108
     while tam > 60 and max(d.textlength(l, font=F(tam)) for l in cfg["hook"]) > W - 150: tam -= 4
@@ -165,6 +174,8 @@ def portada(cfg):
     while ts > 32 and d.textlength(cfg["hook_sub"], font=F(ts)) > W - 150: ts -= 2
     d.text((70, y + 70), cfg["hook_sub"], font=F(ts), fill=SUB)
     yy = y + 170
+    if cfg.get("hook_en"):
+        d.text((70, y + 132), cfg["hook_en"], font=F(38, False), fill=(150, 162, 186)); yy = y + 200
     chip_f, chip_t = (CREMA_T, OSC) if TEMA == "azul" else (OSC, (247, 242, 232))
     for txt, fill in ((f"{cfg['bpm']} BPM", chip_f), ("En las rodillas", None)):
         w = d.textlength(txt, font=F(34))
