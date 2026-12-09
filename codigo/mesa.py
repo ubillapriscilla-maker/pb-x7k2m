@@ -108,10 +108,30 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         d.text((cx, y0 + 50), lab[s], font=F(40 if s % 4 == 0 else 26), fill=(240, 244, 251) if s % 4 == 0 else (122, 134, 160), anchor="mm")
         if s % 4 == 0 and s: d.line([gx + cw * s, y0 + 90, gx + cw * s, y0 + 390], fill=(96, 108, 134), width=3)
     d.line([gx, y0 + 230, x1 - 20, y0 + 230], fill=GRID, width=3)
+    V2 = cfg.get("acentos_v2")
+    if V2:   # 9 dic 2026: franja dorada detrás de cada acento, para que se distingan de un vistazo
+        for s, (m, g) in enumerate(notas):
+            if m != "-" and g >= .95:
+                bx = gx + cw * s
+                d.rounded_rectangle([bx + 4, y0 + 96, bx + cw - 4, y0 + 388], 14, fill=(58, 48, 22))
     for s, (m, g) in enumerate(notas):
         if m == "-": continue
         cx = gx + cw * s + cw / 2; cy = y0 + 230
         pas, now = s < cur, s == cur
+        if V2:
+            fuerte = g >= .95
+            rad = 25 if fuerte else 10
+            cc = ACC if fuerte else (104, 116, 142)
+            if fuerte: d.text((cx, cy - 78), ">", font=F(48), fill=ACC, anchor="mm")
+            if pas or now or fuerte: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=cc if (pas or now) else None, outline=cc, width=4)
+            else: d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=cc, width=3)
+            if now: d.ellipse([cx - rad - 9, cy - rad - 9, cx + rad + 9, cy + rad + 9], outline=(255, 255, 255), width=4)
+            if fuerte:
+                d.rounded_rectangle([cx - 22, cy + 70, cx + 22, cy + 120], 10, fill=ACC)
+                d.text((cx, cy + 95), m, font=F(38), fill=(16, 18, 24), anchor="mm")
+            else:
+                d.text((cx, cy + 95), m, font=F(32), fill=(200, 206, 220) if (pas or now) else (104, 116, 142), anchor="mm")
+            continue
         rad = 22 if g >= .95 else (17 if g >= .6 else 11)
         cc = ACC if g >= .95 else COL[m]
         if g >= .95: d.text((cx, cy - 72), ">", font=F(40), fill=ACC, anchor="mm")
@@ -168,6 +188,21 @@ def portada(cfg):
         d.rounded_rectangle([70, yr, 70 + w + 50, yr + 66], 14, outline=(255, 196, 61), width=3)
         d.text((95, yr + 13), rt, font=F(34, True), fill=(255, 214, 120))
     img2 = img.copy()
+    if cfg.get("acentos_v2"):   # 9 dic 2026: en la portada va el patrón con los acentos, no los pads
+        d2 = ImageDraw.Draw(img2); notas = cfg["notas"][:16]
+        ys = max(1220, yr + 66 + 40) if cfg.get("reto") else 1220
+        x0, x1 = 60, 880; cw = (x1 - x0) / 16
+        d2.rounded_rectangle([x0 - 16, ys - 20, x1 + 16, ys + 200], 22, fill=PAN)
+        for s_, (m, g) in enumerate(notas):
+            cx = x0 + cw * s_ + cw / 2; f_ = g >= .95
+            if f_:
+                d2.rounded_rectangle([cx - cw / 2 + 3, ys - 6, cx + cw / 2 - 3, ys + 186], 10, fill=(58, 48, 22))
+                d2.text((cx, ys + 28), ">", font=F(40), fill=ACC, anchor="mm")
+            r_ = 20 if f_ else 9
+            d2.ellipse([cx - r_, ys + 90 - r_, cx + r_, ys + 90 + r_], fill=ACC if f_ else (104, 116, 142))
+            d2.text((cx, ys + 150), m, font=F(34 if f_ else 28), fill=ACC if f_ else (150, 162, 186), anchor="mm")
+            if s_ % 4 == 0 and s_: d2.line([x0 + cw * s_, ys + 10, x0 + cw * s_, ys + 176], fill=(96, 108, 134), width=3)
+        return img2
     for m, cx in (("L", 245), ("R", 685)):
         _pad(img2, cx, (max(1320, yr + 66 + 150) if cfg.get("reto") else 1300) if cfg.get("conceptos") else 1270, (120 if cfg.get("reto") else 160) if cfg.get("conceptos") else 170, m, 0.0)
     return img2
