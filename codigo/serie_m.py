@@ -63,7 +63,7 @@ def conceptos(k, notas):
     cuarto = {"simple_en_la_e": "Acento en la e", "paradiddle_desplazado": "Acento corrido", "doble_acento_2": "Acento en el segundo"}.get(k, cuarto)
     if k.startswith("libro_"):
         _, le, mo = k.split("_")
-        return ["Semicorcheas", f"Acento {le}", dig, {"alt": "Manos alternadas", "altizq": "Empieza la izquierda", "izq": "Izquierda acentúa"}.get(mo, "Derecha acentúa")]
+        return ["Semicorcheas", acento_corto(le), dig, {"alt": "Manos alternadas", "altizq": "Empieza la izquierda", "izq": "Izquierda acentúa"}.get(mo, "Derecha acentúa")]
     return ["Semicorcheas", rud, dig, cuarto]
 
 
@@ -135,3 +135,42 @@ PLAN_M[14] = ("libro_A_altizq", 75, "Acento A · empezando con la izquierda", "G
 PLAN_M[15] = ("libro_C_altizq", 75, "Acento C · empezando con la izquierda", "Golpe fuerte en la y, también con la izquierda",
               ["¿ACENTÚAS LA Y", "CON LA", "IZQUIERDA?"], "Ejercicio C, manos alternadas desde la L", acc("C", "C", "alt_izq"))
 HOOK_EN = {15: "Can your left hand lead?", 16: "Can you accent the & with your left hand?"}
+
+
+# 9 dic 2026 (Priscilla): nada de nombres que solo entiende quien tiene el libro ("Acento K"). En pantalla, títulos y
+# descripciones se dice DÓNDE va el acento. La letra del libro queda solo en la clave interna.
+def _posiciones(le):
+    import re
+    return re.findall(r"(?:el|la) (1|e|y|a)\b", _DESC[le])
+
+
+def acento_corto(le):
+    """'en el 1, la e y la y' -> 'Acentos: 1 · e · y' (para la ficha)."""
+    pos = _posiciones(le)
+    return ("Acento: " if len(pos) == 1 else "Acentos: ") + " · ".join(pos)
+
+
+def nombre_acento(le, largo=False):
+    """corto (cinta y título): 'Acentos en 1, e, y'; largo: 'Acentos en el 1, la e y la y'."""
+    pos = _posiciones(le)
+    if largo or len(pos) == 1:
+        return ("Acento " if len(pos) == 1 else "Acentos ") + _DESC[le].replace(" de cada tiempo", "")
+    return "Acentos en " + ", ".join(pos)
+
+
+_MODO = {"alt": "manos alternadas", "der": "la derecha acentúa", "altizq": "desde la izquierda", "izq": "la izquierda acentúa"}
+for _i, _r in enumerate(PLAN_M):
+    if _r and _r[0].startswith("libro_"):
+        _, _le, _mo = _r[0].split("_")
+        _nom = nombre_acento(_le)
+        PLAN_M[_i] = (_r[0], _r[1], f"{_nom} · {_MODO[_mo]}", _r[3], _r[4], f"{nombre_acento(_le, True)}, {_MODO[_mo]}", _r[6])
+
+HOOK_EN.update({12: "Can you play three accents in a row?", 13: "Can you play it without looking at your hands?",
+    14: "Can you move the accent without getting lost?", 17: "Can your left hand play three soft notes?",
+    18: "Does your right hand land right on the e?", 19: "Can you accent the & without rushing?", 20: "Can your left hand mark the a?",
+    21: "Dare to put the accent at the end?", 22: "Two loud, two soft?", 23: "Only your right hand plays loud?",
+    24: "What if only your left hand plays loud?", 25: "Can you handle a triple paradiddle?", 26: "Can you accent the two middle notes?",
+    27: "Can your right hand play two in a row?", 28: "Accents at the end of the beat?", 29: "Can you switch hands without getting lost?",
+    30: "Loud at the start and at the end?", 31: "Does your right hand open and close every beat?",
+    32: "Can you accent the second stroke of the double?", 33: "Start soft, finish loud?", 34: "Do you get lost with this accent?",
+    35: "Left hand only on the e?"})

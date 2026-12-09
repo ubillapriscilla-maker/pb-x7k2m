@@ -50,7 +50,7 @@ def _fondo():
 FONDO = None
 
 
-def _pad(img, cx, cy, r, mano, brillo, acento=False):
+def _pad(img, cx, cy, r, mano, brillo, acento=False, halo=True):
     """Pad de práctica visto desde arriba: goma oscura, aro gris, brillo de color al golpear."""
     d = ImageDraw.Draw(img)
     sh = Image.new("L", img.size, 0); ImageDraw.Draw(sh).ellipse([cx - r, cy - r + 18, cx + r, cy + r + 30], fill=120)
@@ -63,12 +63,23 @@ def _pad(img, cx, cy, r, mano, brillo, acento=False):
     fill = tuple(int(x) for x in base * (1 - brillo) + c * brillo)
     d.ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=fill)
     d.ellipse([cx - ri * .55, cy - ri * .75, cx - ri * .05, cy - ri * .35], fill=tuple(min(255, v + 18) for v in fill))
-    if brillo > 0.05:
+    if brillo > 0.05 and halo:   # en la portada, sin halo: no se sale de la zona segura de abajo
         g = Image.new("L", img.size, 0); ImageDraw.Draw(g).ellipse([cx - r - 30, cy - r - 30, cx + r + 30, cy + r + 30], fill=int(140 * brillo))
         img.paste(cc, (0, 0), g.filter(ImageFilter.GaussianBlur(30)))
         d = ImageDraw.Draw(img)
         d.ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=fill)
     d.text((cx, cy), mano, font=F(120), fill=(255, 255, 255) if brillo > .3 else (110, 114, 124), anchor="mm")
+
+
+def brillos(notas, tb, step):
+    br = {"L": 0.0, "R": 0.0}; ac = {"L": False, "R": False}
+    for i, (m, g) in enumerate(notas):
+        if m == "-": continue
+        dt = tb - i * step
+        if 0 <= dt < 0.22:
+            v = (1 - dt / 0.22) * (1.0 if g >= .6 else .55)
+            if v >= br[m]: br[m] = v; ac[m] = g >= .95
+    return br, ac
 
 
 def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
@@ -88,13 +99,7 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
         d.text((70, 450), f"Reto: {nv} vueltas seguidas sin equivocarte", font=F(32, False), fill=SUB)
         if cfg.get("bil"): d.text((470 + nv * 46 + 10, 398), f"Round {v} of {nv}", font=F(30, False), fill=(150, 162, 186))
     # pads: izquierda a la izquierda, como los ve quien toca
-    br = {"L": 0.0, "R": 0.0}; ac = {"L": False, "R": False}
-    for i, (m, g) in enumerate(notas):
-        if m == "-": continue
-        dt = tb - i * step
-        if 0 <= dt < 0.22:
-            v = (1 - dt / 0.22) * (1.0 if g >= .6 else .55)
-            if v >= br[m]: br[m] = v; ac[m] = g >= .95
+    br, ac = brillos(notas, tb, step)
     _pad(img, 245, 690, 180, "L", br["L"], ac["L"]); _pad(img, 685, 690, 180, "R", br["R"], ac["R"])
     d = ImageDraw.Draw(img)
     d.text((245, 900), "Rodilla izquierda", font=F(34), fill=TXT, anchor="mm")
@@ -157,7 +162,7 @@ def ejercicio_frame(cfg, t, notas, step, bar_dur, bars):
 PORTADA = None
 
 
-def portada(cfg):
+def portada(cfg, br=None, ac=None):
     img = FONDO.copy(); d = ImageDraw.Draw(img)
     tag = "SIN BATERÍA  ·  SOLO MANOS"
     w = d.textlength(tag, font=F(34))
@@ -216,7 +221,8 @@ def portada(cfg):
             if s_ % 4 == 0 and s_: d2.line([x0 + cw * s_, ys + 10, x0 + cw * s_, ys + 176], fill=(96, 108, 134), width=3)
         return img2
     for m, cx in (("L", 245), ("R", 685)):
-        _pad(img2, cx, (max(1320, yr + 66 + 150) if cfg.get("reto") else 1300) if cfg.get("conceptos") else 1270, (120 if cfg.get("reto") else 160) if cfg.get("conceptos") else 170, m, 0.0)
+        _pad(img2, cx, (max(1320, yr + 66 + 150) if cfg.get("reto") else 1300) if cfg.get("conceptos") else 1270, (120 if cfg.get("reto") else 160) if cfg.get("conceptos") else 170, m,
+             (br or {}).get(m, 0.0), (ac or {}).get(m, False), halo=False)
     return img2
 
 
@@ -242,7 +248,7 @@ def render(cfg, out):
     notas = cfg["notas"]; bars = cfg.get("bars", 4)
     step = 60 / cfg["bpm"] / 4; bar_dur = 16 * step; total = bar_dur * bars
     td = tempfile.mkdtemp(); wav = os.path.join(td, "a.wav"); audio(notas, step, bars, total, wav)
-    por = portada(cfg)
+    por = portada(cfg); cache = {}
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                           "-shortest", out], stdin=subprocess.PIPE)
@@ -250,8 +256,14 @@ def render(cfg, out):
         t = k / FPS
         fr = ejercicio_frame(cfg, t, notas, step, bar_dur, bars)
         if t < bar_dur:
+            # 9 dic 2026: inicio con movimiento: en la portada los pads ya se encienden con cada golpe desde el primer cuadro
+            br, ac = brillos(notas, t, step)
+            key = tuple(round(br[m] * 8) for m in "LR") + tuple(ac[m] for m in "LR")
+            if key not in cache:
+                cache[key] = portada(cfg, {m: round(br[m] * 8) / 8 for m in "LR"}, ac) if any(br.values()) else por
+            pa = cache[key]
             a = 1.0 if t < bar_dur - .12 else max(0, (bar_dur - t) / .12)
-            fr = Image.blend(fr, por, a)
+            fr = Image.blend(fr, pa, a)
         p.stdin.write(fr.tobytes())
     p.stdin.close(); p.wait()
     return dict(duracion=round(total, 1), compases=bars)
