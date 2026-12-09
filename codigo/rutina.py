@@ -169,3 +169,24 @@ def render(titulo, bloques_def, out, seg_etapa=45):
         p.stdin.write(cache[key])
     p.stdin.close(); p.wait()
     return out, total
+
+
+def miniatura(linea1, linea2, bpm_txt, minutos, out):
+    """Miniatura 1280x720 de la rutina: fondo oscuro, dorado como único acento."""
+    global FONDO
+    M.set_tema("azul"); FONDO = fondo()
+    img = FONDO.copy().resize((1280, 720)); d = ImageDraw.Draw(img)
+    d.rounded_rectangle((50, 46, 560, 104), 29, fill=ACC)
+    d.text((305, 75), "RUTINA DIARIA · SIN BATERÍA", font=F(30), fill=(12, 14, 20), anchor="mm")
+    d.text((50, 150), linea1, font=F(96), fill=CL)
+    d.text((50, 262), linea2, font=F(96), fill=ACC)
+    d.text((50, 400), bpm_txt, font=F(58), fill=CL)
+    d.text((50, 480), "Practica conmigo hasta el final", font=F(40), fill=MUT)
+    for mm, cx in (("L", 900), ("R", 1120)):
+        pad(img, cx, 560, 105, mm, 1.0 if mm == "R" else 0.0, mm == "R")
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((1010, 50, 1230, 170), 20, fill=(20, 24, 34), outline=ACC, width=4)
+    d.text((1120, 95), f"{minutos}", font=F(64), fill=ACC, anchor="mm")
+    d.text((1120, 148), "MINUTOS", font=F(26), fill=CL, anchor="mm")
+    img.convert("RGB").save(out, quality=90)
+    return out
