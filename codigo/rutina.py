@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 import mesa as M, serie_m as S
 W, H, FPS = 1920, 1080, 30
 F = M.F; ACC = M.ACC; CL = (236, 240, 248); MUT = (150, 162, 186); PAN = (20, 25, 37)
-LAB = ["1", "e", "y", "a"] * 4
+LAB = [x for n in "1234" for x in (n, "e", "y", "a")]
 
 
 def fondo():
