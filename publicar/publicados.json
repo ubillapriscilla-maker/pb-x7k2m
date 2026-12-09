@@ -1,14 +1,20 @@
 [
- {
-  "archivo": "m011_libro_C_der_80bpm.mp4",
-  "video_id": "QfJYKqIi_Cs",
-  "fecha": "2026-12-08",
-  "hora": "19:30"
- },
- {
-  "archivo": "r01_manos_60_80bpm.mp4",
-  "video_id": "y2CwrWyQ_Y0",
-  "fecha": "2026-12-09",
-  "hora": "14:12"
- }
+  {
+    "archivo": "m011_libro_C_der_80bpm.mp4",
+    "video_id": "QfJYKqIi_Cs",
+    "fecha": "2026-12-08",
+    "hora": "19:30"
+  },
+  {
+    "archivo": "r01_manos_60_80bpm.mp4",
+    "video_id": "y2CwrWyQ_Y0",
+    "fecha": "2026-12-09",
+    "hora": "14:12"
+  },
+  {
+    "archivo": "m012_libro_K_alt_80bpm.mp4",
+    "video_id": "HpqnUivqV3s",
+    "fecha": "2026-12-09",
+    "hora": "15:00"
+  }
 ]
