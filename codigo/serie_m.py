@@ -63,7 +63,7 @@ def conceptos(k, notas):
     cuarto = {"simple_en_la_e": "Acento en la e", "paradiddle_desplazado": "Acento corrido", "doble_acento_2": "Acento en el segundo"}.get(k, cuarto)
     if k.startswith("libro_"):
         _, le, mo = k.split("_")
-        return ["Semicorcheas", f"Acento {le}", dig, "Manos alternadas" if mo == "alt" else "Derecha acentúa"]
+        return ["Semicorcheas", f"Acento {le}", dig, {"alt": "Manos alternadas", "altizq": "Empieza la izquierda", "izq": "Izquierda acentúa"}.get(mo, "Derecha acentúa")]
     return ["Semicorcheas", rud, dig, cuarto]
 
 
@@ -126,3 +126,12 @@ for _n, _k, _mo, _bpm, _hk in _TANDA:
     while len(PLAN_M) < _n - 1: PLAN_M.append(None)
     PLAN_M.append((clave, _bpm, nom, sub, _hk, hs, notas))
     TEMA_M[_n] = _temas[_n % 3]
+
+
+# 9 dic 2026: el 15 repetía el patrón del 10 (acento B) y el 16 el del 1 (golpe simple con acento en el 1, 70 BPM).
+# Se reemplazan por ejercicios nuevos de mano débil: digitación alternada empezando con la izquierda.
+PLAN_M[14] = ("libro_A_altizq", 75, "Acento A · empezando con la izquierda", "Golpe fuerte en el 1, ahora lo da la izquierda",
+              ["¿TU IZQUIERDA", "PUEDE", "EMPEZAR?"], "Ejercicio A, manos alternadas desde la L", acc("A", "A", "alt_izq"))
+PLAN_M[15] = ("libro_C_altizq", 75, "Acento C · empezando con la izquierda", "Golpe fuerte en la y, también con la izquierda",
+              ["¿ACENTÚAS LA Y", "CON LA", "IZQUIERDA?"], "Ejercicio C, manos alternadas desde la L", acc("C", "C", "alt_izq"))
+HOOK_EN = {15: "Can your left hand lead?", 16: "Can you accent the & with your left hand?"}
