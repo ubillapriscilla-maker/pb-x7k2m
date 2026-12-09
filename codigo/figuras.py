@@ -144,6 +144,11 @@ if __name__ == "__main__":
 # 9 dic 2026: después de la figura sola, un redoble hecho con esa figura dentro de un ritmo (mismo video).
 REDOBLE = {  # (golpes por tambor en los tiempos 3 y 4 = 8 casillas, manos)
     "galopa": ({"snare": "x-xx----", "t1": "----x---", "t2": "------xx"}, "R-RLR-RL", "Caja en el 3, toms en el 4"),
+    "cuartina": ({"snare": "xxxx----", "t1": "----xx--", "t2": "------xx"}, "RLRLRLRL", "Caja en el 3, toms en el 4"),
+    "galopa_inversa": ({"snare": "xxx-----", "t3": "----xxx-"}, "RLR-RLR-", "Caja en el 3, tom de piso en el 4"),
+    "saltillo": ({"snare": "x--x----", "t2": "----x---", "t1": "-------x"}, "R--LR--L", "Caja en el 3, tom 2 y tom 1 en el 4"),
+    "saltillo_inverso": ({"snare": "xx------", "t3": "----xx--"}, "RL--RL--", "Caja en el 3, tom de piso en el 4"),
+    "sincopa": ({"snare": "xx-x----", "t2": "----x---", "t1": "-----x-x"}, "RL-LRL-L", "Caja en el 3, tom 2 y tom 1 en el 4"),
 }
 
 
