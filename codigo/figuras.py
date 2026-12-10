@@ -211,7 +211,9 @@ def portada2(cfg):
         if on: d.ellipse([xa + cw / 2 - 24, y0 + 150 - 24, xa + cw / 2 + 24, y0 + 150 + 24], fill=ACC)
         else: d.text((xa + cw / 2, y0 + 150), "–", font=F(54), fill=(90, 100, 124), anchor="mm")
     if pal: d.text((695, y0 + 215), "-".join(pal).upper(), font=F(28), fill=(150, 162, 186), anchor="mm")
-    KIT.dibujar(img, y0 + 250, DL.TEMAS["azul"], {v: (236, 240, 248) for v in DL.ORDER}, {v: 1.0 for v in hits}, False, False, F(26))
+    # 9 dic 2026 (Priscilla): la misma batería realista de los redobles, más chica (la plana se veía fea)
+    import kit_chico
+    kc = kit_chico.imagen(hits); img = img.convert("RGBA"); img.alpha_composite(kc, (465 - kc.width // 2, y0 + 296)); img = img.convert("RGB")
     d = ImageDraw.Draw(img)
     return img
 
