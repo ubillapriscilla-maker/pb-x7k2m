@@ -452,7 +452,7 @@ def partitura(par_evs, rel_bar, step):
 def tablatura(d, b, bar, paso_act, sin_sonido=False):
     """Los mismos 2 compases en una fila: lo que ya sonó relleno, lo actual dorado, lo que viene en contorno."""
     G = U["G"]; S = 4 * G; par = (bar // 2) * 2
-    muestra = [norm(e) for i in range(min(8, b["bars"])) for e in b["fn"](i)]
+    muestra = [norm(e) for i in range(min(24, b["bars"])) for e in b["fn"](i)]
     usadas = [v for v in U["voces"] if v in {e[1] for e in muestra}]
     manos = any(e[3] for e in muestra)
     nr = max(1, len(usadas) + (1 if manos else 0))
