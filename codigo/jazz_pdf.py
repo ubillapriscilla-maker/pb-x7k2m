@@ -1,7 +1,7 @@
 """Guía personal de estudio de JAZZ en batería (14 dic 2026) para Priscilla. Imprimible (fondo claro).
 Las tablaturas de la unidad 1 salen de jazz_patrones.py, igual que el video.
 Uso: python3 jazz_pdf.py salida.pdf [capitulos.json]"""
-import sys, os, json
+import sys, os, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -13,6 +13,10 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, Table, TableStyle,
                                 Flowable, PageBreak, KeepTogether)
 import jazz_patrones as J
+import jazz_u2 as J2
+import jazz_notacion as N
+import io
+from reportlab.lib.utils import ImageReader
 
 pdfmetrics.registerFont(TTFont("DV", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
 pdfmetrics.registerFont(TTFont("DVB", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
@@ -63,15 +67,43 @@ class Caja(Flowable):
             w, h = f.wrap(self.ancho - 26, 10000); y -= h; f.drawOn(c, 16, y); y -= f.getSpaceAfter()
 
 
-class Tab(Flowable):
-    """Tablatura en tresillos: compases de 12 pasos, filas por instrumento y fila de manos."""
-    def __init__(self, compases, titulo=None, ancho=170 * mm, nota=None, numeros=None):
+CFG1 = dict(lab=J.LAB12, voces=J.VOCES, nombre=J.NOMBRE, G=3)
+CFG2 = dict(lab=J2.LAB, voces=J2.VOCES, nombre=J2.NOMBRE, G=2)
+
+
+def _n(e):
+    return (e[0], e[1], e[2], e[3], e[4] if len(e) > 4 else {})
+
+
+class Partitura(Flowable):
+    """Figuras rítmicas (Verovio) de los mismos compases que la tablatura de abajo."""
+    def __init__(self, compases, cfg, ancho=170 * mm, alto_max=78, metro=True, mei=None):
         super().__init__()
-        self.cs = compases; self.titulo = titulo; self.ancho = ancho; self.nota = nota
+        svg = N.svg(compases, cfg["G"], metro=metro) if mei is None else N.svg_mei(mei)
+        m = re.search(r'width="([\d.]+)px" height="([\d.]+)px"', svg)
+        w0, h0 = float(m.group(1)), float(m.group(2))
+        z = min(ancho / w0, alto_max / h0, 2.2)
+        self.w, self.h = w0 * z, h0 * z
+        self.img = N.png(svg, self.w * 4, fondo=(255, 255, 255))
+        self.ancho = ancho
+
+    def wrap(self, aw, ah):
+        return self.ancho, self.h + 2
+
+    def draw(self):
+        self.canv.drawImage(ImageReader(self.img), (self.ancho - self.w) / 2, 0, self.w, self.h)
+
+
+class Tab(Flowable):
+    """Tablatura: compases de 4*G pasos, filas por instrumento y fila de manos."""
+    def __init__(self, compases, titulo=None, ancho=170 * mm, nota=None, numeros=None, cfg=None):
+        super().__init__()
+        self.cfg = cfg or CFG1
+        self.cs = [[_n(e) for e in c] for c in compases]; self.titulo = titulo; self.ancho = ancho; self.nota = nota
         self.numeros = numeros or [None] * len(compases)
-        todas = {e[1] for c in compases for e in c}
-        self.voces = [v for v in J.VOCES if v in todas]
-        self.manos = any(e[3] for c in compases for e in c)
+        todas = {e[1] for c in self.cs for e in c}
+        self.voces = [v for v in self.cfg["voces"] if v in todas]
+        self.manos = any(e[3] for c in self.cs for e in c)
         self.rh = 13.5
         self.nr = len(self.voces) + (1 if self.manos else 0)
 
@@ -81,8 +113,8 @@ class Tab(Flowable):
         return self.ancho, self.h
 
     def draw(self):
-        c = self.canv; lab = 66; n = len(self.cs)
-        gx0 = lab; gw = (self.ancho - lab) / n; tc = gw / 12
+        c = self.canv; lab = 66; n = len(self.cs); G = self.cfg["G"]; S = 4 * G
+        gx0 = lab; gw = (self.ancho - lab) / n; tc = gw / S
         top = self.h
         if self.titulo:
             c.setFont("DVB", 10); c.setFillColor(INK); c.drawString(0, top - 11, self.titulo); top -= 16
@@ -92,39 +124,59 @@ class Tab(Flowable):
             x0 = gx0 + b * gw
             if self.numeros[b]:
                 c.setFont("DVB", 7.5); c.setFillColor(ORO); c.drawString(x0 + 2, yl + 11, self.numeros[b])
-            for s in range(12):
-                big = s % 3 == 0
+            for s in range(S):
+                big = s % G == 0
                 c.setFont("DVB" if big else "DV", 9 if big else 7.5); c.setFillColor(INK if big else MUT)
-                c.drawCentredString(x0 + tc * s + tc / 2, yl, J.LAB12[s])
-        y0 = top - 16
-        filas_inst = len(self.voces)
+                c.drawCentredString(x0 + tc * s + tc / 2, yl, self.cfg["lab"][s])
+        y0 = top - 16; fi = len(self.voces)
         c.setStrokeColor(GRID); c.setLineWidth(0.6)
         for r, v in enumerate(self.voces):
             y = y0 - r * self.rh - self.rh / 2
-            c.setFont("DV", 8); c.setFillColor(MUT); c.drawString(0, y - 3, J.NOMBRE[v])
+            c.setFont("DV", 8); c.setFillColor(MUT); c.drawString(0, y - 3, self.cfg["nombre"][v])
             c.line(gx0, y, gx0 + n * gw, y)
         if self.manos:
-            y = y0 - filas_inst * self.rh - self.rh / 2
+            y = y0 - fi * self.rh - self.rh / 2
             c.setFont("DV", 8); c.setFillColor(MUT); c.drawString(0, y - 3, "Manos")
-        ybot = y0 - filas_inst * self.rh
+        ybot = y0 - fi * self.rh
         for b in range(n):
             x0 = gx0 + b * gw
-            for s in range(13):
+            for s in range(S + 1):
                 x = x0 + tc * s
-                if s % 3 == 0:
-                    c.setStrokeColor(GRID2 if s in (0, 12) else GRID2); c.setLineWidth(1.1 if s in (0, 12) else 0.6)
+                if s % G == 0:
+                    c.setStrokeColor(GRID2); c.setLineWidth(1.1 if s in (0, S) else 0.6)
                 else:
                     c.setStrokeColor(GRID); c.setLineWidth(0.4)
                 c.line(x, y0, x, ybot)
-            for (st, v, g, mano) in self.cs[b]:
+            for (st, v, g, mano, x) in self.cs[b]:
                 y = y0 - self.voces.index(v) * self.rh - self.rh / 2; cx = x0 + tc * st + tc / 2
                 r = 2.4 if g <= 0.4 else 4.0
-                c.setFillColor(ORO if g >= 0.95 else INK); c.circle(cx, y, r, stroke=0, fill=1)
+                col = ORO if g >= 0.95 else INK
+                if x.get("z"):
+                    c.setStrokeColor(col); c.setLineWidth(1)
+                    pts = [(cx + k, y + (1.8 if (k // 2) % 2 else -1.8)) for k in range(0, int(tc), 2)]
+                    for a, bb in zip(pts, pts[1:]):
+                        c.line(a[0], a[1], bb[0], bb[1])
+                if x.get("flam") or x.get("drag"):
+                    c.setFillColor(col)
+                    for j in range(1 if x.get("flam") else 2):
+                        c.circle(cx - r - 3 - j * 4, y, 1.5, stroke=0, fill=1)
+                c.setFillColor(col); c.circle(cx, y, r, stroke=0, fill=1)
+                if x.get("r"):
+                    c.setStrokeColor(colors.white); c.setLineWidth(0.9)
+                    for j in (-1.4, 1.4):
+                        c.line(cx - 2.6 + j, y - 3, cx + 2.6 + j, y + 3)
                 if mano:
-                    c.setFont("DVB", 8.5); c.setFillColor(INK)
-                    c.drawCentredString(cx, y0 - filas_inst * self.rh - self.rh / 2 - 3, mano)
+                    c.setFont("DVB", 8.5 if len(mano) <= 2 else 6.2); c.setFillColor(INK)
+                    c.drawCentredString(cx, y0 - fi * self.rh - self.rh / 2 - 3, mano)
         if self.nota:
             c.setFont("DV", 7.8); c.setFillColor(MUT); c.drawString(gx0, 0, self.nota)
+
+
+def patron(compases, titulo, cfg=None, nota=None, numeros=None, alto=108):
+    """Partitura arriba y tablatura abajo, siempre juntas en la misma página."""
+    cfg = cfg or CFG1
+    return KeepTogether([P(f"<b>{titulo}</b>", "h3"), Partitura(compases, cfg, alto_max=alto, metro=False),
+                         Tab(compases, None, nota=nota, numeros=numeros, cfg=cfg), Spacer(1, 5)])
 
 
 # ------------------------------------------------------------------ contenido
@@ -137,13 +189,14 @@ UNIDADES = [
          escucha="Count Basie, “Jumpin’ at the Woodside” (Jo Jones) · Miles Davis, “Freddie Freeloader” (Jimmy Cobb)",
          tempos="70 a 120 en el video 1; meta siguiente 160", video="Listo (privado)"),
     dict(n=2, nombre="Dixieland / Nueva Orleans", epoca="1910-20",
-         suena="El tiempo va en la caja, con redobles presionados (press roll) que arrancan en los tiempos débiles (2 y 4); el bombo marca los "
-               "4 tiempos; se suman woodblock y cencerro. Baby Dodds alargaba el press roll hasta el tiempo siguiente: de ahí "
-               "salió después el patrón del ride.",
-         rud="Redoble de rebotes múltiples (press roll) · redoble de 5 · flam · drag",
-         escucha="King Oliver’s Creole Jazz Band, “Dippermouth Blues” (Baby Dodds) · Baby Dodds, "
-                 "“Talking and Drum Solos” (1951)",
-         tempos="90 a 180", video="Se arma al llegar"),
+         suena="El tiempo va en la caja: la mano derecha marca los 4 tiempos y la izquierda hace un redoble presionado "
+               "(press roll) del 2 a la y del 2, y del 4 a la y del 4: es el shimmy beat de Baby Dodds. El bombo marca los "
+               "4 tiempos o se adelanta a la y, como en las brass bands. El press roll largo de Dodds es el antepasado del "
+               "patrón del ride.",
+         rud="Redoble presionado (press roll) · redoble de 5 · flam · drag",
+         escucha="Baby Dodds, \u201cCareless Love Blues\u201d y el disco \u201cTalking and Drum Solos\u201d (Smithsonian Folkways) · "
+                 "Eureka Brass Band, \u201cLord, Lord, Lord\u201d",
+         tempos="70 a 120 en el video 2", video="Listo (privado)"),
     dict(n=3, nombre="Cool jazz", epoca="1950",
          suena="Tempos relajados y sonido liviano: escobillas o baquetas muy suaves, mucho espacio y volumen bajo. "
                "Muchas veces el bajo toca “en 2” (dos notas por compás) antes de caminar.",
@@ -247,11 +300,11 @@ def mapa(ancho):
     for u in UNIDADES:
         filas.append([P(str(u["n"]), "celb"), P(f"<b>{u['nombre']}</b><br/><font color='#5B6474'>{u['epoca']}</font>", "cel"),
                       P(u["rud"], "cel"), P(u["tempos"], "cel"),
-                      P(f"<font color='#C98A0E'><b>{u['video']}</b></font>" if u["n"] == 1 else u["video"], "cel")])
+                      P(f"<font color='#C98A0E'><b>{u['video']}</b></font>" if u["n"] <= 2 else u["video"], "cel")])
     t = Table(filas, colWidths=[9 * mm, 36 * mm, 70 * mm, 29 * mm, ancho - 144 * mm], repeatRows=1)
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), ORO_BG), ("LINEBELOW", (0, 0), (-1, -1), 0.5, GRID),
                            ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 5),
-                           ("BOTTOMPADDING", (0, 0), (-1, -1), 5), ("BACKGROUND", (0, 1), (-1, 1), PANEL)]))
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 5), ("BACKGROUND", (0, 1), (-1, 2), PANEL)]))
     st += [t, Spacer(1, 8),
            P("Los tempos son un rango para practicar, no una regla. Las unidades 2 a 10 tienen aquí lo esencial; los patrones "
              "exactos de cada una se confirman y se escriben completos cuando armemos su video.", "sm")]
@@ -270,79 +323,146 @@ def unidades(ancho):
     return st
 
 
+def lectura(ancho):
+    st = [PageBreak(), P("Cómo leer la partitura de batería", "h1"),
+          P("Cada ejercicio viene dos veces: arriba en partitura (las figuras rítmicas) y abajo en tablatura. Son exactamente "
+            "los mismos golpes; usa la tablatura para ubicarte y la partitura para aprender a leer.", "sub"),
+          Partitura(None, CFG1, alto_max=92, mei=N.mei_leyenda()), Spacer(1, 6),
+          P("Dónde va cada pieza", "h2")]
+    st += li(["<b>Platillos</b> (crash, ride y pie de hi-hat) se escriben con cabeza en <b>x</b>; los tambores, con cabeza redonda.",
+              "<b>Plica hacia arriba = manos. Plica hacia abajo = pies</b> (bombo y pie de hi-hat).",
+              "Debajo del pentagrama va la mano que toca: <b>R</b> derecha, <b>L</b> izquierda. Letra minúscula = nota de adorno."])
+    st += [P("Los símbolos que vas a encontrar", "h2")]
+    st += li(["<b>3</b> sobre las notas: tresillo, 3 notas en el tiempo de 2. En swing la “y” es la última nota del tresillo.",
+              "<b>></b> acento: golpe más fuerte (en la tablatura, dorado).",
+              "<b>z</b> en la plica: redoble presionado (press roll). La baqueta se aprieta contra el parche y rebota sola.",
+              "<b>2 barras</b> en la plica: golpes dobles (R R L L) dentro de esa nota.",
+              "<b>Nota chica antes de la nota:</b> adorno. Una = flam; dos = drag.",
+              "<b>Línea curva</b> entre dos notas iguales (ligadura): el redoble sigue hasta la segunda nota y ahí se suelta."])
+    st += [Caja([P("<b>Sobre el swing:</b> en las partituras de jazz el swing casi siempre se escribe con corcheas normales y la "
+                   "palabra “Swing” arriba; el músico ya sabe que se tocan atresilladas. En esta guía lo escribimos en "
+                   "tresillos para que veas exactamente dónde cae cada golpe. Cuando leas partituras de otros, piensa "
+                   "“corchea = tresillo de negra y corchea”.")], ancho)]
+    return st
+
+
 def unidad1(ancho, cap):
     b = J.base
     st = [PageBreak(), P("Unidad 1 · Swing", "h1"),
           P("La base de todo el jazz. Todo lo que viene después (hard bop, bebop, modal) parte de aquí.", "sub"),
-          P("Cómo se lee la tablatura", "h2"),
-          P("En swing cada tiempo se divide en <b>3 notas (tresillo)</b>: <b>1 · y</b>. La corchea del swing no cae en la mitad "
-            "del tiempo sino en la <b>tercera nota del tresillo</b>: por eso la llamamos “y”. La nota del medio (·) casi "
-            "no se usa en el ritmo, pero sí en los rellenos. Punto grande = normal, punto chico = suave, dorado = fuerte."),
-          Tab([b(kick=False)], "Paso 1 · Ride en swing + hi-hat con el pie en el 2 y el 4", nota="Se dice: tin, tin-y, tin, tin-y. El pie cierra el hi-hat en el 2 y el 4."),
-          Spacer(1, 6),
-          Tab([b()], "Paso 2 · Agrega el bombo pluma (muy suave en los 4 tiempos)", nota="Talón abajo y poco peso: el bombo se siente, no se escucha."),
-          Spacer(1, 4),
+          P("En la tablatura cada tiempo se divide en <b>3 notas (tresillo)</b>: <b>1 · y</b>. La nota del medio (·) casi no "
+            "se usa en el ritmo, pero sí en los rellenos. Punto grande = normal, punto chico = suave, dorado = fuerte."),
+          patron([b(kick=False)], "Paso 1 · Ride en swing + hi-hat con el pie en el 2 y el 4",
+                 nota="Se dice: tin, tin-y, tin, tin-y. El pie cierra el hi-hat en el 2 y el 4."),
+          patron([b()], "Paso 2 · Agrega el bombo pluma (muy suave en los 4 tiempos)",
+                 nota="Talón abajo y poco peso: el bombo se siente, no se escucha."),
           KeepTogether([P("Paso 3 · Comping (la caja acompaña)", "h2"),
           P("El ride y los pies no cambian nunca. Encima, la mano izquierda (y en la D el bombo) toca una figura. Cada una va a 90 y a 110 BPM."),
-          Tab([J.comp("A")], f"Figura A: {J.COMP['A']['nombre']}")]), Spacer(1, 3)]
+          patron([J.comp("A")], f"Figura A: {J.COMP['A']['nombre']}")])]
     for k in "BCD":
-        st += [Tab([J.comp(k)], f"Figura {k}: {J.COMP[k]['nombre']}"), Spacer(1, 3)]
-    st += [KeepTogether([P("Paso 4 · Rudimentos dentro del swing", "h2"),
+        st.append(patron([J.comp(k)], f"Figura {k}: {J.COMP[k]['nombre']}"))
+    st += [P("Paso 4 · Rudimentos dentro del swing", "h2"),
            P("Frase de 4 compases: 3 de ritmo y en el cuarto, el relleno en el 3 y el 4. Al volver, el 1 va con <b>crash y bombo</b>. "
-             "Los pies no paran: el hi-hat sigue en el 4 y el bombo suave sigue debajo del relleno. "
-             "El video sube de 70 a 120 BPM, de 10 en 10, con cada rudimento."),
-           Tab([J.compas_relleno("simple"), J.con_crash(b())], "El final de la frase (con el golpe simple)",
-               numeros=["Comp. 4: relleno", "Vuelve al 1 con crash"])]), Spacer(1, 8)]
+             "Los pies no paran. El video sube de 70 a 120 BPM, de 10 en 10, con cada rudimento."),
+           patron([J.compas_relleno("simple"), J.con_crash(b())], "El final de la frase (con el golpe simple)",
+                  numeros=["Comp. 4: relleno", "Vuelve al 1 con crash"])]
     for k in ("simple", "doble", "ppdd"):
-        st += [Tab([J.compas_relleno(k)], f"{J.RUD[k]['nombre']}  ·  {J.RUD[k]['mano']}  (compás 4)"), Spacer(1, 3)]
+        st.append(patron([J.compas_relleno(k)], f"{J.RUD[k]['nombre']}  ·  {J.RUD[k]['mano']}  (compás 4)"))
     st += [P("Antes de tocarlos en la batería, tócalos sueltos en las rodillas: 1 minuto cada uno, lento, contando “3 · y 4 · y”.", "sm"),
            KeepTogether([P("Paso 5 · El relleno por la batería", "h2"),
-           Tab([J.compas_relleno("toms"), J.con_crash(b())], "Golpe simple: 2 notas en la caja, 2 en el tom 1 y 2 en el tom de piso",
-               nota="Las manos se mueven juntas hacia la derecha, sin cruzarse. Cierra en el 1 con crash y bombo.",
-               numeros=["Comp. 4: relleno", "Vuelve al 1 con crash"])]),
+           patron([J.compas_relleno("toms"), J.con_crash(b())], "Golpe simple: 2 notas en la caja, 2 en el tom 1 y 2 en el tom de piso",
+                  nota="Las manos se mueven juntas hacia la derecha, sin cruzarse. Cierra en el 1 con crash y bombo.",
+                  numeros=["Comp. 4: relleno", "Vuelve al 1 con crash"])]),
            P("Paso 6 · Ahora tú, sin batería", "h2"),
            P("Suenan solo el bajo y el piano (un blues en Fa de 12 compases). Toca el ritmo completo, inventa tu comping con las "
-             "figuras A a D y haz un relleno cada 4 compases. La tablatura en pantalla es solo una guía."),
-           P("El video, paso a paso", "h2")]
-    filas = [[P("<b>Minuto</b>", "celb"), P("<b>Paso</b>", "celb"), P("<b>Tempos</b>", "celb")]]
-    tempos = {p["n"]: " · ".join(str(x) for x in sorted({bb[0] for bb in p["bloques"]})) for p in J.U1_PASOS}
-    for t0, nom in cap:
-        n = int(nom.split()[1])
-        m, s = divmod(int(t0), 60)
-        filas.append([P(f"{m:02d}:{s:02d}", "cel"), P(nom, "cel"), P(tempos[n] + " BPM", "cel")])
-    t = Table(filas, colWidths=[22 * mm, 100 * mm, ancho - 122 * mm])
-    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), ORO_BG), ("LINEBELOW", (0, 0), (-1, -1), 0.5, GRID),
-                           ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
-    st += [t, Spacer(1, 6),
-           Caja([P("<b>Semana sugerida:</b> día 1, pasos 1 y 2 · día 2, paso 3 · día 3, paso 4 con golpe simple · día 4, paso 4 "
+             "figuras A a D y haz un relleno cada 4 compases. La partitura en pantalla es solo una guía.")]
+    st += tabla_video(ancho, cap, J.U1_PASOS)
+    st += [Caja([P("<b>Semana sugerida:</b> día 1, pasos 1 y 2 · día 2, paso 3 · día 3, paso 4 con golpe simple · día 4, paso 4 "
                    "con golpe doble · día 5, paradiddle-diddle y paso 5 · día 6, paso 6 y repaso · día 7, solo escuchar. "
                    "Si algo no sale, repite esa semana: no hay apuro.")], ancho)]
     return st
 
 
-def registro(ancho):
-    st = [PageBreak(), P("Registro de avance", "h1"),
-          P("Marca el tempo cuando te salga 3 frases seguidas sin errores. Anota la fecha.", "sub"),
-          P("Unidad 1 · Swing", "h2")]
-    bpms = [70, 80, 90, 100, 110, 120]
+def tabla_video(ancho, cap, pasos):
+    st = [P("El video, paso a paso", "h2")]
+    filas = [[P("<b>Minuto</b>", "celb"), P("<b>Paso</b>", "celb"), P("<b>Tempos</b>", "celb")]]
+    tempos = {p["n"]: " · ".join(str(x) for x in sorted({bb[0] for bb in p["bloques"]})) for p in pasos}
+    for t0, nom in cap:
+        n = int(nom.split()[1]); m, s = divmod(int(t0), 60)
+        filas.append([P(f"{m:02d}:{s:02d}", "cel"), P(nom, "cel"), P(tempos[n] + " BPM", "cel")])
+    t = Table(filas, colWidths=[22 * mm, 100 * mm, ancho - 122 * mm])
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), ORO_BG), ("LINEBELOW", (0, 0), (-1, -1), 0.5, GRID),
+                           ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+    return [KeepTogether(st + [t]), Spacer(1, 6)]
+
+
+def unidad2(ancho, cap):
+    c2 = CFG2
+    st = [PageBreak(), P("Unidad 2 · Nueva Orleans (Dixieland)", "h1"),
+          P("El shimmy beat de Baby Dodds, el redoble presionado y el bombo de las brass bands.", "sub"),
+          P("<b>De dónde salen estos ritmos:</b> de la lección “The Birth of an Icon” de Smithsonian Folkways, que enseña "
+            "el ritmo de brass band de Nueva Orleans y el shimmy beat de Baby Dodds. El sonido de Nueva Orleans queda <b>entre "
+            "medio del recto y el swing</b>: se escribe en corcheas (“1 y 2 y”) y la “y” se toca un poquito tarde."),
+          Caja([P("<b>El redoble presionado (press roll):</b> la mano izquierda baja con un poco de presión y deja que la baqueta "
+                  "rebote sola varias veces contra el parche, como un zumbido. Empieza en el 2 y se suelta en la “y” del 2; "
+                  "igual en el 4. La mano derecha da el golpe del 2 al mismo tiempo. Antes de usarlo en el ritmo, practica "
+                  "solo el zumbido en la caja: 4 cortos y parejos por compás, sin apretar de más.")], ancho), Spacer(1, 6),
+          patron([J2.pulso()], "Paso 1 · El pulso: mano derecha en la caja y bombo en los 4 tiempos", cfg=c2),
+          patron([J2.shimmy()], "Paso 2 · El shimmy beat de Baby Dodds", cfg=c2,
+                 nota="En el 2 y el 4: R golpea y L presiona el redoble hasta la y (línea ondulada en la tablatura)."),
+          patron([J2.shimmy(J2.BOMBO_A), J2.shimmy(J2.BOMBO_B)], "Paso 3 · El bombo de brass band (compás A y compás B)", cfg=c2,
+                 numeros=["Compás A", "Compás B"]),
+          KeepTogether([P("Paso 4 · Rudimentos dentro del ritmo", "h2"),
+          P("Igual que en la unidad 1: 3 compases de shimmy y en el cuarto, el relleno en el 3 y el 4; al volver, crash y bombo. "
+            "El bombo sigue en los 4 tiempos debajo del relleno. El video sube de 70 a 120 BPM, de 10 en 10."),
+          patron([J2.compas_relleno("r5")], f"{J2.RUD['r5']['nombre']}  ·  {J2.RUD['r5']['mano']}  (compás 4)", cfg=c2)])]
+    for k in ("flam", "drag"):
+        st.append(patron([J2.compas_relleno(k)], f"{J2.RUD[k]['nombre']}  ·  {J2.RUD[k]['mano']}  (compás 4)", cfg=c2))
+    st += [P("<b>Redoble de 5:</b> los 4 golpes dobles (R R L L) llenan la corchea y el quinto golpe es el acento en la “y”. "
+             "<b>Flam:</b> la nota chica casi pegada a la principal, de la otra mano. <b>Drag:</b> dos notas chicas de la otra mano "
+             "antes del golpe.", "sm"),
+           KeepTogether([P("Paso 5 · El relleno por la batería", "h2"),
+           patron([J2.compas_relleno("toms"), J2.con_crash(J2.shimmy())], "Redoble de 5 con el acento en el tom 1 y en el tom de piso",
+                  cfg=c2, numeros=["Comp. 4: relleno", "Vuelve al 1 con crash"],
+                  nota="Los dobles van en la caja; el acento final se mueve al tom. Las dos veces empieza la derecha.")]),
+           P("Paso 6 · Ahora tú, sin batería", "h2"),
+           P("Suenan solo el bajo (en 2, como la tuba de las bandas) y el piano en el 2 y el 4, sobre un blues tradicional en Si "
+             "bemol. Toca el shimmy beat, mezcla los compases A y B del bombo y haz un relleno cada 4 compases.")]
+    st += tabla_video(ancho, cap, J2.PASOS)
+    st += [Caja([P("<b>Semana sugerida:</b> día 1, paso 1 y el zumbido solo · día 2, paso 2 · día 3, paso 3 · día 4, paso 4 con "
+                   "redoble de 5 · día 5, flams y drags · día 6, pasos 5 y 6 · día 7, solo escuchar a Baby Dodds.")], ancho)]
+    return st
+
+
+def tabla_registro(ancho, filas_txt, bpms=(70, 80, 90, 100, 110, 120)):
     filas = [[P("<b>Qué</b>", "celb")] + [P(f"<b>{x}</b>", "celb") for x in bpms] + [P("<b>Fecha</b>", "celb")]]
-    for nom in ["Paso 1 · ride + pie", "Paso 2 · + bombo pluma", "Paso 3 · figura A", "Paso 3 · figura B", "Paso 3 · figura C",
-                "Paso 3 · figura D", "Paso 4 · golpe simple", "Paso 4 · golpe doble", "Paso 4 · paradiddle-diddle",
-                "Paso 5 · por la batería", "Paso 6 · un coro sin perderme"]:
+    for nom in filas_txt:
         filas.append([P(nom, "cel")] + [""] * len(bpms) + [""])
     cw = [52 * mm] + [12 * mm] * len(bpms) + [ancho - 52 * mm - 12 * mm * len(bpms)]
-    t = Table(filas, colWidths=cw, rowHeights=[None] + [8 * mm] * (len(filas) - 1))
+    t = Table(filas, colWidths=cw, rowHeights=[None] + [7.4 * mm] * (len(filas) - 1))
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), ORO_BG), ("GRID", (0, 0), (-1, -1), 0.5, GRID),
                            ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
-    st += [t, P("Paso 1 y 2 van a 80, 100 y 120; paso 3 a 90 y 110: marca solo las casillas que tiene el video.", "sm"),
-           P("Las 10 unidades", "h2")]
+    return t
+
+
+def registro(ancho):
+    st = [PageBreak(), P("Registro de avance", "h1"),
+          P("Marca el tempo cuando te salga 3 frases seguidas sin errores. Anota la fecha. Marca solo las casillas que tiene el video.", "sub"),
+          P("Unidad 1 · Swing", "h2"),
+          tabla_registro(ancho, ["Paso 1 · ride + pie", "Paso 2 · + bombo pluma", "Paso 3 · figura A", "Paso 3 · figura B",
+                                 "Paso 3 · figura C", "Paso 3 · figura D", "Paso 4 · golpe simple", "Paso 4 · golpe doble",
+                                 "Paso 4 · paradiddle-diddle", "Paso 5 · por la batería", "Paso 6 · un coro sin perderme"]),
+          P("Unidad 2 · Nueva Orleans", "h2"),
+          tabla_registro(ancho, ["Paso 1 · pulso", "Paso 2 · shimmy beat", "Paso 3 · bombo A y B", "Paso 4 · redoble de 5",
+                                 "Paso 4 · flams", "Paso 4 · drags", "Paso 5 · por la batería", "Paso 6 · un coro sin perderme"]),
+          ]
     filas = [[P("<b>Unidad</b>", "celb"), P("<b>Empecé</b>", "celb"), P("<b>Tempo más alto limpio</b>", "celb"), P("<b>Terminé</b>", "celb")]]
     for u in UNIDADES:
         filas.append([P(f"{u['n']}. {u['nombre']}", "cel"), "", "", ""])
-    t = Table(filas, colWidths=[70 * mm, 30 * mm, 40 * mm, ancho - 140 * mm], rowHeights=[None] + [7.5 * mm] * 10)
+    t = Table(filas, colWidths=[70 * mm, 30 * mm, 40 * mm, ancho - 140 * mm], rowHeights=[None] + [7 * mm] * 10)
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), ORO_BG), ("GRID", (0, 0), (-1, -1), 0.5, GRID),
                            ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
-    st += [t]
+    st += [KeepTogether([P("Las 10 unidades", "h2"), t])]
     return st
 
 
@@ -355,17 +475,19 @@ def pie(c, doc):
     c.restoreState()
 
 
-def main(salida, cap_json=None):
-    cap = json.load(open(cap_json))["capitulos"] if cap_json else []
+def main(salida, cap1=None, cap2=None):
+    cap = json.load(open(cap1))["capitulos"] if cap1 else []
+    capb = json.load(open(cap2))["capitulos"] if cap2 else []
     doc = BaseDocTemplate(salida, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=20 * mm, bottomMargin=18 * mm,
                           title="Jazz en batería: plan de estudio", author="Priscilla Ubilla")
     fr = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f")
     doc.addPageTemplates([PageTemplate(id="p", frames=[fr], onPage=pie)])
     ancho = doc.width
-    st = portada_y_metodo(ancho) + mapa(ancho) + unidades(ancho) + unidad1(ancho, cap) + registro(ancho)
+    st = portada_y_metodo(ancho) + mapa(ancho) + unidades(ancho) + lectura(ancho) + unidad1(ancho, cap) + unidad2(ancho, capb) + registro(ancho)
     doc.build(st)
     print("listo", salida)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    a = sys.argv[1:]
+    main(a[0], a[1] if len(a) > 1 else None, a[2] if len(a) > 2 else None)
