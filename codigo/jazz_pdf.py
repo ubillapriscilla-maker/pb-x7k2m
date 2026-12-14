@@ -14,6 +14,7 @@ from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
                                 Flowable, PageBreak, KeepTogether)
 import jazz_patrones as J
 import jazz_u2 as J2
+import jazz_u3 as J3
 import jazz_notacion as N
 import io
 from reportlab.lib.utils import ImageReader
@@ -69,6 +70,7 @@ class Caja(Flowable):
 
 CFG1 = dict(lab=J.LAB12, voces=J.VOCES, nombre=J.NOMBRE, G=3)
 CFG2 = dict(lab=J2.LAB, voces=J2.VOCES, nombre=J2.NOMBRE, G=2)
+CFG3 = dict(lab=J3.LAB, voces=J3.VOCES, nombre=J3.NOMBRE, G=3)
 
 
 def _n(e):
@@ -198,13 +200,13 @@ UNIDADES = [
                  "Eureka Brass Band, \u201cLord, Lord, Lord\u201d",
          tempos="70 a 120 en el video 2", video="Listo (privado)"),
     dict(n=3, nombre="Cool jazz", epoca="1950",
-         suena="Tempos relajados y sonido liviano: escobillas o baquetas muy suaves, mucho espacio y volumen bajo. "
-               "Muchas veces el bajo toca “en 2” (dos notas por compás) antes de caminar.",
-         rud="Golpe simple y doble a volumen bajo (control de dinámica) · flam suave · drag. Además, la técnica de "
-             "escobillas (barrido circular), que no es rudimento pero es la herramienta del estilo.",
-         escucha="Miles Davis, “Birth of the Cool” (Max Roach y Kenny Clarke) · Shelly Manne & His Men, "
-                 "“This Here” (escobillas)",
-         tempos="60 a 140", video="Se arma al llegar"),
+         suena="Swing más liviano: el platillo se toca con control (o con escobillas) en vez de empujar, tempos tranquilos "
+               "y mucho espacio. Cuando el bajo toca \u201cen 2\u201d (dos notas por compás), el bombo va solo en el 1 y el 3; "
+               "cuando camina, vuelve a los 4 tiempos, muy suave.",
+         rud="Acentos con notas fantasma · flam suave · drag suave. Las escobillas, cuando las tengas.",
+         escucha="Miles Davis, \u201cBirth of the Cool\u201d (Max Roach y Kenny Clarke) · Shelly Manne & His Men, "
+                 "\u201cThis Here\u201d (escobillas) · Gerry Mulligan Quartet con Chico Hamilton",
+         tempos="60 a 110 en el video 3", video="Listo (privado)"),
     dict(n=4, nombre="Bossa nova (latin jazz 1)", epoca="fines de los 50 y los 60",
          suena="Corcheas parejas, sin swing. Aro (cross-stick) en una clave de 2 compases: compás 1 en el 1, la y del 2 y el 4; "
                "compás 2 en el 2 y la y del 3. Bombo en 1, y del 2, 3, y del 4. Hi-hat o ride en corcheas suaves.",
@@ -300,11 +302,11 @@ def mapa(ancho):
     for u in UNIDADES:
         filas.append([P(str(u["n"]), "celb"), P(f"<b>{u['nombre']}</b><br/><font color='#5B6474'>{u['epoca']}</font>", "cel"),
                       P(u["rud"], "cel"), P(u["tempos"], "cel"),
-                      P(f"<font color='#C98A0E'><b>{u['video']}</b></font>" if u["n"] <= 2 else u["video"], "cel")])
+                      P(f"<font color='#C98A0E'><b>{u['video']}</b></font>" if u["n"] <= 3 else u["video"], "cel")])
     t = Table(filas, colWidths=[9 * mm, 36 * mm, 70 * mm, 29 * mm, ancho - 144 * mm], repeatRows=1)
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), ORO_BG), ("LINEBELOW", (0, 0), (-1, -1), 0.5, GRID),
                            ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 5),
-                           ("BOTTOMPADDING", (0, 0), (-1, -1), 5), ("BACKGROUND", (0, 1), (-1, 2), PANEL)]))
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 5), ("BACKGROUND", (0, 1), (-1, 3), PANEL)]))
     st += [t, Spacer(1, 8),
            P("Los tempos son un rango para practicar, no una regla. Las unidades 2 a 10 tienen aquí lo esencial; los patrones "
              "exactos de cada una se confirman y se escriben completos cuando armemos su video.", "sm")]
@@ -336,6 +338,7 @@ def lectura(ancho):
     st += li(["<b>3</b> sobre las notas: tresillo, 3 notas en el tiempo de 2. En swing la “y” es la última nota del tresillo.",
               "<b>></b> acento: golpe más fuerte (en la tablatura, dorado).",
               "<b>z</b> en la plica: redoble presionado (press roll). La baqueta se aprieta contra el parche y rebota sola.",
+              "<b>Nota entre paréntesis:</b> nota fantasma, casi sin sonido. <b>o</b> sobre el hi-hat: abierto.",
               "<b>2 barras</b> en la plica: golpes dobles (R R L L) dentro de esa nota.",
               "<b>Nota chica antes de la nota:</b> adorno. Una = flam; dos = drag.",
               "<b>Línea curva</b> entre dos notas iguales (ligadura): el redoble sigue hasta la segunda nota y ahí se suelta."])
@@ -434,6 +437,43 @@ def unidad2(ancho, cap):
     return st
 
 
+def unidad3(ancho, cap):
+    c3 = CFG3
+    st = [PageBreak(), P("Unidad 3 · Cool jazz", "h1"),
+          P("Tocar suave, con espacio y sin apuro. Con baquetas; cuando tengas escobillas armamos su versión.", "sub"),
+          P("<b>De dónde salen estos ritmos:</b> el cool jazz tiene un swing más liviano: el platillo se toca con control (o con "
+            "escobillas) en vez de empujar. El bombo pluma “se siente pero no se escucha” y el hi-hat con baqueta "
+            "abierto en 1 y 3 y cerrado en 2 y 4 viene del método “Swingin’ Easy” de Vic Firth. Cuando el bajo toca "
+            "“en 2” (blancas en 1 y 3), el bombo va solo en 1 y 3, no en los 4 tiempos."),
+          patron([J3.liviano()], "Paso 1 · El swing liviano: ride suave, pie en el 2 y el 4, bombo pluma", cfg=c3,
+                 nota="Todo más suave que en la unidad 1. Tempos 60, 70 y 80."),
+          patron([J3.hihat_abierto()], "Paso 2 · El hi-hat que respira (mano en el hi-hat)", cfg=c3,
+                 nota="o = el pie deja el hi-hat abierto (chasquido). En el 2 y el 4 el pie lo cierra."),
+          patron([J3.en_2(), J3.liviano()], "Paso 3 · Ritmo en 2 (bombo en 1 y 3) y ritmo en 4", cfg=c3,
+                 numeros=["En 2 (primer coro)", "En 4 (segundo coro)"],
+                 nota="En el video, el primer coro de 12 compases va en 2 y el segundo en 4, como cuando el bajo empieza a caminar."),
+          KeepTogether([P("Paso 4 · Rudimentos suaves dentro del ritmo", "h2"),
+                        P("3 compases de ritmo y en el cuarto un relleno suave en el 3 y el 4. Al volver, el 1 va con el bombo "
+                          "marcado y sin crash. El video sube de 60 a 110 BPM, de 10 en 10."),
+                        patron([J3.compas_relleno("acentos")], f"{J3.RUD['acentos']['nombre']}  ·  {J3.RUD['acentos']['mano']}",
+                               cfg=c3)])]
+    for k in ("flam", "drag"):
+        st.append(patron([J3.compas_relleno(k)], f"{J3.RUD[k]['nombre']}  ·  {J3.RUD[k]['mano']}", cfg=c3))
+    st += [P("<b>Notas fantasma:</b> las notas entre paréntesis (puntos chicos en la tablatura) se tocan casi sin levantar la "
+             "baqueta, apenas se oyen. El contraste entre el acento y la fantasma es lo que se practica aquí.", "sm"),
+           KeepTogether([P("Paso 5 · El relleno por la batería", "h2"),
+                         patron([J3.compas_relleno("toms"), J3.cierre(J3.liviano())], "Flams en el tom 1 y en el tom de piso", cfg=c3,
+                                numeros=["Comp. 4: relleno", "Vuelve al 1"],
+                                nota="La nota chica es de la izquierda; la derecha va del tom 1 al tom de piso, sin cruzar las manos.")]),
+           P("Paso 6 · Ahora tú, sin batería", "h2"),
+           P("Suenan solo el bajo y el piano sobre un blues menor en Do: el primer coro en 2 y el segundo en 4. Toca el ritmo "
+             "que corresponde a cada coro y un relleno suave cada 4 compases.")]
+    st += tabla_video(ancho, cap, J3.PASOS)
+    st += [Caja([P("<b>Semana sugerida:</b> día 1, paso 1 · día 2, paso 2 · día 3, paso 3 · día 4, paso 4 con acentos y "
+                   "fantasmas · día 5, flams y drags suaves · día 6, pasos 5 y 6 · día 7, escuchar “Birth of the Cool”.")], ancho)]
+    return st
+
+
 def tabla_registro(ancho, filas_txt, bpms=(70, 80, 90, 100, 110, 120)):
     filas = [[P("<b>Qué</b>", "celb")] + [P(f"<b>{x}</b>", "celb") for x in bpms] + [P("<b>Fecha</b>", "celb")]]
     for nom in filas_txt:
@@ -448,13 +488,14 @@ def tabla_registro(ancho, filas_txt, bpms=(70, 80, 90, 100, 110, 120)):
 def registro(ancho):
     st = [PageBreak(), P("Registro de avance", "h1"),
           P("Marca el tempo cuando te salga 3 frases seguidas sin errores. Anota la fecha. Marca solo las casillas que tiene el video.", "sub"),
-          P("Unidad 1 · Swing", "h2"),
-          tabla_registro(ancho, ["Paso 1 · ride + pie", "Paso 2 · + bombo pluma", "Paso 3 · figura A", "Paso 3 · figura B",
+          KeepTogether([P("Unidad 1 · Swing", "h2"), tabla_registro(ancho, ["Paso 1 · ride + pie", "Paso 2 · + bombo pluma", "Paso 3 · figura A", "Paso 3 · figura B",
                                  "Paso 3 · figura C", "Paso 3 · figura D", "Paso 4 · golpe simple", "Paso 4 · golpe doble",
-                                 "Paso 4 · paradiddle-diddle", "Paso 5 · por la batería", "Paso 6 · un coro sin perderme"]),
-          P("Unidad 2 · Nueva Orleans", "h2"),
-          tabla_registro(ancho, ["Paso 1 · pulso", "Paso 2 · shimmy beat", "Paso 3 · bombo A y B", "Paso 4 · redoble de 5",
-                                 "Paso 4 · flams", "Paso 4 · drags", "Paso 5 · por la batería", "Paso 6 · un coro sin perderme"]),
+                                 "Paso 4 · paradiddle-diddle", "Paso 5 · por la batería", "Paso 6 · un coro sin perderme"])]),
+          KeepTogether([P("Unidad 2 · Nueva Orleans", "h2"), tabla_registro(ancho, ["Paso 1 · pulso", "Paso 2 · shimmy beat", "Paso 3 · bombo A y B", "Paso 4 · redoble de 5",
+                                 "Paso 4 · flams", "Paso 4 · drags", "Paso 5 · por la batería", "Paso 6 · un coro sin perderme"])]),
+          KeepTogether([P("Unidad 3 · Cool jazz", "h2"), tabla_registro(ancho, ["Paso 1 · swing liviano", "Paso 2 · hi-hat abierto", "Paso 3 · en 2 y en 4",
+                                 "Paso 4 · acentos y fantasmas", "Paso 4 · flams suaves", "Paso 4 · drags suaves",
+                                 "Paso 5 · por la batería", "Paso 6 · dos coros sin perderme"], bpms=(60, 70, 80, 90, 100, 110))]),
           ]
     filas = [[P("<b>Unidad</b>", "celb"), P("<b>Empecé</b>", "celb"), P("<b>Tempo más alto limpio</b>", "celb"), P("<b>Terminé</b>", "celb")]]
     for u in UNIDADES:
@@ -475,19 +516,20 @@ def pie(c, doc):
     c.restoreState()
 
 
-def main(salida, cap1=None, cap2=None):
+def main(salida, cap1=None, cap2=None, cap3=None):
     cap = json.load(open(cap1))["capitulos"] if cap1 else []
     capb = json.load(open(cap2))["capitulos"] if cap2 else []
+    capc = json.load(open(cap3))["capitulos"] if cap3 else []
     doc = BaseDocTemplate(salida, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=20 * mm, bottomMargin=18 * mm,
                           title="Jazz en batería: plan de estudio", author="Priscilla Ubilla")
     fr = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f")
     doc.addPageTemplates([PageTemplate(id="p", frames=[fr], onPage=pie)])
     ancho = doc.width
-    st = portada_y_metodo(ancho) + mapa(ancho) + unidades(ancho) + lectura(ancho) + unidad1(ancho, cap) + unidad2(ancho, capb) + registro(ancho)
+    st = portada_y_metodo(ancho) + mapa(ancho) + unidades(ancho) + lectura(ancho) + unidad1(ancho, cap) + unidad2(ancho, capb) + unidad3(ancho, capc) + registro(ancho)
     doc.build(st)
     print("listo", salida)
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(a[0], a[1] if len(a) > 1 else None, a[2] if len(a) > 2 else None)
+    main(a[0], a[1] if len(a) > 1 else None, a[2] if len(a) > 2 else None, a[3] if len(a) > 3 else None)

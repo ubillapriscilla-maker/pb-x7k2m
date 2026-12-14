@@ -10,8 +10,8 @@ import numpy as np
 import verovio, cairosvg
 from PIL import Image
 
-LOC = {"crash": 10, "ride": 8, "t1": 7, "snare": 5, "t3": 3, "kick": 1, "hhp": -1}
-XHEAD = {"crash", "ride", "hhp"}
+LOC = {"crash": 10, "hh": 9, "ride": 8, "t1": 7, "snare": 5, "t3": 3, "kick": 1, "hhp": -1}
+XHEAD = {"crash", "ride", "hh", "hhp"}
 PIES = {"kick", "hhp"}
 
 
@@ -30,7 +30,7 @@ FIG2 = {(1, 0): ("solo", [("4", 0)]), (0, 0): ("solo", [("r4", None)]),
         (1, 1): ("beam", [("8", 0), ("8", 1)]), (0, 1): ("solo", [("r8", None), ("8", 1)])}
 
 
-def _nota(ev, dur, pref, paso, extra_tie=None):
+def _nota(ev, dur, pref, paso, extra_tie=None, sd="up"):
     """XML de una nota o acorde (todas las voces que suenan en ese paso de esa capa)."""
     graces = []
     notas = []
@@ -38,6 +38,10 @@ def _nota(ev, dur, pref, paso, extra_tie=None):
         at = f'loc="{LOC[v]}"' + (' head.shape="x"' if v in XHEAD else "")
         if g >= 0.95:
             at += ' artic="acc"'
+        elif x.get("abierto"):
+            at += ' artic="open"'
+        if v == "snare" and g <= 0.4:
+            at += ' head.mod="paren"'
         if x.get("z"):
             at += ' stem.mod="z" tie="i"'
         if x.get("r"):
@@ -53,11 +57,11 @@ def _nota(ev, dur, pref, paso, extra_tie=None):
     verse = f'<verse><syl>{mano}</syl></verse>' if mano else ""
     nid = f'{pref}{paso}'
     if len(notas) == 1:
-        return "".join(graces) + f'<note xml:id="{nid}" dur="{dur}" {notas[0]}>{verse}</note>'
+        return "".join(graces) + f'<note xml:id="{nid}" dur="{dur}" stem.dir="{sd}" {notas[0]}>{verse}</note>'
     inner = "".join(f'<note {a}/>' for a in notas)
     if verse:
         inner = inner[:-2] + f'>{verse}</note>'
-    return "".join(graces) + f'<chord xml:id="{nid}" dur="{dur}">{inner}</chord>'
+    return "".join(graces) + f'<chord xml:id="{nid}" dur="{dur}" stem.dir="{sd}">{inner}</chord>'
 
 
 def _capa(evs, G, pref, pies):
@@ -78,7 +82,8 @@ def _capa(evs, G, pref, pies):
                 d = dur[1:]
                 piezas.append(f'<space dur="{d}"/>' if pies else f'<rest dur="{d}"/>')
             else:
-                piezas.append(_nota(slots[beat * G + off], dur, pref + ("p" if pies else "m"), beat * G + off))
+                piezas.append(_nota(slots[beat * G + off], dur, pref + ("p" if pies else "m"), beat * G + off,
+                                    sd="down" if pies else "up"))
         cuerpo = "".join(piezas)
         if tipo in ("beam", "tupbeam") and not hay_adorno:
             cuerpo = f"<beam>{cuerpo}</beam>"
@@ -154,9 +159,9 @@ def mei_leyenda():
     def n(v, nombre, dur="4"):
         cab = ' head.shape="x"' if v in XHEAD else ""
         return f'<note dur="{dur}" loc="{LOC[v]}"{cab}><verse><syl>{nombre}</syl></verse></note>'
-    m1 = n("crash", "Crash") + n("ride", "Ride") + n("t1", "Tom 1") + n("snare", "Caja")
-    m2 = n("t3", "Tom piso") + '<rest dur="4"/><rest dur="2"/>'
-    p2 = '<space dur="4"/>' + n("kick", "Bombo") + n("hhp", "Pie hi-hat") + '<space dur="4"/>'
+    m1 = n("crash", "Crash") + n("hh", "Hi-hat") + n("ride", "Ride") + n("t1", "Tom 1")
+    m2 = n("snare", "Caja") + n("t3", "Tom piso") + '<rest dur="2"/>'
+    p2 = '<space dur="2"/>' + n("kick", "Bombo") + n("hhp", "Pie hi-hat")
     return ('<?xml version="1.0" encoding="UTF-8"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0">'
             '<meiHead><fileDesc><titleStmt><title/></titleStmt><pubStmt/></fileDesc></meiHead><music><body><mdiv><score>'
             '<scoreDef><staffGrp><staffDef n="1" lines="5" clef.shape="perc" meter.count="4" meter.unit="4"/></staffGrp></scoreDef>'
