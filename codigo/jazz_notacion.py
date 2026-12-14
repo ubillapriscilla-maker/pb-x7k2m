@@ -10,8 +10,9 @@ import numpy as np
 import verovio, cairosvg
 from PIL import Image
 
-LOC = {"crash": 10, "hh": 9, "ride": 8, "t1": 7, "snare": 5, "t3": 3, "kick": 1, "hhp": -1}
-XHEAD = {"crash", "ride", "hh", "hhp"}
+LOC = {"crash": 10, "hh": 9, "ride": 8, "bell": 8, "aro": 5, "t1": 7, "snare": 5, "t3": 3, "kick": 1, "hhp": -1}
+XHEAD = {"crash", "ride", "hh", "hhp", "aro", "bell"}
+HEAD = {"bell": "diamond"}
 PIES = {"kick", "hhp"}
 
 
@@ -30,12 +31,34 @@ FIG2 = {(1, 0): ("solo", [("4", 0)]), (0, 0): ("solo", [("r4", None)]),
         (1, 1): ("beam", [("8", 0), ("8", 1)]), (0, 1): ("solo", [("r8", None), ("8", 1)])}
 
 
+def _d(dur):
+    return f'dur="{dur[:-1]}" dots="1"' if dur.endswith(".") else f'dur="{dur}"'
+
+
+FIG4 = {
+    (0, 0, 0, 0): ("solo", [("r4", None)]), (1, 0, 0, 0): ("solo", [("4", 0)]),
+    (1, 0, 1, 0): ("beam", [("8", 0), ("8", 2)]), (1, 1, 1, 1): ("beam", [("16", 0), ("16", 1), ("16", 2), ("16", 3)]),
+    (1, 1, 1, 0): ("beam", [("16", 0), ("16", 1), ("8", 2)]), (1, 0, 1, 1): ("beam", [("8", 0), ("16", 2), ("16", 3)]),
+    (1, 1, 0, 1): ("beam", [("16", 0), ("8", 1), ("16", 3)]), (1, 0, 0, 1): ("beam", [("8.", 0), ("16", 3)]),
+    (1, 1, 0, 0): ("beam", [("16", 0), ("16", 1), ("r8", None)]), (0, 1, 0, 0): ("solo", [("r16", None), ("16", 1), ("r8", None)]),
+    (0, 0, 1, 0): ("solo", [("r8", None), ("8", 2)]), (0, 0, 0, 1): ("solo", [("r8.", None), ("16", 3)]),
+    (0, 1, 1, 0): ("beam", [("r16", None), ("16", 1), ("8", 2)]), (0, 1, 0, 1): ("beam", [("r16", None), ("16", 1), ("r16", None), ("16", 3)]),
+    (0, 0, 1, 1): ("beam", [("r8", None), ("16", 2), ("16", 3)]), (0, 1, 1, 1): ("beam", [("r16", None), ("16", 1), ("16", 2), ("16", 3)]),
+}
+FIG12 = {
+    (1, 0, 0): ("solo", [("4.", 0)]), (0, 0, 0): ("solo", [("r4.", None)]),
+    (1, 0, 1): ("solo", [("4", 0), ("8", 2)]), (1, 1, 1): ("beam", [("8", 0), ("8", 1), ("8", 2)]),
+    (1, 1, 0): ("beam", [("8", 0), ("8", 1), ("r8", None)]), (0, 1, 1): ("beam", [("r8", None), ("8", 1), ("8", 2)]),
+    (0, 0, 1): ("solo", [("r4", None), ("8", 2)]), (0, 1, 0): ("solo", [("r8", None), ("8", 1), ("r8", None)]),
+}
+
+
 def _nota(ev, dur, pref, paso, extra_tie=None, sd="up"):
     """XML de una nota o acorde (todas las voces que suenan en ese paso de esa capa)."""
     graces = []
     notas = []
     for (s, v, g, m, x) in ev:
-        at = f'loc="{LOC[v]}"' + (' head.shape="x"' if v in XHEAD else "")
+        at = f'loc="{LOC[v]}"' + (f' head.shape="{HEAD.get(v, "x")}"' if v in XHEAD else "")
         if g >= 0.95:
             at += ' artic="acc"'
         elif x.get("abierto"):
@@ -43,7 +66,7 @@ def _nota(ev, dur, pref, paso, extra_tie=None, sd="up"):
         if v == "snare" and g <= 0.4:
             at += ' head.mod="paren"'
         if x.get("z"):
-            at += ' stem.mod="z" tie="i"'
+            at += ' stem.mod="z"' + ('' if x.get("largo") else ' tie="i"')
         if x.get("r"):
             at += ' stem.mod="2slash" tie="i"'
         if x.get("lig"):
@@ -57,21 +80,21 @@ def _nota(ev, dur, pref, paso, extra_tie=None, sd="up"):
     verse = f'<verse><syl>{mano}</syl></verse>' if mano else ""
     nid = f'{pref}{paso}'
     if len(notas) == 1:
-        return "".join(graces) + f'<note xml:id="{nid}" dur="{dur}" stem.dir="{sd}" {notas[0]}>{verse}</note>'
+        return "".join(graces) + f'<note xml:id="{nid}" {_d(dur)} stem.dir="{sd}" {notas[0]}>{verse}</note>'
     inner = "".join(f'<note {a}/>' for a in notas)
     if verse:
         inner = inner[:-2] + f'>{verse}</note>'
-    return "".join(graces) + f'<chord xml:id="{nid}" dur="{dur}" stem.dir="{sd}">{inner}</chord>'
+    return "".join(graces) + f'<chord xml:id="{nid}" {_d(dur)} stem.dir="{sd}">{inner}</chord>'
 
 
-def _capa(evs, G, pref, pies):
+def _capa(evs, G, pref, pies, compas="4/4"):
     slots = {}
     for e in evs:
         e = norm(e)
         if (e[1] in PIES) == pies:
             slots.setdefault(e[0], []).append(e)
     out = []
-    tabla = FIG3 if G == 3 else FIG2
+    tabla = FIG12 if compas == "12/8" else {3: FIG3, 2: FIG2, 4: FIG4}[G]
     for beat in range(4):
         occ = tuple(1 if slots.get(beat * G + k) else 0 for k in range(G))
         tipo, figs = tabla[occ]
@@ -80,36 +103,37 @@ def _capa(evs, G, pref, pies):
         for dur, off in figs:
             if off is None:
                 d = dur[1:]
-                piezas.append(f'<space dur="{d}"/>' if pies else f'<rest dur="{d}"/>')
+                piezas.append(f'<space {_d(d)}/>' if pies else f'<rest {_d(d)}/>')
             else:
                 piezas.append(_nota(slots[beat * G + off], dur, pref + ("p" if pies else "m"), beat * G + off,
                                     sd="down" if pies else "up"))
         cuerpo = "".join(piezas)
         if tipo in ("beam", "tupbeam") and not hay_adorno:
             cuerpo = f"<beam>{cuerpo}</beam>"
-        if tipo.startswith("tup"):
+        if tipo.startswith("tup") and compas != "12/8":
             bv = "false" if (tipo == "tupbeam" and not hay_adorno) else "true"
             cuerpo = f'<tuplet num="3" numbase="2" num.visible="true" bracket.visible="{bv}">{cuerpo}</tuplet>'
         out.append(cuerpo)
     return "".join(out)
 
 
-def mei(compases, G, metro=True, pref="b"):
+def mei(compases, G, metro=True, pref="b", compas="4/4"):
     medidas = []
     for i, evs in enumerate(compases):
         right = "end" if i == len(compases) - 1 else "single"
         medidas.append(f'<measure n="{i + 1}" right="{right}"><staff n="1">'
-                       f'<layer n="1">{_capa(evs, G, f"{pref}{i}", False)}</layer>'
-                       f'<layer n="2">{_capa(evs, G, f"{pref}{i}", True)}</layer></staff></measure>')
+                       f'<layer n="1">{_capa(evs, G, f"{pref}{i}", False, compas)}</layer>'
+                       f'<layer n="2">{_capa(evs, G, f"{pref}{i}", True, compas)}</layer></staff></measure>')
     mv = "true" if metro else "false"
+    mc, mu = compas.split("/")
     return ('<?xml version="1.0" encoding="UTF-8"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0">'
             '<meiHead><fileDesc><titleStmt><title/></titleStmt><pubStmt/></fileDesc></meiHead><music><body><mdiv><score>'
-            f'<scoreDef><staffGrp><staffDef n="1" lines="5" clef.shape="perc" meter.count="4" meter.unit="4" meter.visible="{mv}"/>'
+            f'<scoreDef><staffGrp><staffDef n="1" lines="5" clef.shape="perc" meter.count="{mc}" meter.unit="{mu}" meter.visible="{mv}"/>'
             f'</staffGrp></scoreDef><section>{"".join(medidas)}</section></score></mdiv></body></music></mei>')
 
 
 _TK = {}
-def svg(compases, G, metro=True, escala=40, ancho_pag=2600):
+def svg(compases, G, metro=True, escala=40, ancho_pag=2600, compas="4/4"):
     k = (escala, ancho_pag)
     if k not in _TK:
         tk = verovio.toolkit()
@@ -119,7 +143,7 @@ def svg(compases, G, metro=True, escala=40, ancho_pag=2600):
                        "spacingNonLinear": 0.55})
         _TK[k] = tk
     tk = _TK[k]
-    tk.loadData(mei(compases, G, metro))
+    tk.loadData(mei(compases, G, metro, compas=compas))
     return tk.renderToSVG(1)
 
 

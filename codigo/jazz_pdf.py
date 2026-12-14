@@ -12,6 +12,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, Table, TableStyle,
                                 Flowable, PageBreak, KeepTogether)
+import jazz_unidades as JU
 import jazz_patrones as J
 import jazz_u2 as J2
 import jazz_u3 as J3
@@ -81,7 +82,7 @@ class Partitura(Flowable):
     """Figuras rítmicas (Verovio) de los mismos compases que la tablatura de abajo."""
     def __init__(self, compases, cfg, ancho=170 * mm, alto_max=78, metro=True, mei=None):
         super().__init__()
-        svg = N.svg(compases, cfg["G"], metro=metro) if mei is None else N.svg_mei(mei)
+        svg = N.svg(compases, cfg["G"], metro=metro, compas=cfg.get("compas", "4/4")) if mei is None else N.svg_mei(mei)
         m = re.search(r'width="([\d.]+)px" height="([\d.]+)px"', svg)
         w0, h0 = float(m.group(1)), float(m.group(2))
         z = min(ancho / w0, alto_max / h0, 2.2)
@@ -155,7 +156,7 @@ class Tab(Flowable):
                 col = ORO if g >= 0.95 else INK
                 if x.get("z"):
                     c.setStrokeColor(col); c.setLineWidth(1)
-                    pts = [(cx + k, y + (1.8 if (k // 2) % 2 else -1.8)) for k in range(0, int(tc), 2)]
+                    pts = [(cx + k, y + (1.8 if (k // 2) % 2 else -1.8)) for k in range(0, int(tc * x.get("largo", 1)), 2)]
                     for a, bb in zip(pts, pts[1:]):
                         c.line(a[0], a[1], bb[0], bb[1])
                 if x.get("flam") or x.get("drag"):
@@ -208,48 +209,46 @@ UNIDADES = [
                  "\u201cThis Here\u201d (escobillas) · Gerry Mulligan Quartet con Chico Hamilton",
          tempos="60 a 110 en el video 3", video="Listo (privado)"),
     dict(n=4, nombre="Bossa nova (latin jazz 1)", epoca="fines de los 50 y los 60",
-         suena="Corcheas parejas, sin swing. Aro (cross-stick) en una clave de 2 compases: compás 1 en el 1, la y del 2 y el 4; "
-               "compás 2 en el 2 y la y del 3. Bombo en 1, y del 2, 3, y del 4. Hi-hat o ride en corcheas suaves.",
-         rud="Golpe simple en corcheas · paradiddle repartido entre ride y aro · golpe doble",
+         suena="Corcheas parejas, sin swing. Hi-hat (o ride) en corcheas suaves, bombo como el surdo en 1, y del 2, 3 y y del 4, "
+               "y la izquierda en el aro con la clave de bossa: compás A en el 1, la y del 2 y el 4; compás B en el 2 y la y del 3.",
+         rud="Golpe simple en semicorcheas · paradiddle (también repartido entre tom de piso y caja) · golpe doble",
          escucha="Stan Getz y João Gilberto, “The Girl from Ipanema” (Milton Banana)",
-         tempos="100 a 150", video="Se arma al llegar"),
+         tempos="70 a 120 en el video 4", video="Listo (privado)"),
     dict(n=5, nombre="Hard bop", epoca="1955-65",
-         suena="Swing con más peso y más blues: shuffle con una nota fantasma antes del golpe de caja en el 2 y el 4, "
-               "y el press roll que crece hacia el 1 de la parte siguiente (Art Blakey). Rellenos de tresillos en los toms.",
-         rud="Press roll (viene de la unidad 2) · flam accent · Swiss army triplet · golpe simple en tresillos por los toms",
+         suena="Swing con más peso y más blues: hi-hat fuerte en el 2 y el 4, caja en el 2 y el 4 con una nota fantasma justo "
+               "antes (el shuffle de “Moanin’”) y el press roll que crece hacia el 1 (Art Blakey).",
+         rud="Flam accent · Swiss army triplet (también por los toms) · press roll largo (viene de la unidad 2)",
          escucha="Art Blakey, “Moanin’” · Hank Mobley, “This I Dig of You” (Art Blakey)",
-         tempos="100 a 180", video="Se arma al llegar"),
-    dict(n=6, nombre="Afrocubano (latin jazz 2)", epoca="desde los 40",
-         suena="Todo gira alrededor de la clave (3-2 o 2-3). Cáscara en el casco del tom de piso o la campana del ride, "
-               "songo con notas fantasma, y el 6/8 afro (bembé) con su campana.",
-         rud="Paradiddle · paradiddle-diddle (en 6/8) · golpe doble · flam",
-         escucha="Dizzy Gillespie, “Manteca” (con Chano Pozo) · Los Van Van (songo de Changuito)",
-         tempos="90 a 180", video="Se arma al llegar"),
+         tempos="80 a 130 en el video 5", video="Listo (privado)"),
+    dict(n=6, nombre="Afrocubano en 6/8 (latin jazz 2)", epoca="desde los 40",
+         suena="El 6/8 afrocubano (bembé): la campana de 6/8 en la campana del ride, la clave de 6/8 en el aro, el bombo en el "
+               "1 de cada grupo de 6 y el pie en el 4. La cáscara, el mambo y el songo quedan para la serie de ritmos latinos.",
+         rud="Paradiddle-diddle · golpe doble · golpe simple (cada uno llena medio compás de 6/8)",
+         escucha="Dizzy Gillespie, “Manteca” (con Chano Pozo)",
+         tempos="60 a 110 en el video 6 (BPM de la negra con puntillo)", video="Listo (privado)"),
     dict(n=7, nombre="Fusión", epoca="1970",
-         suena="Jazz con rock y funk: semicorcheas parejas, notas fantasma, ritmos lineales (una sola pieza a la vez) y "
-               "compases impares. Es la más cercana a lo que ya tocas, por eso va antes del bebop.",
-         rud="Paradiddle doble · redoble de 6 · golpe doble rápido · paradiddle invertido · combinaciones de manos y pie",
+         suena="Jazz con rock y funk: semicorcheas parejas, notas fantasma, el backbeat adelantado de “Chameleon” y "
+               "grooves lineales (una sola pieza a la vez). Es la más cercana a lo que ya tocas, por eso va antes del bebop.",
+         rud="Paradiddle · paradiddle invertido · redoble de 6 + 2 golpes",
          escucha="Herbie Hancock, “Chameleon” (Harvey Mason) · Mahavishnu Orchestra, “The Noonward Race” (Billy Cobham)",
-         tempos="80 a 140 (semicorcheas)", video="Se arma al llegar"),
+         tempos="70 a 120 en el video 7", video="Listo (privado)"),
     dict(n=8, nombre="Bebop", epoca="1940",
          suena="Tempos muy rápidos. El ride lleva todo el tiempo y el bombo deja de marcar los 4 tiempos para tirar "
-               "“bombas”: acentos sueltos con caja y bombo (Kenny Clarke). El comping conversa con el solista y "
-               "aparecen los cambios de 4 compases (trading fours).",
-         rud="Golpe simple rápido · golpe simple de 4 y de 7 · drag · ratamacue · flam accent · lesson 25",
+               "“bombas”: acentos sueltos con caja y bombo (Kenny Clarke). Aparecen los cambios de 4 compases (trading fours).",
+         rud="Golpe simple de 4 · golpe simple de 7 · ratamacue",
          escucha="Charlie Parker, “Ko-Ko” (Max Roach) · Clifford Brown y Max Roach, “Cherokee”",
-         tempos="160 a 280", video="Se arma al llegar"),
+         tempos="140 a 200 el ritmo y 120 a 220 los rudimentos, en el video 8", video="Listo (privado)"),
     dict(n=9, nombre="Modal (Elvin Jones)", epoca="1959-65",
-         suena="Tresillos que flotan, usando también la nota del medio del tresillo; frases de 3 tiempos encima del 4/4 "
-               "(polirritmia) y el vals de jazz en 3/4.",
-         rud="Tresillos con dobles (R L L, R R L) · redoble de 6 en tresillos · paradiddle-diddle · Swiss army triplet · "
-             "ejercicios de 3 contra 4",
-         escucha="John Coltrane, “My Favorite Things” y “Impressions” (Elvin Jones) · Miles Davis, “So What” (Jimmy Cobb)",
-         tempos="120 a 260 (vals 120 a 180)", video="Se arma al llegar"),
+         suena="Tresillos que flotan, usando también la nota del medio del tresillo: caja y bombo repartiendo el tresillo, "
+               "3 contra 4 y frases de 3 tiempos encima del 4/4. El vals de jazz en 3/4 queda para más adelante.",
+         rud="Tresillos R L L y R R L · redoble de 6 en tresillos",
+         escucha="John Coltrane, “My Favorite Things” e “Impressions” (Elvin Jones) · Miles Davis, “So What” (Jimmy Cobb)",
+         tempos="100 a 140 el ritmo y 100 a 200 los rudimentos, en el video 9", video="Listo (privado)"),
     dict(n=10, nombre="Free jazz", epoca="1960",
          suena="Sin pulso fijo ni forma: texturas, dinámica y colores. La batería escucha y reacciona en vez de llevar el tiempo.",
-         rud="Todos. Sobre todo rebotes múltiples (texturas), redoble doble abierto, golpe simple con crescendo y flams",
+         rud="Redoble presionado con matices · redoble doble abierto · flams por la batería · golpe simple con acentos sueltos",
          escucha="Ornette Coleman, “Free Jazz” (Ed Blackwell y Billy Higgins) · John Coltrane, “Interstellar Space” (Rashied Ali)",
-         tempos="sin tempo fijo", video="Se arma al llegar"),
+         tempos="60 a 110 en el video 10, y un tramo libre", video="Listo (privado)"),
 ]
 
 
@@ -289,7 +288,7 @@ def portada_y_metodo(ancho):
               "Antes de cada tempo hay un conteo de 4. Arriba ves el tempo actual y los que vienen; abajo, en qué compás vas."])
     st += [P("Cuándo pasar a la unidad siguiente", "h3"),
            P("Cuando el paso 4 te sale limpio al tempo más alto del video y puedes tocar un coro completo del paso 6 sin "
-             "perderte. Ahí me pides el video de la unidad siguiente; antes de armarlo reviso a fondo cómo se toca ese estilo.")]
+             "perderte. Ahí pasas a la unidad siguiente: los 10 videos ya están en tu lista privada, en orden.")]
     return st
 
 
@@ -302,14 +301,14 @@ def mapa(ancho):
     for u in UNIDADES:
         filas.append([P(str(u["n"]), "celb"), P(f"<b>{u['nombre']}</b><br/><font color='#5B6474'>{u['epoca']}</font>", "cel"),
                       P(u["rud"], "cel"), P(u["tempos"], "cel"),
-                      P(f"<font color='#C98A0E'><b>{u['video']}</b></font>" if u["n"] <= 3 else u["video"], "cel")])
+                      P(f"<font color='#C98A0E'><b>{u['video']}</b></font>" if u["video"].startswith("Listo") else u["video"], "cel")])
     t = Table(filas, colWidths=[9 * mm, 36 * mm, 70 * mm, 29 * mm, ancho - 144 * mm], repeatRows=1)
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), ORO_BG), ("LINEBELOW", (0, 0), (-1, -1), 0.5, GRID),
                            ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 5),
-                           ("BOTTOMPADDING", (0, 0), (-1, -1), 5), ("BACKGROUND", (0, 1), (-1, 3), PANEL)]))
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 5), ("BACKGROUND", (0, 1), (-1, -1), PANEL)]))
     st += [t, Spacer(1, 8),
-           P("Los tempos son un rango para practicar, no una regla. Las unidades 2 a 10 tienen aquí lo esencial; los patrones "
-             "exactos de cada una se confirman y se escriben completos cuando armemos su video.", "sm")]
+           P("Los tempos son un rango para practicar, no una regla. Cada unidad tiene más adelante su sección completa, con la "
+             "partitura y la tablatura de su video.", "sm")]
     return st
 
 
@@ -383,6 +382,43 @@ def unidad1(ancho, cap):
     st += [Caja([P("<b>Semana sugerida:</b> día 1, pasos 1 y 2 · día 2, paso 3 · día 3, paso 4 con golpe simple · día 4, paso 4 "
                    "con golpe doble · día 5, paradiddle-diddle y paso 5 · día 6, paso 6 y repaso · día 7, solo escuchar. "
                    "Si algo no sale, repite esa semana: no hay apuro.")], ancho)]
+    return st
+
+
+def cfg_de(U):
+    return dict(lab=U.LAB, voces=U.VOCES, nombre=U.NOMBRE, G=U.G, compas=U.COMPAS)
+
+
+def unidad_gen(ancho, cap, U):
+    g = U.GUIA; c = cfg_de(U); R = U.RUD
+    st = [PageBreak(), P(g["titulo"], "h1"), P(g["sub"], "sub"), P(g["intro"])]
+    for (tit, comps, nums, nota) in g["patrones"]:
+        st.append(patron(comps, tit, cfg=c, numeros=nums, nota=nota))
+    paso4 = next(p for p in U.PASOS if p["n"] == 4)
+    tem = sorted({b[0] for b in paso4["bloques"]})
+    if g.get("rud_compas"):
+        intro4 = (f"Aquí el rudimento ocupa el compás completo: es una textura, no un relleno. Cuida los matices. "
+                  f"El video sube de {tem[0]} a {tem[-1]} BPM.")
+    else:
+        intro4 = (f"3 compases de ritmo y en el cuarto, el relleno. Al volver, el 1 va con <b>crash y bombo</b>. "
+                  f"Los pies no paran. El video sube de {tem[0]} a {tem[-1]} BPM.")
+    bloque = []
+    for j, (k, nota) in enumerate(g["rud"]):
+        comp = R[k]["fn"](2 if g.get("rud_compas") else 3)
+        pt = patron([comp], f"{R[k]['nombre']}  ·  {R[k]['mano']}", cfg=c, nota=nota)
+        if j == 0:
+            st.append(KeepTogether([P("Paso 4 · " + paso4["titulo"], "h2"), P(intro4), pt]))
+        else:
+            st.append(pt)
+    st.append(P("Antes de tocarlos en la batería, tócalos sueltos en las rodillas: 1 minuto cada uno, lento, contando en voz alta.", "sm"))
+    if g.get("toms"):
+        k, nota = g["toms"]; p5 = next(p for p in U.PASOS if p["n"] == 5)
+        st.append(KeepTogether([P("Paso 5 · " + p5["titulo"], "h2"),
+                                patron([R[k]["fn"](3), R[k]["fn"](4)], R[k]["nombre"], cfg=c, nota=nota,
+                                       numeros=["Comp. 4: relleno", "Vuelve al 1 con crash"])]))
+    st += [P("Paso 6 · Ahora tú, sin batería" if U.n != 10 else "Pasos 5 y 6 · Respondes tú y tocas libre", "h2"), P(g["sin"])]
+    st += tabla_video(ancho, cap, U.PASOS)
+    st += [Caja([P(f"<b>Semana sugerida:</b> {g['semana']}. Si algo no sale, repite esa semana: no hay apuro.")], ancho)]
     return st
 
 
@@ -497,6 +533,8 @@ def registro(ancho):
                                  "Paso 4 · acentos y fantasmas", "Paso 4 · flams suaves", "Paso 4 · drags suaves",
                                  "Paso 5 · por la batería", "Paso 6 · dos coros sin perderme"], bpms=(60, 70, 80, 90, 100, 110))]),
           ]
+    for n, U in JU.UNIDADES.items():
+        st.append(KeepTogether([P(U.GUIA["titulo"], "h2"), tabla_registro(ancho, U.GUIA["registro"], bpms=U.BPMS)]))
     filas = [[P("<b>Unidad</b>", "celb"), P("<b>Empecé</b>", "celb"), P("<b>Tempo más alto limpio</b>", "celb"), P("<b>Terminé</b>", "celb")]]
     for u in UNIDADES:
         filas.append([P(f"{u['n']}. {u['nombre']}", "cel"), "", "", ""])
@@ -516,7 +554,7 @@ def pie(c, doc):
     c.restoreState()
 
 
-def main(salida, cap1=None, cap2=None, cap3=None):
+def main(salida, cap1=None, cap2=None, cap3=None, caps=None):
     cap = json.load(open(cap1))["capitulos"] if cap1 else []
     capb = json.load(open(cap2))["capitulos"] if cap2 else []
     capc = json.load(open(cap3))["capitulos"] if cap3 else []
@@ -525,11 +563,16 @@ def main(salida, cap1=None, cap2=None, cap3=None):
     fr = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f")
     doc.addPageTemplates([PageTemplate(id="p", frames=[fr], onPage=pie)])
     ancho = doc.width
-    st = portada_y_metodo(ancho) + mapa(ancho) + unidades(ancho) + lectura(ancho) + unidad1(ancho, cap) + unidad2(ancho, capb) + unidad3(ancho, capc) + registro(ancho)
+    st = portada_y_metodo(ancho) + mapa(ancho) + unidades(ancho) + lectura(ancho) + unidad1(ancho, cap) + unidad2(ancho, capb) + unidad3(ancho, capc)
+    for n, U in JU.UNIDADES.items():
+        f = (caps or {}).get(n)
+        st += unidad_gen(ancho, json.load(open(f))["capitulos"] if f else [], U)
+    st += registro(ancho)
     doc.build(st)
     print("listo", salida)
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(a[0], a[1] if len(a) > 1 else None, a[2] if len(a) > 2 else None, a[3] if len(a) > 3 else None)
+    pos = [x for x in a if "=" not in x]; caps = {int(x.split("=")[0]): x.split("=", 1)[1] for x in a if "=" in x}
+    main(pos[0], pos[1] if len(pos) > 1 else None, pos[2] if len(pos) > 2 else None, pos[3] if len(pos) > 3 else None, caps)

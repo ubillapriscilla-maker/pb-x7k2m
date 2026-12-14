@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import drumlib as D, kit2 as KIT
-import jazz_patrones as J1, jazz_u2 as J2, jazz_u3 as J3, jazz_notacion as N
+import jazz_patrones as J1, jazz_u2 as J2, jazz_u3 as J3, jazz_notacion as N, jazz_unidades as JU
 
 W, H, FPS = 1920, 1080, 30
 F = lambda s: ImageFont.truetype(D.BOLD, s)
@@ -51,6 +51,9 @@ UNIDADES = {
                  "Meta de la unidad: tocar todo suave, parejo y sin apurarte, hasta 110 BPM.",
                  "Cuando tengas escobillas, pide la versión con escobillas."]),
 }
+for _n, _u in JU.UNIDADES.items():
+    UNIDADES[_n] = dict(G=_u.G, lab=_u.LAB, voces=_u.VOCES, nombre=_u.NOMBRE, pasos=_u.PASOS, bloques=_u.bloques,
+                        swing=_u.SWING, compas=_u.COMPAS, **_u.INFO)
 U = None
 UNUM = None
 
@@ -65,7 +68,9 @@ def off(step):
     G = U["G"]; b, k = divmod(step, G)
     if G == 3:
         return b + k / 3
-    return b + (U["swing"] if k else 0.0)
+    if G == 4:
+        return b + k / 4
+    return b + ((U["swing"] or 0.5) if k else 0.0)
 
 
 def linea_tiempo():
@@ -89,7 +94,7 @@ def escalera(bl, i):
 
 
 # ======================================================================= música
-GM = {"ride": 51, "crash": 49, "snare": 38, "kick": 36, "hhp": 44, "t1": 48, "t3": 43, "hh": 42}
+GM = {"ride": 51, "crash": 49, "snare": 38, "kick": 36, "hhp": 44, "t1": 48, "t3": 43, "hh": 42, "bell": 53, "aro": 37}
 TONOS = {"7": [0, 4, 7, 10], "m7": [0, 3, 7, 10], "o7": [0, 3, 6, 9]}
 BLUES_F = [[(5, "7", 4)], [(10, "7", 4)], [(5, "7", 4)], [(0, "m7", 2), (5, "7", 2)], [(10, "7", 4)], [(11, "o7", 4)],
            [(5, "7", 4)], [(2, "7", 4)], [(7, "m7", 4)], [(0, "7", 4)], [(5, "7", 2), (2, "7", 2)], [(7, "m7", 2), (0, "7", 2)]]
@@ -130,7 +135,8 @@ def bajo_caminando(nbars, rng, prog=None):
 
 def _voicing(r, q, prev):
     formas = {"7": [[4, 9, 10, 14], [10, 14, 16, 21]], "m7": [[3, 7, 10, 14], [10, 14, 15, 19]],
-              "o7": [[0, 3, 6, 9], [3, 6, 9, 12]]}[q]
+              "o7": [[0, 3, 6, 9], [3, 6, 9, 12]], "maj7": [[4, 7, 11, 14], [11, 14, 16, 19]],
+              "qm": [[2, 7, 12, 17, 21], [7, 12, 17, 21, 26]]}[q]
     cand = [[r + o + x for x in f] for f in formas for o in range(36, 72, 12) if 50 <= r + o + f[0] <= 62]
     if not prev:
         return min(cand, key=lambda v: abs(v[0] - 55))
@@ -198,6 +204,103 @@ def piano_2y4(nbars, rng):
     return out
 
 
+TONOS.update({"maj7": [0, 4, 7, 11], "qm": [0, 3, 7, 10]})
+tp = lambda prog, k: [[((r + k) % 12, q, n) for (r, q, n) in bar] for bar in prog]
+MODAL = [[(2, "qm", 4)]] * 8 + [[(3, "qm", 4)]] * 4
+BOSSA = [[(0, "maj7", 4)], [(0, "maj7", 4)], [(2, "m7", 4)], [(7, "7", 4)], [(4, "m7", 4)], [(9, "7", 4)],
+         [(2, "m7", 4)], [(7, "7", 4)], [(0, "maj7", 4)], [(9, "7", 4)], [(2, "m7", 4)], [(7, "7", 4)]]
+AFRO = [(0, "m7"), (0, "m7"), (5, "m7"), (7, "7")]
+FUSION = [(10, "m7"), (10, "m7"), (3, "7"), (3, "7")]
+PROGRAMAS = {"fusion": (33, 4)}
+
+
+def banda_unidad(b, t0, beat, rng, ev, hum):
+    est = U["estilo"]; nb = b["bars"]; suena = b.get("banda", lambda i: True)
+    def nota(t_beats, ch, n, v, d):
+        if suena(int(t_beats // 4)):
+            ev.append((t0 + t_beats * beat + hum() + (0.004 if ch == 1 else 0), ch, n, v, d * beat))
+    if est in ("swing", "hardbop", "bebop", "modal"):
+        prog = {"swing": BLUES_F, "hardbop": tp(BLUES_CM, 5), "bebop": tp(BLUES_F, 5), "modal": MODAL}[est]
+        vel = {"swing": (46, 60), "hardbop": (52, 66), "bebop": (44, 58), "modal": (44, 58)}[est]
+        for (j, n, d) in bajo_caminando(nb, rng, prog):
+            nota(j, 0, n, int(rng.integers(84, 96)) if j % 2 == 0 else int(rng.integers(78, 90)), 0.86 * d)
+        for (pt, d, notas_, v) in piano_comping(nb, rng, prog, vel=vel):
+            for n in notas_:
+                nota(pt, 1, n, v, d * 0.92 * (1.4 if est == "modal" else 1))
+    elif est == "nola":
+        for (j, n, d) in bajo_en_2(nb, rng):
+            nota(j, 0, n, int(rng.integers(86, 98)), d * 0.9)
+        for (pt, d, notas_, v) in piano_2y4(nb, rng):
+            for n in notas_:
+                nota(pt, 1, n, v, d)
+    elif est == "cool":
+        feel = b.get("feel", lambda i: 4)
+        for (j, n, d) in bajo_caminando(nb, rng, BLUES_CM):
+            if feel(j // 4) == 4:
+                nota(j, 0, n, int(rng.integers(78, 90)), 0.86 * d)
+        for (j, n, d) in bajo_en_2(nb, rng, [x[0][0] for x in BLUES_CM]):
+            if feel(int(j) // 4) == 2:
+                nota(j, 0, n, int(rng.integers(80, 92)), d * 0.9)
+        for (pt, d, notas_, v) in piano_comping(nb, rng, BLUES_CM, vel=(40, 52)):
+            for n in notas_:
+                nota(pt, 1, n, v, d * 1.1)
+    elif est == "bossa":
+        prev = None; rp = 36
+        for k in range(nb):
+            r, q, _ = BOSSA[k % 12][0]; rs, _, _ = BOSSA[(k + 1) % 12][0]
+            rn = _cerca(r, rp, 31, 47); f5 = rn + 7 if rn + 7 <= 47 else rn - 5; sig = _cerca(rs, rn, 31, 47)
+            for (t, n, d) in ((0, rn, 1.4), (1.5, f5, 0.45), (2, f5, 1.4), (3.5, sig, 0.45)):
+                nota(k * 4 + t, 0, n, int(rng.integers(80, 92)), d)
+            rp = rn
+            v = _voicing(r, q, prev); prev = v
+            golpes = ((0, 0.9), (1.5, 0.9), (3, 0.9)) if k % 2 == 0 else ((1, 0.9), (2.5, 1.3))
+            for (t, d) in golpes:
+                vv = int(rng.integers(46, 58))
+                for n in v:
+                    nota(k * 4 + t, 1, n, vv, d)
+    elif est == "afro68":
+        prev = None
+        for k in range(nb):
+            r, q = AFRO[k % 4]; rs = AFRO[(k + 1) % 4][0]
+            rn = _cerca(r, 36, 31, 46); f5 = rn + 7 if rn + 7 <= 46 else rn - 5
+            nota(k * 4, 0, rn, 90, 1.8); nota(k * 4 + 2, 0, f5, 84, 1.5)
+            nota(k * 4 + 3 + 2 / 3, 0, _cerca(rs, rn, 31, 46), 86, 0.3)
+            v = _voicing(r, q, prev); prev = v
+            for t in (1, 5 / 3, 3):
+                vv = int(rng.integers(48, 60))
+                for n in v:
+                    nota(k * 4 + t, 1, n, vv, 0.5)
+    elif est == "fusion":
+        prev = None
+        for k in range(nb):
+            r, q = FUSION[k % 4]; rn = _cerca(r, 36, 31, 43)
+            for (st, iv, d) in ((0, 0, 0.7), (3, 0, 0.22), (6, 12, 0.22), (8, 0, 0.45), (10, 7, 0.22), (11, 10, 0.22), (14, 0, 0.22)):
+                nota(k * 4 + st / 4, 0, rn + iv, int(rng.integers(86, 100)), d)
+            v = _voicing(r, q, prev); prev = v
+            for (st, d) in ((2, 0.4), (7, 0.25), (10, 0.4)):
+                vv = int(rng.integers(52, 64))
+                for n in v:
+                    nota(k * 4 + st / 4, 1, n, vv, d)
+    elif est == "free":
+        PED = [38, 38, 38, 38, 33, 33, 33, 33, 38, 38, 39, 38]
+        PENTA = [62, 65, 67, 69, 72, 74, 77]
+        for k in range(0, nb, 2):
+            nota(k * 4, 0, PED[(k // 2) % len(PED)], 72, 7.6)
+        for k in range(nb):
+            if b.get("llamada"):
+                if k % 4 in (0, 1):
+                    t = 0.0
+                    while t < 4:
+                        d = float(rng.choice([0.5, 0.5, 1.0, 1.5]))
+                        if rng.random() < 0.8:
+                            nota(k * 4 + t, 1, int(rng.choice(PENTA)), int(rng.integers(62, 76)), d * 0.9)
+                        t += d
+            elif k % 4 == 0:
+                base = int(rng.choice([62, 64, 67]))
+                for n in (base, base + 5, base + 10):
+                    nota(k * 4 + float(rng.choice([0, 0.5, 1])), 1, n, int(rng.integers(36, 48)), 6)
+
+
 def eventos_midi(segs, bl, seed=7):
     rng = np.random.default_rng(seed); ev = []
     hum = lambda: float(rng.normal(0, 0.004))
@@ -218,10 +321,14 @@ def eventos_midi(segs, bl, seed=7):
                     nota = 46 if (voz == "hh" and x.get("abierto")) else GM[voz]
                     ev.append((t, 9, nota, v, 0.2))
                     nxt = tt(i, st + 1)
-                    if x.get("z"):                     # redoble presionado: rebotes rápidos y suaves hasta la "y"
-                        k = t + 0.026
-                        while k < nxt - 0.03:
-                            ev.append((k, 9, 38, int(rng.integers(30, 46)), 0.05)); k += float(rng.uniform(0.022, 0.03))
+                    if x.get("z"):                     # redoble presionado: rebotes rápidos y suaves
+                        fin = tt(i, st + x.get("largo", 1)); k = t + 0.026; t_ini = k
+                        while k < fin - 0.03:
+                            if x.get("cresc"):
+                                vz = int(26 + 62 * (k - t_ini) / max(0.05, fin - t_ini) + rng.normal(0, 3))
+                            else:
+                                vz = int(min(110, (30 + g * 40) + rng.integers(-6, 7)))
+                            ev.append((k, 9, 38, max(12, vz), 0.05)); k += float(rng.uniform(0.022, 0.03))
                     if x.get("r"):                     # golpes dobles R R L L dentro de la corchea
                         for j in (1, 2, 3):
                             ev.append((t + (nxt - t) * j / 4, 9, GM[voz], int(rng.integers(60, 72)), 0.05))
@@ -230,31 +337,7 @@ def eventos_midi(segs, bl, seed=7):
                     if x.get("drag"):
                         ev.append((t - 0.064, 9, GM[voz], int(rng.integers(36, 46)), 0.05))
                         ev.append((t - 0.034, 9, GM[voz], int(rng.integers(38, 48)), 0.05))
-        if U["estilo"] == "cool":
-            feel = b.get("feel", lambda i: 4)
-            camina = bajo_caminando(b["bars"], rng, BLUES_CM)
-            en2 = bajo_en_2(b["bars"], rng, [x[0][0] for x in BLUES_CM])
-            for (j, n, d) in camina:
-                if feel(j // 4) == 4:
-                    ev.append((t0 + j * beat + hum(), 0, n, int(rng.integers(78, 90)), beat * 0.86 * d))
-            for (j, n, d) in en2:
-                if feel(j // 4) == 2:
-                    ev.append((t0 + j * beat + hum(), 0, n, int(rng.integers(80, 92)), beat * d * 0.9))
-            for (pt, d, notas, vel) in piano_comping(b["bars"], rng, BLUES_CM, vel=(40, 52)):
-                for n in notas:
-                    ev.append((t0 + pt * beat + hum() + 0.004, 1, n, vel, d * beat * 1.1))
-        elif U["G"] == 3:
-            for (j, n, d) in bajo_caminando(b["bars"], rng):
-                ev.append((t0 + j * beat + hum(), 0, n, int(rng.integers(84, 96)) if j % 2 == 0 else int(rng.integers(78, 90)), beat * 0.86 * d))
-            for (pt, d, notas, vel) in piano_comping(b["bars"], rng):
-                for n in notas:
-                    ev.append((t0 + pt * beat + hum() + 0.004, 1, n, vel, d * beat * 0.92))
-        else:
-            for (j, n, d) in bajo_en_2(b["bars"], rng):
-                ev.append((t0 + j * beat + hum(), 0, n, int(rng.integers(86, 98)), beat * d * 0.9))
-            for (pt, d, notas, vel) in piano_2y4(b["bars"], rng):
-                for n in notas:
-                    ev.append((t0 + pt * beat + hum() + 0.004, 1, n, vel, d * beat))
+        banda_unidad(b, t0, beat, rng, ev, hum)
     return ev
 
 
@@ -264,7 +347,8 @@ def audio(segs, bl, total, salida):
     mid = mido.MidiFile(ticks_per_beat=TPB); tr = mido.MidiTrack(); mid.tracks.append(tr)
     tr.append(mido.MetaMessage("set_tempo", tempo=1_000_000, time=0))
     msgs = []
-    for ch, prog, vol, rev in ((9, 32, 112 if U["estilo"] != "cool" else 100, 34), (0, 32, 104, 18), (1, 0, 74, 46)):
+    pb, pk = PROGRAMAS.get(U["estilo"], (32, 0))
+    for ch, prog, vol, rev in ((9, 32, 112 if U["estilo"] != "cool" else 100, 34), (0, pb, 104, 18), (1, pk, 74, 46)):
         msgs += [(0, mido.Message("program_change", channel=ch, program=prog)),
                  (0, mido.Message("control_change", channel=ch, control=7, value=vol)),
                  (0, mido.Message("control_change", channel=ch, control=91, value=rev)),
@@ -333,6 +417,8 @@ def kit_img(luz):
         br = {v: g for v, g in luz.items() if v not in ("hhp", "hh", "hho")}
         if "hhp" in luz:
             br["hat"] = max(br.get("hat", 0), 0.28)
+        if "bell" in luz:
+            br["ride"] = max(br.get("ride", 0), luz["bell"])
         for v in ("hh", "hho"):
             if v in luz:
                 br["hat"] = max(br.get("hat", 0), luz[v])
@@ -351,7 +437,7 @@ NOTA_BOX = (70, 312, 1850, 654)
 def partitura(par_evs, rel_bar, step):
     key = repr(par_evs)
     if key not in _SVG:
-        _SVG[key] = N.svg(par_evs, U["G"], metro=False)
+        _SVG[key] = N.svg(par_evs, U["G"], metro=False, compas=U.get("compas", "4/4"))
     s = _SVG[key]
     k2 = (hashlib.md5(key.encode()).hexdigest(), rel_bar, step)
     if k2 not in _PNG:
@@ -369,7 +455,7 @@ def tablatura(d, b, bar, paso_act, sin_sonido=False):
     muestra = [norm(e) for i in range(min(8, b["bars"])) for e in b["fn"](i)]
     usadas = [v for v in U["voces"] if v in {e[1] for e in muestra}]
     manos = any(e[3] for e in muestra)
-    nr = len(usadas) + (1 if manos else 0)
+    nr = max(1, len(usadas) + (1 if manos else 0))
     y0 = 734; bh = min(34, 192 / nr); tx0, tx1 = 790, 1856; tc = (tx1 - tx0) / (2 * S); fz = min(24, int(bh * 0.8))
     y1 = y0 + bh * nr
     d.rounded_rectangle([580, 672, W - 40, 934], 22, fill=PAN)
@@ -407,7 +493,7 @@ def tablatura(d, b, bar, paso_act, sin_sonido=False):
             c = ORO if g >= 0.95 else CLARO
             ab = (bb, st); ahora = ab == ya
             if x.get("z"):                          # redoble presionado: línea ondulada hasta la y
-                pts = [(cx + k, y + (5 if (k // 6) % 2 else -5)) for k in range(0, int(tc), 6)]
+                pts = [(cx + k, y + (5 if (k // 6) % 2 else -5)) for k in range(0, int(tc * x.get("largo", 1)), 6)]
                 d.line(pts, fill=ORO if ahora else c, width=3)
             if x.get("flam") or x.get("drag"):
                 for j in range(1 if x.get("flam") else 2):
@@ -469,9 +555,19 @@ def cuadro_bloque(i, bl, bar, st, conteo=None):
             if s == st:
                 luz["hho" if (v == "hh" and x.get("abierto")) else v] = 1.0 if g > 0.4 else 0.55
     d.rounded_rectangle([40, 672, 560, 934], 22, fill=PAN)
-    fr.paste(kit_img(luz), (70, 672)); d = ImageDraw.Draw(fr)
+    if not b.get("libre"):
+        fr.paste(kit_img(luz), (70, 672))
+    d = ImageDraw.Draw(fr)
     if b["mudo"]:
         d.text((300, 914), "Sin batería: toca tú", font=F(22), fill=ORO2, anchor="mm")
+    if b.get("libre"):
+        d.rounded_rectangle([40, 280, W - 40, 934], 22, fill=PAN)
+        d.text((W / 2, 420), "TOCA LIBRE", font=F(110), fill=ORO, anchor="mm")
+        for k, linea in enumerate(["Sin compás que seguir: escucha la nota del bajo.", "Texturas, silencios, matices y colores.",
+                                   "Responde a lo que suena; no hay respuesta correcta."]):
+            d.text((W / 2, 560 + k * 74), linea, font=F(44), fill=CLARO, anchor="mm")
+        pie(d, bar, b["bars"], "Tramo libre")
+        return fr
     par = (bar // 2) * 2
     evs = [b["fn"](bb) for bb in (par, par + 1) if bb < b["bars"]]
     d.rounded_rectangle([40, 280, W - 40, 662], 22, fill=PAN)
