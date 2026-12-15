@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import drumlib as D, kit2 as KIT
-import jazz_patrones as J1, jazz_u2 as J2, jazz_u3 as J3, jazz_notacion as N, jazz_unidades as JU
+import jazz_patrones as J1, jazz_u2 as J2, jazz_u3 as J3, jazz_notacion as N, jazz_unidades as JU, jazz_rudimentos as JR
 
 W, H, FPS = 1920, 1080, 30
 F = lambda s: ImageFont.truetype(D.BOLD, s)
@@ -51,9 +51,11 @@ UNIDADES = {
                  "Meta de la unidad: tocar todo suave, parejo y sin apurarte, hasta 110 BPM.",
                  "Cuando tengas escobillas, pide la versión con escobillas."]),
 }
-for _n, _u in JU.UNIDADES.items():
+for _n, _u in list(JU.UNIDADES.items()) + list(JR.UNIDADES.items()):
     UNIDADES[_n] = dict(G=_u.G, lab=_u.LAB, voces=_u.VOCES, nombre=_u.NOMBRE, pasos=_u.PASOS, bloques=_u.bloques,
                         swing=_u.SWING, compas=_u.COMPAS, **_u.INFO)
+    if hasattr(_u, "EXTRA"):
+        UNIDADES[_n].update(_u.EXTRA)
 U = None
 UNUM = None
 
@@ -75,16 +77,19 @@ def off(step):
 
 def linea_tiempo():
     segs = []; t = 0.0; bl = U["bloques"]()
-    segs.append(dict(tipo="intro", t0=t, dur=TARJETA_INTRO)); t += TARJETA_INTRO
+    ti = U.get("intro_dur", TARJETA_INTRO)
+    segs.append(dict(tipo="intro", t0=t, dur=ti)); t += ti
     prev = None
     for i, b in enumerate(bl):
         if b["paso"]["n"] != prev:
-            segs.append(dict(tipo="paso", t0=t, dur=TARJETA_PASO, paso=b["paso"])); t += TARJETA_PASO
+            tp = b["paso"].get("card", TARJETA_PASO)
+            segs.append(dict(tipo="paso", t0=t, dur=tp, paso=b["paso"])); t += tp
             prev = b["paso"]["n"]
         beat = 60.0 / b["bpm"]
         segs.append(dict(tipo="conteo", t0=t, dur=4 * beat, bloque=i)); t += 4 * beat
         segs.append(dict(tipo="bloque", t0=t, dur=b["bars"] * 4 * beat, bloque=i)); t += b["bars"] * 4 * beat
-    segs.append(dict(tipo="fin", t0=t, dur=TARJETA_FIN)); t += TARJETA_FIN
+    if not U.get("sin_fin"):
+        segs.append(dict(tipo="fin", t0=t, dur=TARJETA_FIN)); t += TARJETA_FIN
     return segs, bl, t
 
 
@@ -216,6 +221,10 @@ PROGRAMAS = {"fusion": (33, 4)}
 
 def banda_unidad(b, t0, beat, rng, ev, hum):
     est = U["estilo"]; nb = b["bars"]; suena = b.get("banda", lambda i: True)
+    if est == "metronomo":
+        for k in range(nb * 4):
+            ev.append((t0 + k * beat, 9, 76 if k % 4 == 0 else 77, 72 if k % 4 == 0 else 58, 0.08))
+        return
     def nota(t_beats, ch, n, v, d):
         if suena(int(t_beats // 4)):
             ev.append((t0 + t_beats * beat + hum() + (0.004 if ch == 1 else 0), ch, n, v, d * beat))
@@ -322,7 +331,7 @@ def eventos_midi(segs, bl, seed=7):
                     ev.append((t, 9, nota, v, 0.2))
                     nxt = tt(i, st + 1)
                     if x.get("z"):                     # redoble presionado: rebotes rápidos y suaves
-                        fin = tt(i, st + x.get("largo", 1)); k = t + 0.026; t_ini = k
+                        fin = tt(i, st + x.get("largo", x.get("hasta", 1))); k = t + 0.026; t_ini = k
                         while k < fin - 0.03:
                             if x.get("cresc"):
                                 vz = int(26 + 62 * (k - t_ini) / max(0.05, fin - t_ini) + rng.normal(0, 3))
@@ -330,6 +339,7 @@ def eventos_midi(segs, bl, seed=7):
                                 vz = int(min(110, (30 + g * 40) + rng.integers(-6, 7)))
                             ev.append((k, 9, 38, max(12, vz), 0.05)); k += float(rng.uniform(0.022, 0.03))
                     if x.get("r"):                     # golpes dobles R R L L dentro de la corchea
+                        nxt = tt(i, st + x.get("hasta", 1))
                         for j in (1, 2, 3):
                             ev.append((t + (nxt - t) * j / 4, 9, GM[voz], int(rng.integers(60, 72)), 0.05))
                     if x.get("flam"):
@@ -493,7 +503,7 @@ def tablatura(d, b, bar, paso_act, sin_sonido=False):
             c = ORO if g >= 0.95 else CLARO
             ab = (bb, st); ahora = ab == ya
             if x.get("z"):                          # redoble presionado: línea ondulada hasta la y
-                pts = [(cx + k, y + (5 if (k // 6) % 2 else -5)) for k in range(0, int(tc * x.get("largo", 1)), 6)]
+                pts = [(cx + k, y + (5 if (k // 6) % 2 else -5)) for k in range(0, int(tc * x.get("largo", x.get("hasta", 1))), 6)]
                 d.line(pts, fill=ORO if ahora else c, width=3)
             if x.get("flam") or x.get("drag"):
                 for j in range(1 if x.get("flam") else 2):
@@ -595,7 +605,7 @@ def cuadro_bloque(i, bl, bar, st, conteo=None):
 def tarjeta(tipo, segs=None, paso=None):
     fr = fondo().copy(); d = ImageDraw.Draw(fr)
     if tipo == "paso":
-        tag = f"PASO {paso['n']} DE {len(U['pasos'])}"; w = d.textlength(tag, font=F(34))
+        tag = f"PASO {paso['n']} DE {U.get('pasos_total', len(U['pasos']))}"; w = d.textlength(tag, font=F(34))
         d.rounded_rectangle([160, 170, 160 + w + 52, 230], 30, fill=ORO); d.text((186, 178), tag, font=F(34), fill=OSC)
         d.text((160, 270), paso["titulo"], font=ajusta(d, paso["titulo"], 96, 1600), fill=CLARO)
         d.rounded_rectangle([160, 400, 340, 412], 6, fill=ORO)
@@ -613,16 +623,19 @@ def tarjeta(tipo, segs=None, paso=None):
         d.text((160, 210), U["titulo"], font=ajusta(d, U["titulo"], 84, 1600), fill=CLARO)
         d.rounded_rectangle([160, 324, 340, 336], 6, fill=ORO)
         d.text((160, 360), U["bajada"], font=ajusta(d, U["bajada"], 36, 1600), fill=MUT)
-        y = 450
-        for s in segs:
-            if s["tipo"] == "paso":
-                m, ss = divmod(int(s["t0"]), 60)
-                d.text((160, y), f"{m:02d}:{ss:02d}", font=F(40), fill=ORO)
-                d.text((330, y), f"Paso {s['paso']['n']} · {s['paso']['titulo']}", font=F(40), fill=CLARO)
-                y += 70
+        y = 450; lista = [s for s in segs if s["tipo"] == "paso"]
+        dos = len(lista) > 7; fz, lh, colw = (30, 50, 820) if dos else (40, 70, 1600)
+        porcol = (len(lista) + 1) // 2 if dos else len(lista)
+        for j, s in enumerate(lista):
+            x0 = 160 + (j // porcol) * colw if dos else 160; yy = y + (j % porcol) * lh
+            m, ss = divmod(int(s["t0"] + U.get("t_offset", 0)), 60)
+            d.text((x0, yy), f"{m:02d}:{ss:02d}", font=F(fz), fill=ORO)
+            txt = f"Paso {s['paso']['n']} · {s['paso']['titulo']}"
+            d.text((x0 + (125 if dos else 170), yy), txt, font=ajusta(d, txt, fz, colw - 150), fill=CLARO)
+        y = y + porcol * lh
         d.text((160, y + 30), U["leyenda"], font=ajusta(d, U["leyenda"], 30, 1600), fill=MUT)
     else:
-        d.text((160, 260), f"Fin de la unidad {UNUM}", font=F(96), fill=CLARO)
+        d.text((160, 260), U.get("fin_titulo", f"Fin de la unidad {UNUM}"), font=F(96), fill=CLARO)
         d.rounded_rectangle([160, 390, 340, 402], 6, fill=ORO)
         for k, linea in enumerate(U["fin"]):
             d.ellipse([168, 466 + k * 92, 188, 486 + k * 92], fill=ORO)
@@ -655,6 +668,9 @@ def estados(segs, bl):
 _CTX = {}
 def _init(unum):
     global U, UNUM
+    if UNIDADES[unum].get("offset_de") and "t_offset" not in UNIDADES[unum]:
+        U = UNIDADES[UNIDADES[unum]["offset_de"]]; _, _, tprev = linea_tiempo()
+        UNIDADES[unum]["t_offset"] = tprev
     UNUM = unum; U = UNIDADES[unum]
     segs, bl, _ = linea_tiempo()
     _CTX["segs"], _CTX["bl"] = segs, bl
@@ -686,11 +702,11 @@ def main(unum, salida, muestras=None):
     _init(unum)
     segs, bl = _CTX["segs"], _CTX["bl"]; total = segs[-1]["t0"] + segs[-1]["dur"]
     print(f"unidad {unum}: {total/60:.1f} min, {len(bl)} bloques", flush=True)
-    cap = [(s["t0"], f"Paso {s['paso']['n']} · {s['paso']['titulo']}") for s in segs if s["tipo"] == "paso"]
+    cap = [(s["t0"] + U.get("t_offset", 0), f"Paso {s['paso']['n']} · {s['paso']['titulo']}") for s in segs if s["tipo"] == "paso"]
     json.dump(dict(total=total, capitulos=cap), open(os.path.splitext(salida)[0] + "_capitulos.json", "w"), ensure_ascii=False, indent=1)
     if muestras:
         os.makedirs(muestras, exist_ok=True)
-        elegidos = [("intro",), ("paso", 2), ("conteo", 0, 2)]
+        elegidos = [("intro",), ("paso", U["pasos"][min(1, len(U["pasos"]) - 1)]["n"]), ("conteo", 0, 2)]
         vistos = set()
         for i, b in enumerate(bl):
             k = (b["paso"]["n"], b["clave"])

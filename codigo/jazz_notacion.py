@@ -59,19 +59,20 @@ def _nota(ev, dur, pref, paso, extra_tie=None, sd="up"):
     notas = []
     for (s, v, g, m, x) in ev:
         at = f'loc="{LOC[v]}"' + (f' head.shape="{HEAD.get(v, "x")}"' if v in XHEAD else "")
+        art = ""
         if g >= 0.95:
-            at += ' artic="acc"'
+            art = f'<artic artic="acc" place="{"above" if sd == "up" else "below"}"/>'
         elif x.get("abierto"):
-            at += ' artic="open"'
+            art = '<artic artic="open" place="above"/>'
         if v == "snare" and g <= 0.4:
             at += ' head.mod="paren"'
         if x.get("z"):
             at += ' stem.mod="z"' + ('' if x.get("largo") else ' tie="i"')
         if x.get("r"):
-            at += ' stem.mod="2slash" tie="i"'
+            at += ' stem.mod="2slash"' + ('' if x.get("suelta") else ' tie="i"')
         if x.get("lig"):
             at += ' tie="t"'
-        notas.append(at)
+        notas.append((at, art))
         if x.get("flam"):
             graces.append(f'<note grace="unacc" dur="8" loc="{LOC[v]}"/>')
         if x.get("drag"):
@@ -80,10 +81,13 @@ def _nota(ev, dur, pref, paso, extra_tie=None, sd="up"):
     verse = f'<verse><syl>{mano}</syl></verse>' if mano else ""
     nid = f'{pref}{paso}'
     if len(notas) == 1:
-        return "".join(graces) + f'<note xml:id="{nid}" {_d(dur)} stem.dir="{sd}" {notas[0]}>{verse}</note>'
-    inner = "".join(f'<note {a}/>' for a in notas)
+        a, art = notas[0]
+        return "".join(graces) + f'<note xml:id="{nid}" {_d(dur)} stem.dir="{sd}" {a}>{art}{verse}</note>'
+    partes = [f'<note {a}>{art}</note>' if art else f'<note {a}/>' for a, art in notas]
     if verse:
-        inner = inner[:-2] + f'>{verse}</note>'
+        u = partes[-1]
+        partes[-1] = (u[:-7] + verse + '</note>') if u.endswith('</note>') else (u[:-2] + f'>{verse}</note>')
+    inner = "".join(partes)
     return "".join(graces) + f'<chord xml:id="{nid}" {_d(dur)} stem.dir="{sd}">{inner}</chord>'
 
 
@@ -94,8 +98,9 @@ def _capa(evs, G, pref, pies, compas="4/4"):
         if (e[1] in PIES) == pies:
             slots.setdefault(e[0], []).append(e)
     out = []
-    tabla = FIG12 if compas == "12/8" else {3: FIG3, 2: FIG2, 4: FIG4}[G]
-    for beat in range(4):
+    compuesto = compas in ("12/8", "6/8")
+    tabla = FIG12 if compuesto else {3: FIG3, 2: FIG2, 4: FIG4}[G]
+    for beat in range({"6/8": 2, "3/4": 3}.get(compas, 4)):
         occ = tuple(1 if slots.get(beat * G + k) else 0 for k in range(G))
         tipo, figs = tabla[occ]
         hay_adorno = any(e[4].get("flam") or e[4].get("drag") for k in range(G) for e in slots.get(beat * G + k, []))
@@ -110,20 +115,35 @@ def _capa(evs, G, pref, pies, compas="4/4"):
         cuerpo = "".join(piezas)
         if tipo in ("beam", "tupbeam") and not hay_adorno:
             cuerpo = f"<beam>{cuerpo}</beam>"
-        if tipo.startswith("tup") and compas != "12/8":
+        if tipo.startswith("tup") and not compuesto:
             bv = "false" if (tipo == "tupbeam" and not hay_adorno) else "true"
             cuerpo = f'<tuplet num="3" numbase="2" num.visible="true" bracket.visible="{bv}">{cuerpo}</tuplet>'
         out.append(cuerpo)
     return "".join(out)
 
 
+def _ligaduras(capa):
+    """Ligaduras de redoble siempre por arriba: pasa @tie de las notas simples a elementos <tie curvedir="above">."""
+    pares, abierta = [], None
+    for m in re.finditer(r'<note xml:id="([^"]+)"[^>]*?tie="([it])"', capa):
+        if m.group(2) == "i":
+            abierta = m.group(1)
+        elif abierta:
+            pares.append((abierta, m.group(1))); abierta = None
+    for a, b in pares:
+        for nid, t in ((a, "i"), (b, "t")):
+            capa = re.sub(rf'(<note xml:id="{nid}"[^>]*?) tie="{t}"', r"\1", capa, count=1)
+    return capa, "".join(f'<tie startid="#{a}" endid="#{b}" curvedir="above"/>' for a, b in pares)
+
+
 def mei(compases, G, metro=True, pref="b", compas="4/4"):
     medidas = []
     for i, evs in enumerate(compases):
         right = "end" if i == len(compases) - 1 else "single"
+        manos, ties = _ligaduras(_capa(evs, G, f"{pref}{i}", False, compas))
         medidas.append(f'<measure n="{i + 1}" right="{right}"><staff n="1">'
-                       f'<layer n="1">{_capa(evs, G, f"{pref}{i}", False, compas)}</layer>'
-                       f'<layer n="2">{_capa(evs, G, f"{pref}{i}", True, compas)}</layer></staff></measure>')
+                       f'<layer n="1">{manos}</layer>'
+                       f'<layer n="2">{_capa(evs, G, f"{pref}{i}", True, compas)}</layer></staff>{ties}</measure>')
     mv = "true" if metro else "false"
     mc, mu = compas.split("/")
     return ('<?xml version="1.0" encoding="UTF-8"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0">'
