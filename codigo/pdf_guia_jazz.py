@@ -18,6 +18,8 @@ VIDEOS = {1: ("PS-R44saub4", f"{TRAB}/cap.json"), 2: ("zFIZ2qch7dM", f"{TRAB}/ja
           5: ("76FRQCn-8uQ", f"{TRAB}/jazz_u5_hardbop_capitulos.json")}
 EN = {1: "Swing: the foundation of jazz", 2: "New Orleans: the shimmy beat", 3: "Cool jazz: soft and spacious",
       4: "Bossa nova: straight eighths and the bossa clave", 5: "Hard bop: swing with weight"}
+LISTA = "PLLp0OTa71kR4"                                   # lista pública: unidades 1 a 5
+URL_LISTA = f"https://www.youtube.com/playlist?list={LISTA}"
 LINKS = []          # (página, x0, y0, x1, y1, url) en pixeles de la página
 
 
@@ -151,6 +153,10 @@ def p_intro(n):
     y = G3.parrafo(d, 110, 290, "Ahora sí, en la batería. Cinco estilos de jazz, del más simple al más exigente, cada uno con su video largo "
                    "en el canal. Cada video tiene 6 pasos: el ritmo armado de a poco, los rudimentos dentro del ritmo (subiendo el "
                    "tempo), el relleno por la batería y un tramo sin batería para que toques tú con la banda.", 34, BLA, 1430) + 30
+    d.rounded_rectangle([110, y, W - 110, y + 150], 24, fill=PAN)
+    d.text((150, y + 26), "Los 5 videos en una lista de YouTube", font=F(34), fill=BLA)
+    link(n, d, 150, y + 82, f"youtube.com/playlist?list={LISTA}", URL_LISTA, F(32))
+    y += 190
     d.text((110, y), "Cómo leer la partitura de batería", font=F(44), fill=BLA); y += 76
     s = N.svg_mei(N.mei_leyenda()); m = re.search(r'width="([\d.]+)px" height="([\d.]+)px"', s)
     w0, h0 = float(m.group(1)), float(m.group(2)); z = min(1430 / w0, 300 / h0)
@@ -181,12 +187,15 @@ def p_unidad(n, unum):
     y = G3.parrafo(d, 110, y, "Para escuchar: " + info["escucha"], 28, GRI, 1430) + 20
     y = G3.parrafo(d, 110, y, "Rudimentos: " + info["rud"], 28, GRI, 1430) + 30
     caps = json.load(open(capf))["capitulos"]
-    alto = 150 + 54 * len(caps)
+    alto = 206 + 54 * len(caps)
     d.rounded_rectangle([110, y, W - 110, y + alto], 24, fill=PAN)
     d.text((150, y + 30), "Video largo de esta unidad", font=F(34), fill=BLA)
-    url = f"https://www.youtube.com/watch?v={vid}"
+    url = f"https://www.youtube.com/watch?v={vid}&list={LISTA}"
     link(n, d, 150, y + 84, f"youtube.com/watch?v={vid}", url, F(32))
-    yy = y + 146
+    d.text((150, y + 140), "Lista con las 5 unidades:", font=F(26, False), fill=GRI)
+    link(n, d, 150 + d.textlength("Lista con las 5 unidades: ", font=F(26, False)), y + 140,
+         f"youtube.com/playlist?list={LISTA}", URL_LISTA, F(26))
+    yy = y + 202
     for (t0, nom) in caps:
         m_, s_ = divmod(int(t0), 60)
         link(n, d, 150, yy, f"{m_:02d}:{s_:02d}", f"{url}&t={int(t0)}s", F(28))
