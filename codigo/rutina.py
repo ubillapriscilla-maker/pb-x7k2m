@@ -34,6 +34,17 @@ def cabecera(d, titulo, bloques, ib, resto):
 
 
 
+PIE = (120, 205, 225)   # color de los pies (hi-hat y bombo), distinto del dorado de los acentos
+
+
+def pies_txt(p):
+    def tiempos(st): return " y ".join(str(x // 4 + 1) for x in st)
+    partes = []
+    if p.get("hh"): partes.append(f"hi-hat en {tiempos(p['hh'])}")
+    if p.get("bombo"): partes.append(f"bombo en {tiempos(p['bombo'])}")
+    return "  +  ".join(partes)
+
+
 def pad(img, cx, cy, r, m, br, acc):
     d = ImageDraw.Draw(img)
     base = (40, 46, 60); c = ACC if (acc and br > 0) else CL
@@ -74,27 +85,43 @@ def cuadro(blk, t, bloques, ib, resto, conteo=None):
         sb = "".join("X" if notas[bt * 4 + k][0] != "-" else "-" for k in range(4))
         xa = x0 + cw * bt * 4
         G.notacion(d, xa + .15 * cw, xa + 4.15 * cw, y0 + 410, sb, activo=(cur % 4) if cur // 4 == bt and notas[cur][0] != "-" else None, escala=.55)
-    if not blk.get("ahora"):
+    pies = blk.get("pies")          # 18 dic 2026: pie izquierdo (hi-hat) y pie derecho (bombo)
+    if pies:
+        d.text((1860, y0 - 50), "Pies: " + pies_txt(pies), font=F(28), fill=PIE, anchor="ra")
+    elif not blk.get("ahora"):
         d.text((1860, y0 - 50), "Abajo, escrito: 4 semicorcheas = 1 tiempo  ·  4 sixteenths = 1 beat", font=F(26), fill=MUT, anchor="ra")
+    Y = dict(acc=78, cir=138, mano=206) if pies else dict(acc=90, cir=160, mano=250)
     for s in range(16):
         cx = x0 + cw * s + cw / 2; big = s % 4 == 0
         d.text((cx, y0 + 30), LAB[s], font=F(46 if big else 32), fill=CL if big else (110, 122, 146), anchor="mm")
         if s % 4 == 0 and s: d.line([x0 + cw * s, y0 + 5, x0 + cw * s, y0 + 300], fill=(70, 80, 104), width=3)
+        if pies:
+            suena = s == cur
+            if s in pies.get("hh", []):
+                d.rounded_rectangle([cx - 38, y0 + 242, cx + 38, y0 + 280], 10, fill=PIE if suena else None, outline=PIE, width=3)
+                d.text((cx, y0 + 261), "HH", font=F(26), fill=(16, 18, 24) if suena else PIE, anchor="mm")
+            if s in pies.get("bombo", []):
+                d.ellipse([cx - 20, y0 + 241, cx + 20, y0 + 281], fill=PIE if suena else None, outline=PIE, width=3)
+                d.text((cx, y0 + 261), "B", font=F(26), fill=(16, 18, 24) if suena else PIE, anchor="mm")
         mm, g = notas[s]
-        if mm == "-": d.text((cx, y0 + 160), "–", font=F(60), fill=(80, 90, 114), anchor="mm"); continue
-        fuerte = g >= .95; r = 30 if fuerte else 18; c = ACC if fuerte else CL
-        if fuerte: d.text((cx, y0 + 90), ">", font=F(50), fill=ACC, anchor="mm")
-        if s <= cur: d.ellipse([cx - r, y0 + 160 - r, cx + r, y0 + 160 + r], fill=c)
-        else: d.ellipse([cx - r, y0 + 160 - r, cx + r, y0 + 160 + r], outline=c, width=4)
-        if s == cur: d.ellipse([cx - r - 10, y0 + 150 - r, cx + r + 10, y0 + 170 + r], outline=(255, 255, 255), width=4)
-        d.text((cx, y0 + 250), mm, font=F(44), fill=c if (fuerte or s <= cur) else (120, 132, 156), anchor="mm")
-    d.text((60, 1050), "Dorado = golpe fuerte (gold = accent)   ·   R = mano derecha (right hand)   ·   L = mano izquierda (left hand)", font=F(26, False), fill=MUT)
+        if mm == "-": d.text((cx, y0 + Y["cir"]), "–", font=F(60), fill=(80, 90, 114), anchor="mm"); continue
+        fuerte = g >= .95; r = 30 if fuerte else 18; c = ACC if fuerte else CL; yc = y0 + Y["cir"]
+        if fuerte: d.text((cx, y0 + Y["acc"]), ">", font=F(50), fill=ACC, anchor="mm")
+        if s <= cur: d.ellipse([cx - r, yc - r, cx + r, yc + r], fill=c)
+        else: d.ellipse([cx - r, yc - r, cx + r, yc + r], outline=c, width=4)
+        if s == cur: d.ellipse([cx - r - 10, yc - 10 - r, cx + r + 10, yc + 10 + r], outline=(255, 255, 255), width=4)
+        d.text((cx, y0 + Y["mano"]), mm, font=F(44), fill=c if (fuerte or s <= cur) else (120, 132, 156), anchor="mm")
+    if pies:
+        d.text((60, 1050), "Dorado = golpe fuerte   ·   R / L = mano derecha / izquierda   ·   HH = pie izquierdo (hi-hat)   ·   B = pie derecho (bombo)", font=F(26, False), fill=MUT)
+    else:
+        d.text((60, 1050), "Dorado = golpe fuerte (gold = accent)   ·   R = mano derecha (right hand)   ·   L = mano izquierda (left hand)", font=F(26, False), fill=MUT)
     if conteo:
         ov = Image.new("RGBA", (W, H), (4, 6, 10, 225)); img = Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB"); d = ImageDraw.Draw(img)
         d.text((W / 2, 220), "SIGUIENTE  ·  NEXT", font=F(40), fill=MUT, anchor="mm")
         d.text((W / 2, 310), blk["nombre"], font=F(80), fill=CL, anchor="mm")
         if blk.get("en"): d.text((W / 2, 392), blk["en"], font=F(38, False), fill=MUT, anchor="mm")
         d.text((W / 2, 460), f"{blk['bpm']} BPM  ·  {blk['sub']}", font=F(40), fill=ACC, anchor="mm")
+        if blk.get("pies"): d.text((W / 2, 528), "Pies: " + pies_txt(blk["pies"]), font=F(38), fill=PIE, anchor="mm")
         for i in range(4):
             cx = W / 2 + (i - 1.5) * 200; on = i < conteo
             d.ellipse([cx - 75, 640 - 75, cx + 75, 640 + 75], fill=ACC if on else None, outline=ACC, width=5)
@@ -165,7 +192,9 @@ def render(titulo, bloques_def, out, seg_etapa=45, hook=None):
     nombres = [b["corto"] for b in bloques_def]
     tramos = []; eventos = []; t = 0.0
 
-    def tocar(notas, t0b, step):
+    def tocar(notas, t0b, step, pies=None):
+        for st in (pies or {}).get("hh", []): eventos.append((t0b + st * step, 44, 92))
+        for st in (pies or {}).get("bombo", []): eventos.append((t0b + st * step, 36, 108))
         for s_, (m, g) in enumerate(notas):
             t0 = t0b + s_ * step
             if s_ % 4 == 0: eventos.append((t0, 33, 80 if s_ == 0 else 45))
@@ -173,7 +202,7 @@ def render(titulo, bloques_def, out, seg_etapa=45, hook=None):
 
     if hook:
         step = 60 / hook["bpm"] / 4; bar = 16 * step
-        for k in range(hook.get("compases_n", 2)): tocar(hook["notas"], t + k * bar, step)
+        for k in range(hook.get("compases_n", 2)): tocar(hook["notas"], t + k * bar, step, hook.get("pies"))
         tramos.append(("p", t, hook.get("compases_n", 2) * bar, hook, -1, bar)); t += hook.get("compases_n", 2) * bar
     for ib, b in enumerate(bloques_def):
         comps = b.get("compases") or [b["notas"]]
@@ -192,7 +221,7 @@ def render(titulo, bloques_def, out, seg_etapa=45, hook=None):
             tramos.append(("c", t, bar, sig, ib, bar)); t += bar
             reps = reto or max(2, round(seg_etapa / bar))
             if len(comps) > 1: reps = -(-reps // len(comps)) * len(comps)
-            for k in range(reps): tocar(comps[k % len(comps)], t + k * bar, step)
+            for k in range(reps): tocar(comps[k % len(comps)], t + k * bar, step, b.get("pies"))
             tramos.append(("e", t, reps * bar, blk, ib, bar)); t += reps * bar
     total = t
     td = tempfile.mkdtemp(); wav = os.path.join(td, "a.wav"); _audio_total(eventos, total, wav)
