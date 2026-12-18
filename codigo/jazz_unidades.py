@@ -12,7 +12,7 @@ Fuentes de los patrones (verificadas antes de armar cada video):
   semicorchea antes del 2) y ejercicios lineales (ninguna pieza suena junto a otra).
 - 8 Bebop: ride liviano, el bombo deja de marcar y "tira bombas" (Kenny Clarke), cambios de 4 compases.
 - 9 Modal: tresillos que usan la nota del medio, 3 contra 4 y frases de 3 tiempos sobre 4/4 (Elvin Jones).
-- 10 Free: texturas, dinámica, pregunta y respuesta y tocar libre sobre una nota pedal.
+- 10 Free: ver jazz_u10.py (versión 2: olas, swing libre, imitar, contrastar, dos tiempos, energía, libre guiado).
 Evento: (paso, voz, intensidad, mano, extra). Ver jazz_u2.py para los extras (z, lig, r, flam, drag);
 aquí se suman {"largo": n} (redoble presionado de n pasos) y {"cresc": True} (crece).
 """
@@ -521,84 +521,5 @@ def _u9():
               bloques=lambda: bloques_de(pasos, rud), INFO=info, GUIA=guia, BPMS=(100, 120, 140, 160, 180, 200))
 
 
-# =========================================================================== 10 · FREE (semicorcheas)
-def _u10():
-    DIN = [0.3, 0.55, 0.85, 0.55]
-    def buzz(i):
-        g = DIN[i % 4]
-        return [(b * 4, "snare", g, "RL"[b % 2], {"z": True, "largo": 4}) for b in range(4)]
-    def colores(i):
-        j = i % 4
-        if j == 3:
-            return [(0, "crash", 1.0, "R"), (0, "kick", 1.0, None)]
-        voz = ("snare", "t1", "t3")[j]
-        return [(k, voz, (0.3, 0.55, 0.8)[j], "RL"[k % 2]) for k in range(16)]
-    RESP = [[(0, "t3", 0.8, "R"), (2, "snare", 0.6, "L"), (4, "t3", 0.8, "R"), (6, "snare", 0.6, "L"),
-             (8, "t1", 0.8, "R"), (10, "snare", 0.6, "L"), (12, "t1", 0.8, "R"), (14, "snare", 0.6, "L")],
-            [(0, "crash", 1.0, "R"), (0, "kick", 1.0, None)]]
-    respuesta = lambda i: list(RESP[i % 4 - 2]) if i % 4 >= 2 else []
-    def doble(i):
-        g = DIN[i % 4]
-        return [(k, "snare", g, "RRLL"[k % 4]) for k in range(16)]
-    def flams(i):
-        vs = ("snare", "t1", "t3", "snare")
-        return [(k, vs[(k // 2) % 4], 0.75, "lR", {"flam": "l"}) for k in range(0, 16, 2)]
-    ACC = (0, 3, 6, 10, 13)
-    sueltos = lambda i: [(k, "t1" if k in ACC else "snare", 0.95 if k in ACC else 0.3, "RL"[k % 2]) for k in range(16)]
-    rud = {
-        "doble": dict(nombre="Redoble doble abierto con matices", mano="R R L L  (suave, medio, fuerte, medio)", fn=doble),
-        "flams": dict(nombre="Flams por la batería", mano="lR en caja, tom 1, tom de piso", fn=flams),
-        "sueltos": dict(nombre="Golpe simple con acentos sueltos", mano="R L R L  (acentos en el tom 1)", fn=sueltos),
-    }
-    nada = lambda i: []
-    pasos = [
-        P(1, "El redoble presionado con matices", "Redoble presionado de un tiempo, alternando manos, que crece y baja",
-          ["Cada tiempo es un redoble presionado: R, L, R, L.", "Compás 1 suave, 2 medio, 3 fuerte, 4 medio.",
-           "No hay ritmo que llevar: solo sonido y volumen."], [(60, 12), (70, 12), (80, 12)], buzz),
-        P(2, "Colores", "Golpe simple en la caja, el tom 1 y el tom de piso, y un silencio",
-          ["Compás 1 en la caja, 2 en el tom 1, 3 en el tom de piso, cada vez más fuerte.",
-           "Compás 4: un golpe de crash y bombo, y silencio.", "El silencio también es parte de la música."],
-          [(60, 12), (70, 12), (80, 12)], colores),
-        P(3, "Pregunta y respuesta", "El piano pregunta 2 compases y la batería responde 2",
-          ["Escucha la frase del piano sin tocar.", "Responde en los 2 compases siguientes.",
-           "Aquí la batería te muestra una respuesta posible."], [(70, 12), (80, 12), (90, 12)], respuesta, llamada=True),
-        P(4, "Rudimentos como texturas", "Ejercicios de un compás completo, sin relleno",
-          ["Aquí el rudimento es el sonido, no un relleno.", "Cuida los matices: suave, medio, fuerte.",
-           "El tempo sube de 10 en 10, de 60 a 110."],
-          [(b, 12, r) for r in ("doble", "flams", "sueltos") for b in (60, 70, 80, 90, 100, 110)]),
-        P(5, "Pregunta y respuesta: respondes tú", "El piano pregunta y tú respondes",
-          ["La batería no suena: la respuesta es tuya.", "Usa lo que aprendiste: colores, flams, silencios.",
-           "No hay respuesta correcta: escucha y contesta."], [(70, 12), (80, 12), (90, 12)], respuesta, llamada=True, mudo=True),
-        P(6, "Toca libre", "Sin tempo fijo: una nota pedal y tú",
-          ["No hay compás que seguir.", "Toca texturas, silencios y matices; escucha la nota del bajo.",
-           "Termina cuando la música termine."], [(60, 16), (60, 16)], nada, mudo=True, libre=True),
-    ]
-    info = dict(tag="ESTUDIO DE JAZZ  ·  UNIDAD 10: FREE JAZZ", titulo="Free jazz: escuchar y responder",
-                bajada="Matices, colores, silencio, pregunta y respuesta y tocar libre sobre una nota pedal.",
-                musica="Video privado de estudio  ·  bajo y piano: nota pedal en Re", estilo="free",
-                leyenda="z = redoble presionado  ·  dorado = fuerte  ·  punto chico = suave",
-                fin=["En el free no hay errores de tempo, pero sí de escucha.",
-                     "Meta de la unidad: responder al piano sin repetir siempre lo mismo.",
-                     "Vuelve a cualquier unidad y aplica lo que aprendiste aquí."])
-    guia = dict(
-        titulo="Unidad 10 · Free jazz", sub="Los 60: sin tempo fijo ni forma; la batería escucha y responde.",
-        intro="En el free jazz la batería no lleva el tiempo: crea <b>texturas, matices y colores</b> y conversa con los demás. "
-              "Este video te prepara con ejercicios de volumen, colores de la batería, silencio y pregunta y respuesta, y "
-              "termina con un tramo para tocar libre sobre una nota pedal del bajo.",
-        patrones=[("Paso 1 · Redoble presionado de un tiempo (compás 1 suave y compás 3 fuerte)", [buzz(0), buzz(2)],
-                   ["Suave", "Fuerte"], None),
-                  ("Paso 2 · Colores: caja, tom 1, tom de piso y silencio", [colores(0), colores(3)], ["Compás 1", "Compás 4"], None),
-                  ("Paso 3 · Una respuesta posible (compases 3 y 4)", [RESP[0], RESP[1]], ["Comp. 3", "Comp. 4"],
-                   "En los compases 1 y 2 el piano pregunta y la batería escucha.")],
-        rud=[("doble", None), ("flams", None), ("sueltos", None)], rud_compas=True,
-        toms=None,
-        sin="El paso 5 repite la pregunta y respuesta, pero ahora respondes tú. El paso 6 es libre: solo una nota pedal.",
-        semana="día 1, paso 1 · día 2, paso 2 · día 3, paso 3 · día 4 y 5, los 3 rudimentos · día 6, pasos 5 y 6 · "
-               "día 7, escuchar “Free Jazz” de Ornette Coleman.",
-        registro=["Paso 1 · redoble con matices", "Paso 2 · colores", "Paso 3 · pregunta y respuesta", "Paso 4 · redoble doble",
-                  "Paso 4 · flams", "Paso 4 · acentos sueltos", "Paso 5 · respondo yo", "Paso 6 · toqué libre"])
-    return NS(n=10, G=4, LAB=LAB16, COMPAS="4/4", SWING=None, VOCES=ORDEN, NOMBRE=NOM, PASOS=pasos, RUD=rud,
-              bloques=lambda: bloques_de(pasos, rud), INFO=info, GUIA=guia, BPMS=(60, 70, 80, 90, 100, 110))
-
-
-UNIDADES = {u.n: u for u in (_u4(), _u5(), _u6(), _u7(), _u8(), _u9(), _u10())}
+import jazz_u10 as J10   # unidad 10 (free jazz), versión 2 del 18 dic 2026
+UNIDADES = {u.n: u for u in (_u4(), _u5(), _u6(), _u7(), _u8(), _u9(), J10.unidad())}

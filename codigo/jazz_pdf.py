@@ -416,7 +416,7 @@ def unidad_gen(ancho, cap, U):
         st.append(KeepTogether([P("Paso 5 · " + p5["titulo"], "h2"),
                                 patron([R[k]["fn"](3), R[k]["fn"](4)], R[k]["nombre"], cfg=c, nota=nota,
                                        numeros=["Comp. 4: relleno", "Vuelve al 1 con crash"])]))
-    st += [P("Paso 6 · Ahora tú, sin batería" if U.n != 10 else "Pasos 5 y 6 · Respondes tú y tocas libre", "h2"), P(g["sin"])]
+    st += [P(g.get("sin_titulo") or ("Paso 6 · Ahora tú, sin batería" if U.n != 10 else "Pasos 5 y 6 · Respondes tú y tocas libre"), "h2"), P(g["sin"])]
     st += tabla_video(ancho, cap, U.PASOS)
     st += [Caja([P(f"<b>Semana sugerida:</b> {g['semana']}. Si algo no sale, repite esa semana: no hay apuro.")], ancho)]
     return st

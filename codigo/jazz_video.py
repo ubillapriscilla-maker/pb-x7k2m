@@ -221,6 +221,11 @@ PROGRAMAS = {"fusion": (33, 4)}
 
 def banda_unidad(b, t0, beat, rng, ev, hum):
     est = U["estilo"]; nb = b["bars"]; suena = b.get("banda", lambda i: True)
+    if U.get("banda_fn"):                      # la unidad trae su propia banda (unidad 10 v2)
+        for (tb, ch, n, v, d) in U["banda_fn"](b, rng):
+            if suena(int(tb // 4)):
+                ev.append((t0 + tb * beat + hum() + (0.004 if ch == 1 else 0), ch, int(n), int(v), d * beat))
+        return
     if est == "metronomo":
         for k in range(nb * 4):
             ev.append((t0 + k * beat, 9, 76 if k % 4 == 0 else 77, 72 if k % 4 == 0 else 58, 0.08))
@@ -358,7 +363,8 @@ def audio(segs, bl, total, salida):
     tr.append(mido.MetaMessage("set_tempo", tempo=1_000_000, time=0))
     msgs = []
     pb, pk = PROGRAMAS.get(U["estilo"], (32, 0))
-    for ch, prog, vol, rev in ((9, 32, 112 if U["estilo"] != "cool" else 100, 34), (0, pb, 104, 18), (1, pk, 74, 46)):
+    for ch, prog, vol, rev in ((9, 32, 112 if U["estilo"] != "cool" else 100, 34), (0, pb, 104, 18), (1, pk, 74, 46),
+                               *U.get("canales_extra", [])):
         msgs += [(0, mido.Message("program_change", channel=ch, program=prog)),
                  (0, mido.Message("control_change", channel=ch, control=7, value=vol)),
                  (0, mido.Message("control_change", channel=ch, control=91, value=rev)),
@@ -572,10 +578,25 @@ def cuadro_bloque(i, bl, bar, st, conteo=None):
         d.text((300, 914), "Sin batería: toca tú", font=F(22), fill=ORO2, anchor="mm")
     if b.get("libre"):
         d.rounded_rectangle([40, 280, W - 40, 934], 22, fill=PAN)
-        d.text((W / 2, 420), "TOCA LIBRE", font=F(110), fill=ORO, anchor="mm")
-        for k, linea in enumerate(["Sin compás que seguir: escucha la nota del bajo.", "Texturas, silencios, matices y colores.",
-                                   "Responde a lo que suena; no hay respuesta correcta."]):
-            d.text((W / 2, 560 + k * 74), linea, font=F(44), fill=CLARO, anchor="mm")
+        gl = p.get("guia_libre")
+        if gl:                                   # mapa del tramo libre: en qué parte vas y qué probar
+            sec = min(len(gl) - 1, max(0, bar) // 4)
+            d.text((90, 312), "TOCA LIBRE  ·  PARTE " + f"{sec + 1} DE {len(gl)}", font=F(34), fill=MUT)
+            d.text((90, 440), gl[sec][0], font=F(104), fill=ORO, anchor="lm")
+            d.text((90, 560), gl[sec][1], font=ajusta(d, gl[sec][1], 46, 1000), fill=CLARO, anchor="lm")
+            if sec + 1 < len(gl):
+                d.text((90, 650), "Después: " + gl[sec + 1][0], font=F(34), fill=MUT, anchor="lm")
+            for k, (tt, _) in enumerate(gl):
+                y = 330 + k * 72; on = k == sec; hecho = k < sec
+                d.rounded_rectangle([1240, y, 1840, y + 60], 16, fill=ORO if on else (34, 41, 58),
+                                    outline=None if on else ((90, 100, 124) if hecho else GRID), width=2)
+                d.text((1268, y + 30), f"{k + 1}  {tt}", font=F(30), fill=OSC if on else (MUT if hecho else CLARO), anchor="lm")
+            d.text((90, 720), "Compases " + f"{sec * 4 + 1} a {sec * 4 + 4}", font=F(30), fill=MUT, anchor="lm")
+        else:
+            d.text((W / 2, 420), "TOCA LIBRE", font=F(110), fill=ORO, anchor="mm")
+            for k, linea in enumerate(["Sin compás que seguir: escucha la nota del bajo.", "Texturas, silencios, matices y colores.",
+                                       "Responde a lo que suena; no hay respuesta correcta."]):
+                d.text((W / 2, 560 + k * 74), linea, font=F(44), fill=CLARO, anchor="mm")
         pie(d, bar, b["bars"], "Tramo libre")
         return fr
     par = (bar // 2) * 2
