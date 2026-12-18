@@ -52,7 +52,14 @@ def cuadro(blk, t, bloques, ib, resto, conteo=None):
     d.text((60, 260), f"{blk['bpm']} BPM", font=F(110), fill=ACC)
     d.text((60, 392), blk["sub"], font=F(34), fill=MUT)
     if blk.get("en"): d.text((60, 438), blk["en"], font=F(30, False), fill=(120, 132, 156))
-    if blk.get("etapa"): d.text((60, 490), blk["etapa"], font=F(40), fill=CL)
+    if blk.get("reto"):          # 18 dic 2026: reto con contador de vueltas
+        d.text((60, 490), f"RETO: {blk['reto']} vueltas seguidas sin equivocarte", font=F(40), fill=ACC)
+        if blk.get("vuelta"):
+            d.text((60, 540), f"Vuelta {blk['vuelta']} de {blk['reto']}", font=F(44), fill=CL)
+    elif blk.get("etapa"): d.text((60, 490), blk["etapa"], font=F(40), fill=CL)
+    if blk.get("ahora"):          # mezclas: qué ejercicio va en este compás
+        d.text((60 + (d.textlength(f"Vuelta {blk['vuelta']} de {blk['reto']}", font=F(44)) + 40 if blk.get("vuelta") else 0), 545),
+               blk["ahora"], font=F(30), fill=(255, 214, 120))
     # pads
     m, g = notas[cur]
     for mm, cx in (("L", 1180), ("R", 1600)):
@@ -67,7 +74,8 @@ def cuadro(blk, t, bloques, ib, resto, conteo=None):
         sb = "".join("X" if notas[bt * 4 + k][0] != "-" else "-" for k in range(4))
         xa = x0 + cw * bt * 4
         G.notacion(d, xa + .15 * cw, xa + 4.15 * cw, y0 + 410, sb, activo=(cur % 4) if cur // 4 == bt and notas[cur][0] != "-" else None, escala=.55)
-    d.text((1860, y0 - 50), "Abajo, escrito: 4 semicorcheas = 1 tiempo  ·  4 sixteenths = 1 beat", font=F(26), fill=MUT, anchor="ra")
+    if not blk.get("ahora"):
+        d.text((1860, y0 - 50), "Abajo, escrito: 4 semicorcheas = 1 tiempo  ·  4 sixteenths = 1 beat", font=F(26), fill=MUT, anchor="ra")
     for s in range(16):
         cx = x0 + cw * s + cw / 2; big = s % 4 == 0
         d.text((cx, y0 + 30), LAB[s], font=F(46 if big else 32), fill=CL if big else (110, 122, 146), anchor="mm")
@@ -93,6 +101,25 @@ def cuadro(blk, t, bloques, ib, resto, conteo=None):
             d.text((cx, 640), str(i + 1), font=F(96), fill=(16, 18, 24) if on else (255, 214, 120), anchor="mm")
     return img
 
+
+
+def portada_hook(hook, t):
+    """Gancho del inicio: la pregunta en grande mientras ya suena el ejercicio estrella (18 dic 2026)."""
+    img = FONDO.copy(); d = ImageDraw.Draw(img)
+    tag = "RUTINA GUIADA  ·  SIN BATERÍA"
+    d.rounded_rectangle([120, 120, 120 + d.textlength(tag, font=F(30)) + 48, 172], 26, fill=ACC)
+    d.text((144, 128), tag, font=F(30), fill=(16, 18, 24))
+    y = 230
+    for k, l in enumerate(hook["lineas"]):
+        d.text((120, y), l, font=F(110), fill=ACC if k == len(hook["lineas"]) - 1 else CL); y += 135
+    d.text((120, y + 30), hook["sub"], font=F(42), fill=MUT)
+    if hook.get("en"): d.text((120, y + 90), hook["en"], font=F(32, False), fill=(120, 132, 156))
+    notas = hook["notas"]; step = 60 / hook["bpm"] / 4; gs = int(t / step); cur = gs % 16; fase = (t % step) / step
+    m, g = notas[cur]
+    for mm, cx in (("L", 1360), ("R", 1700)):
+        br = max(0.0, 1 - fase * 1.6) if (m == mm) else 0.0
+        pad(img, cx, 820, 130, mm, br, g >= .95)
+    return img
 
 
 def _audio(notas, bpm, compases, conteo, path):
@@ -127,27 +154,45 @@ def _audio_total(eventos, tot, path):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-t", f"{tot:.3f}", "-af", "volume=2.0", "-ar", "44100", "-ac", "2", path], check=True)
 
 
-def render(titulo, bloques_def, out, seg_etapa=45):
+def render(titulo, bloques_def, out, seg_etapa=45, hook=None):
     """bloques_def: dicts con corto, nombre, sub, notas y bpms (lista de tempos, una etapa por tempo).
+    18 dic 2026: un tempo puede ser ("reto", bpm, vueltas) = etapa de reto con contador; un bloque puede traer
+    "compases" (lista de patrones, uno por compás, en ciclo) y "nombres_compas"; hook = portada con sonido.
     El audio se genera como una sola pista continua y el video en una sola pasada, para que el pulso
     nunca se corra al repetir el compás."""
     global FONDO
     M.set_tema("azul"); FONDO = fondo()
     nombres = [b["corto"] for b in bloques_def]
     tramos = []; eventos = []; t = 0.0
+
+    def tocar(notas, t0b, step):
+        for s_, (m, g) in enumerate(notas):
+            t0 = t0b + s_ * step
+            if s_ % 4 == 0: eventos.append((t0, 33, 80 if s_ == 0 else 45))
+            if m != "-": eventos.append((t0, 37, int(120 if g >= .95 else 70)))
+
+    if hook:
+        step = 60 / hook["bpm"] / 4; bar = 16 * step
+        for k in range(hook.get("compases_n", 2)): tocar(hook["notas"], t + k * bar, step)
+        tramos.append(("p", t, hook.get("compases_n", 2) * bar, hook, -1, bar)); t += hook.get("compases_n", 2) * bar
     for ib, b in enumerate(bloques_def):
-        for ie, bpm in enumerate(b["bpms"]):
-            blk = dict(b, bpm=bpm, etapa=f"Tempo {ie + 1} de {len(b['bpms'])}  ·  {ie + 1} of {len(b['bpms'])}")
+        comps = b.get("compases") or [b["notas"]]
+        normales = [x for x in b["bpms"] if not isinstance(x, tuple)]
+        for ie, et in enumerate(b["bpms"]):
+            reto = et[2] if isinstance(et, tuple) else None
+            bpm = et[1] if reto else et
+            blk = dict(b, bpm=bpm, notas=comps[0], reto=reto,
+                       etapa=f"Tempo {ie + 1} de {len(normales)}  ·  {ie + 1} of {len(normales)}" if not reto else None)
             step = 60 / bpm / 4; bar = 16 * step
-            sig = dict(blk, nombre=b["nombre"] if ie == 0 else f"Sube a {bpm} BPM", en=b.get("en") if ie == 0 else f"Speed up to {bpm} BPM")
+            if reto:
+                sig = dict(blk, nombre=f"Reto: {reto} vueltas a {bpm} BPM", en=f"Challenge: {reto} clean rounds at {bpm} BPM")
+            else:
+                sig = dict(blk, nombre=b["nombre"] if ie == 0 else f"Sube a {bpm} BPM", en=b.get("en") if ie == 0 else f"Speed up to {bpm} BPM")
             for q in range(4): eventos.append((t + q * 4 * step, 76, 80))
             tramos.append(("c", t, bar, sig, ib, bar)); t += bar
-            reps = max(2, round(seg_etapa / bar))
-            for k in range(reps):
-                for s_, (m, g) in enumerate(b["notas"]):
-                    t0 = t + k * bar + s_ * step
-                    if s_ % 4 == 0: eventos.append((t0, 33, 80 if s_ == 0 else 45))
-                    if m != "-": eventos.append((t0, 37, int(120 if g >= .95 else 70)))
+            reps = reto or max(2, round(seg_etapa / bar))
+            if len(comps) > 1: reps = -(-reps // len(comps)) * len(comps)
+            for k in range(reps): tocar(comps[k % len(comps)], t + k * bar, step)
             tramos.append(("e", t, reps * bar, blk, ib, bar)); t += reps * bar
     total = t
     td = tempfile.mkdtemp(); wav = os.path.join(td, "a.wav"); _audio_total(eventos, total, wav)
@@ -164,11 +209,23 @@ def render(titulo, bloques_def, out, seg_etapa=45):
         if tipo == "c":
             conteo = min(4, int(tl / (bar / 4)) + 1); key = (it, conteo)
             if key not in cache: cache = {key: cuadro(blk, 0.0, nombres, ib, 0, conteo=conteo).tobytes()}
-        else:
+        elif tipo == "p":
             tb = tl % bar; key = (it, int(tb * FPS * 2))
             if key not in cache:
                 if len(cache) > 400: cache = {}
-                cache[key] = cuadro(blk, tb, nombres, ib, 0).tobytes()
+                cache[key] = portada_hook(blk, tb).tobytes()
+        else:
+            tb = tl % bar; kb = int(tl // bar); comps = blk.get("compases")
+            b2 = blk
+            if comps:
+                j = kb % len(comps); nc = blk.get("nombres_compas") or []
+                b2 = dict(blk, notas=comps[j])
+                if nc: b2["ahora"] = f"Ahora: {nc[j]}   ·   después: {nc[(j + 1) % len(nc)]}"
+            if blk.get("reto"): b2 = dict(b2, vuelta=min(kb + 1, blk["reto"]))
+            key = (it, kb % len(comps) if comps else 0, kb if blk.get("reto") else 0, int(tb * FPS * 2))
+            if key not in cache:
+                if len(cache) > 400: cache = {}
+                cache[key] = cuadro(b2, tb, nombres, ib, 0).tobytes()
         p.stdin.write(cache[key])
     p.stdin.close(); p.wait()
     return out, total
