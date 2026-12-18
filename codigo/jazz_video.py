@@ -84,6 +84,8 @@ def linea_tiempo():
         if b["paso"]["n"] != prev:
             tp = b["paso"].get("card", TARJETA_PASO)
             segs.append(dict(tipo="paso", t0=t, dur=tp, paso=b["paso"])); t += tp
+            for k, ex in enumerate(b["paso"].get("explica", [])):      # pantallas que explican antes de practicar
+                segs.append(dict(tipo="explica", t0=t, dur=ex["dur"], paso=b["paso"], k=k)); t += ex["dur"]
             prev = b["paso"]["n"]
         beat = 60.0 / b["bpm"]
         segs.append(dict(tipo="conteo", t0=t, dur=4 * beat, bloque=i)); t += 4 * beat
@@ -324,6 +326,9 @@ def eventos_midi(segs, bl, seed=7):
             beat = 60.0 / bl[s["bloque"]]["bpm"]
             for k in range(4):
                 ev.append((s["t0"] + k * beat, 9, 37, 92 if k == 0 else 74, 0.1))
+        if s["tipo"] == "explica":
+            for (tr, ch, n, v, d) in s["paso"]["explica"][s["k"]].get("audio", []):
+                ev.append((s["t0"] + tr, ch, n, v, d))
         if s["tipo"] != "bloque":
             continue
         b = bl[s["bloque"]]; beat = 60.0 / b["bpm"]; t0 = s["t0"]
@@ -551,8 +556,12 @@ def pie(d, bar, bars, aviso):
     D.leyenda_manos(d, W - 60, 1024, dict(T, lane=PAN), F(24))
 
 
-def aviso_de(bl, i):
+def aviso_de(bl, i, bar=None):
     b = bl[i]
+    partes = b["paso"].get("partes")
+    if partes and bar is not None:
+        p = (bar // 2) % len(partes)
+        return f"Parte {p + 1} de {len(partes)}  ·  {partes[p]}"
     if b["mudo"]:
         return "Tú tocas: ritmo y rellenos"
     sig = bl[i + 1] if i + 1 < len(bl) else None
@@ -609,7 +618,7 @@ def cuadro_bloque(i, bl, bar, st, conteo=None):
     y = NOTA_BOX[1] + (NOTA_BOX[3] - NOTA_BOX[1] - img.height) // 2
     fr.paste(img, (int(x), int(y)), img); d = ImageDraw.Draw(fr)
     tablatura(d, b, bar, st, sin_sonido=b["mudo"])
-    pie(d, bar, b["bars"], aviso_de(bl, i))
+    pie(d, bar, b["bars"], aviso_de(bl, i, bar))
     if conteo:
         ov = Image.new("RGBA", (W, H), (4, 6, 10, 222)); fr = Image.alpha_composite(fr.convert("RGBA"), ov).convert("RGB"); d = ImageDraw.Draw(fr)
         d.text((W / 2, 230), f"PREPÁRATE  ·  {b['bpm']} BPM", font=F(66), fill=ORO, anchor="mm")
@@ -672,6 +681,10 @@ def estados(segs, bl):
             out.append(((s["tipo"],), s["t0"], s["dur"]))
         elif s["tipo"] == "paso":
             out.append((("paso", s["paso"]["n"]), s["t0"], s["dur"]))
+        elif s["tipo"] == "explica":
+            ex = s["paso"]["explica"][s["k"]]
+            for j, (tr, du) in enumerate(ex.get("fases", [(0.0, ex["dur"])])):
+                out.append((("explica", s["paso"]["n"], s["k"], j), s["t0"] + tr, du))
         elif s["tipo"] == "conteo":
             beat = 60.0 / bl[s["bloque"]]["bpm"]
             for k in range(4):
@@ -703,6 +716,8 @@ def dibuja(clave):
         return tarjeta(clave[0], segs)
     if clave[0] == "paso":
         return tarjeta("paso", paso=next(p for p in U["pasos"] if p["n"] == clave[1]))
+    if clave[0] == "explica":
+        return next(p for p in U["pasos"] if p["n"] == clave[1])["explica"][clave[2]]["draw"](clave[3])
     if clave[0] == "conteo":
         return cuadro_bloque(clave[1], bl, 0, -1, conteo=clave[2])
     return cuadro_bloque(clave[1], bl, clave[2], clave[3])

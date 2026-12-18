@@ -5,7 +5,8 @@ no a free jazz. Esta versión usa la grilla de tresillos (swing) y cada compás 
 contrabajo y piano) también cambia y conversa con la batería.
 
 Referencias reales de cada paso:
-- Olas: Sunny Murray (con Albert Ayler): el platillo como un "lavado" continuo, sin marcar compás; el bombo como color.
+- Redoble presionado (press roll): golpe que se deja rebotar contra el parche; alternado y junto suena continuo
+  (Baby Dodds en Nueva Orleans; en el free se usa como color y para crecer).
 - Swing libre: el cuarteto de Ornette Coleman (1959, sin piano): swing rápido pero sin acordes fijos; Billy Higgins
   y Ed Blackwell conversan con el saxo.
 - Imitar: Ed Blackwell, la melodía en los toms (raíces de Nueva Orleans).
@@ -13,7 +14,8 @@ Referencias reales de cada paso:
 - Energía: Rashied Ali ("Interstellar Space", con Coltrane, 1967) y los racimos de notas (clusters) de Cecil Taylor.
 Los motivos y melodías del saxo son originales (generados), no citas de grabaciones.
 """
-import math, random
+import math, random, re
+from PIL import ImageDraw
 from types import SimpleNamespace as NS
 import jazz_patrones as J1
 import jazz_unidades as JU
@@ -102,24 +104,156 @@ def flujo(r, pasos, g, acentos=True, platillo=False):
     return out
 
 
-# ------------------------------------------------------------------ paso 1 · olas (Sunny Murray)
-def ola(i, bpm=60):
-    r = rnd("ola", bpm, i // 4); c = i % 4
-    amp = lambda s: 0.22 + 0.7 * max(0.0, math.sin(math.pi * (c + s / 12) / 3.2)) ** 1.3
-    e = []
-    if c < 2:
-        e += [(s, "ride", round(amp(s), 2), "RL"[s % 2]) for s in range(12)]
-    elif c == 2:
-        e += [(0, r.choice(["crash", "crash", "bell"]), 0.95, "R")]
-        e += [(s, "ride", round(amp(s), 2), "RL"[s % 2]) for s in range(1, 6)]
-        e += [(6, "snare", 0.55, "R", {"z": True, "largo": 3, "cresc": True}), (9, "snare", 0.8, "L", {"z": True, "largo": 3, "cresc": True})]
-    else:
-        e += [(s, "ride", round(max(0.2, 0.7 - s * 0.06), 2), "RL"[s % 2]) for s in range(9)]
-    for s in r.sample(range(12), 2 if c != 3 else 1):
-        if c == 2 and s >= 6:
-            continue
-        e.append((s, "kick", round(r.uniform(0.3, 0.5) + (0.3 if c == 2 else 0), 2), None))
-    return e
+# ------------------------------------------------------------------ paso 1 · el redoble presionado, explicado
+def zr(s, g, mano, cresc=False):
+    x = {"z": True, "largo": 1}
+    if cresc:
+        x["cresc"] = True
+    return (s, "snare", round(g, 2), mano, x)
+
+
+def z1(i):
+    return [zr(b * 3, 0.62, "R") for b in range(4)]
+
+
+def z2(i):
+    return [zr(b * 3, 0.62, "RL"[b % 2]) for b in range(4)]
+
+
+def z3(i):
+    return [zr(b * 3 + k, 0.62 if k == 0 else 0.5, "RL"[(b * 2 + (k > 0)) % 2]) for b in range(4) for k in (0, 2)]
+
+
+def z4(i):
+    return [zr(s, 0.6, "RL"[s % 2]) for s in range(12)]
+
+
+def z5(i):
+    c = i % 4
+    if c == 3:
+        return [zr(s, 0.6 - 0.035 * s, "RL"[s % 2]) for s in range(9)] + [(9, "crash", 0.95, "R"), (9, "kick", 0.9, None)]
+    return [zr(s, (0.3, 0.62, 0.9)[c] + 0.025 * s * (1 if c < 2 else -1), "RL"[s % 2]) for s in range(12)]
+
+
+def _V():
+    import jazz_video as V
+    return V
+
+
+def _buzz(t, dur, g=0.7):
+    """Un golpe presionado: el golpe y los rebotes rápidos que se apagan (como lo suena el motor del video)."""
+    r = random.Random(f"bz-{t:.3f}")
+    ev = [(t, 9, 38, int(8 + g * 112), 0.1)]; k = t + 0.026
+    while k < t + dur - 0.02:
+        ev.append((k, 9, 38, max(14, int(30 + g * 40 - 22 * (k - t) / dur + r.randint(-5, 5))), 0.05))
+        k += r.uniform(0.022, 0.03)
+    return ev
+
+
+def _base(titulo, etiqueta):
+    V = _V(); fr = V.fondo().copy(); d = ImageDraw.Draw(fr)
+    w = d.textlength(etiqueta, font=V.F(30))
+    d.rounded_rectangle([120, 70, 120 + w + 48, 124], 27, fill=V.ORO)
+    d.text((144, 78), etiqueta, font=V.F(30), fill=V.OSC)
+    d.text((120, 150), titulo, font=V.ajusta(d, titulo, 66, 1680), fill=V.CLARO)
+    return V, fr, d
+
+
+def ex_que_es(j):
+    V, fr, d = _base("¿Qué es el redoble presionado?", "PASO 1  ·  PRIMERO ENTIÉNDELO")
+    for k, x0 in enumerate((120, 990)):
+        on = j == k or j == 2
+        d.rounded_rectangle([x0, 270, x0 + 810, 900], 26, fill=V.PAN, outline=V.ORO if on else V.GRID, width=6 if on else 2)
+        d.text((x0 + 40, 300), ("Golpe normal", "Golpe presionado")[k], font=V.F(54), fill=V.ORO if on else V.CLARO)
+        if j == k:
+            d.text((x0 + 770, 334), "Escucha", font=V.F(30), fill=V.ORO2, anchor="rm")
+        yp = 600; col = V.ORO if on else V.CLARO
+        d.line([x0 + 60, yp + 10, x0 + 760, yp + 10], fill=(120, 130, 150), width=6)
+        d.text((x0 + 760, yp + 26), "parche", font=V.F(24), fill=V.MUT, anchor="ra")
+        d.text((x0 + 60, 400), "la baqueta:", font=V.F(24), fill=V.MUT)
+        if k == 0:
+            pts = [(x0 + 90, 440), (x0 + 330, yp), (x0 + 570, 440)]
+        else:
+            pts = [(x0 + 90, 440), (x0 + 270, yp)]; x = x0 + 270; h = 70.0
+            while h > 5:
+                pts += [(x + 22, yp - h), (x + 44, yp)]; x += 44; h *= 0.74
+            pts.append((x + 120, yp))
+        d.line(pts, fill=col, width=7, joint="curve")
+        ys = 700
+        d.text((x0 + 60, ys - 30), "cómo suena:", font=V.F(24), fill=V.MUT)
+        spikes = ([(x0 + 330 + q * 6, 50 * (0.55 ** q)) for q in range(8)] if k == 0
+                  else [(x0 + 270 + q * 9, 46 * (0.93 ** q)) for q in range(34)])
+        for (x, a) in spikes:
+            d.line([x, ys + 45 - a, x, ys + 45 + a], fill=col, width=4)
+        l1, l2 = (("La baqueta golpea y sube sola.", "Un solo sonido: “tac”."),
+                  ("Aprietas un poquito la baqueta contra el parche", "y rebota sola muchas veces: “zzzz”."))[k]
+        d.text((x0 + 40, 800), l1, font=V.ajusta(d, l1, 32, 740), fill=V.CLARO)
+        d.text((x0 + 40, 845), l2, font=V.ajusta(d, l2, 32, 740), fill=V.CLARO)
+    pie = "En la partitura, el golpe presionado lleva una z en la plica." if j == 2 else "Escucha la diferencia."
+    d.text((V.W / 2, 970), pie, font=V.F(40), fill=V.ORO2 if j == 2 else V.MUT, anchor="mm")
+    return fr
+
+
+AUD_QUE_ES = [(t, 9, 38, 92, 0.1) for t in (1.2, 2.2, 3.2)] + [e for t in (5.6, 6.8, 8.0) for e in _buzz(t, 0.42)]
+
+FILAS_Z = [("1 · Negras, manos alternadas", ("Los zzz quedan separados.",), z2),
+           ("2 · Corcheas con swing", ("Los zzz casi se tocan.",), z3),
+           ("3 · Tresillos", ("Se juntan y suena continuo:", "esto es el redoble presionado."), z4)]
+_NOT = {}
+
+
+def _nota_img(fn, ancho, alto):
+    V = _V()
+    if fn not in _NOT:
+        svg = V.N.svg([fn(0)], 3, metro=False)
+        m = re.search(r'width="([\d.]+)px" height="([\d.]+)px"', svg); w0, h0 = float(m.group(1)), float(m.group(2))
+        _NOT[fn] = V.N.png(svg, w0 * min(ancho / w0, alto / h0), color=V.CLARO)
+    return _NOT[fn]
+
+
+def ex_se_junta(j):
+    V, fr, d = _base("Cuando los zzz se juntan: el redoble", "PASO 1  ·  CÓMO SE JUNTA")
+    for q, (tit, sub, fn) in enumerate(FILAS_Z):
+        y = 255 + q * 228; on = j == q or j == 3; act = j == q
+        d.rounded_rectangle([120, y, 1800, y + 210], 24, fill=V.PAN, outline=V.ORO if act else V.GRID, width=5 if act else 2)
+        d.text((150, y + 22), tit, font=V.F(36), fill=V.ORO if on else V.CLARO)
+        for w_, linea in enumerate(sub):
+            d.text((150, y + 78 + w_ * 36), linea, font=V.ajusta(d, linea, 28, 540), fill=V.ORO2 if on else V.MUT)
+        img = _nota_img(fn, 480, 185)
+        fr.paste(img, (780, y + (210 - img.height) // 2), img); d = ImageDraw.Draw(fr)
+        x0, x1, yc = 1300, 1760, y + 120
+        d.text((x0, y + 22), "el zumbido en el tiempo:", font=V.F(22), fill=V.MUT)
+        for b in range(5):
+            xb = x0 + (x1 - x0) * b / 4
+            d.line([xb, yc - 34, xb, yc + 34], fill=V.GRID, width=2)
+            if b < 4:
+                d.text((xb + 6, yc + 40), str(b + 1), font=V.F(22), fill=V.MUT)
+        for (s, _, g, mano, x) in fn(0):
+            xa = x0 + (x1 - x0) * (s / 3) / 4; xz = x0 + (x1 - x0) * ((s + 1) / 3) / 4
+            d.rounded_rectangle([xa + 1, yc - 20, xz - 1, yc + 20], 6, fill=V.ORO if on else (88, 98, 122))
+    pie = "Mientras más juntos los golpes, más continuo el sonido." if j == 3 else "Escucha cómo se van juntando."
+    d.text((V.W / 2, 985), pie, font=V.F(38), fill=V.ORO2 if j == 3 else V.MUT, anchor="mm")
+    return fr
+
+
+AUD_SE_JUNTA = [e for q, (_, _, fn) in enumerate(FILAS_Z) for (s, _, g, _, _) in fn(0) for e in _buzz(1.0 + 4 * q + s / 3, 0.32, g)]
+
+TIPS = ["Aprieta poco: si aprietas mucho, la baqueta se ahoga y no rebota.",
+        "La presión sale de los dedos, no del brazo. El brazo va suelto.",
+        "Las dos manos tienen que sonar igual de largas: R = L.",
+        "Empieza lento, con golpes separados, y júntalos de a poco.",
+        "Ahora lo practicas en 5 niveles, a 60 y a 76 BPM."]
+
+
+def ex_tips(j):
+    V, fr, d = _base("Cómo tocarlo bien", "PASO 1  ·  ANTES DE TOCAR")
+    for k, t in enumerate(TIPS):
+        y = 300 + k * 115
+        d.ellipse([130, y + 6, 158, y + 34], fill=V.ORO)
+        d.text((186, y + 20), t, font=V.ajusta(d, t, 42, 1580), fill=V.CLARO, anchor="lm")
+    return fr
+
+
 
 
 # ------------------------------------------------------------------ paso 2 · swing libre (Ornette)
@@ -155,31 +289,57 @@ def fab_imitar(bpm):
     return f
 
 
-# ------------------------------------------------------------------ paso 4 · rudimentos como colores
-def r_ola_z(i):
-    gs = (0.3, 0.45, 0.62, 0.8) if i % 2 == 0 else (0.9, 0.7, 0.5, 0.32)
-    return [(b * 3, "snare", gs[b], "RL"[b % 2], {"z": True, "largo": 3}) for b in range(4)]
+# ------------------------------------------------------------------ paso 4 · rudimentos como respuesta
+MELO = [[("snare", "R"), ("snare", "L"), ("t1", "R")], [("t1", "L"), ("snare", "R"), ("snare", "L")],
+        [("t3", "R"), ("snare", "L"), ("t3", "R")], [("snare", "L"), ("t3", "R"), ("snare", "L")]]
+ORQ = [("snare", "t1", "t3", "snare"), ("t1", "snare", "t3", "t3"), ("snare", "snare", "t1", "t3"), ("t3", "snare", "t1", "snare")]
+CRASH6 = [(6, "crash", 1.0, "R"), (6, "kick", 0.95, None)]
 
 
-def r_flam_acc(i):
-    vs = ("snare", "t1", "t3", "snare") if i % 2 == 0 else ("snare", "t3", "t1", "snare")
+def resp_z(cyc, c):
+    if cyc % 2 == 0:                                   # crece y aterriza en el crash
+        if c == 2:
+            return [zr(s, 0.3 + 0.05 * s, "RL"[s % 2]) for s in range(12)]
+        return [zr(s, 0.88, "RL"[s % 2]) for s in range(6)] + CRASH6
+    if c == 2:                                         # parte fuerte y se apaga
+        return [(0, "crash", 0.95, "R"), (0, "kick", 0.9, None)] + [zr(s, 0.85 - 0.045 * s, "RL"[(s + 1) % 2]) for s in range(1, 12)]
+    return [zr(s, 0.3, "RL"[s % 2]) for s in range(6)] + [(9, "t1", 0.7, "R"), (11, "t3", 0.8, "R")]
+
+
+def flam_beats(vs, beats):
     e = []
-    for b in range(4):
+    for b in beats:
         v = vs[b]; der = b % 2 == 0
+        if not der and v == "t3":
+            v = "t1"
         e.append((b * 3, v, 0.9, "lR" if der else "rL", {"flam": "l" if der else "r"}))
         for k, m in ((1, "L" if der else "R"), (2, "R" if der else "L")):
-            vv = v if not (v == "t3" and m == "L") else "snare"
-            e.append((b * 3 + k, vv, 0.42, m))
+            e.append((b * 3 + k, v if not (v == "t3" and m == "L") else "snare", 0.42, m))
     return e
 
 
-MELO = [[("snare", "R"), ("snare", "L"), ("t1", "R")], [("t1", "L"), ("snare", "R"), ("snare", "L")],
-        [("t3", "R"), ("snare", "L"), ("t3", "R")], [("snare", "L"), ("t3", "R"), ("snare", "L")]]
+def resp_flam(cyc, c):
+    vs = ORQ[cyc % len(ORQ)]
+    return flam_beats(vs, range(4)) if c == 2 else flam_beats(vs[::-1], range(2)) + CRASH6
 
 
-def r_melodico(i):
-    cel = MELO if i % 2 == 0 else [MELO[2], MELO[3], MELO[0], MELO[1]]
-    return [(b * 3 + k, v, 0.88 if k == 0 else 0.5, m) for b in range(4) for k, (v, m) in enumerate(cel[b])]
+def resp_mel(cyc, c):
+    cel = [MELO[k] for k in [(0, 1, 2, 3), (2, 3, 0, 1), (1, 0, 3, 2), (3, 2, 1, 0)][cyc % 4]]
+    nb = 4 if c == 2 else 2
+    e = [(b * 3 + k, v, 0.88 if k == 0 else 0.5, m) for b in range(nb) for k, (v, m) in enumerate(cel[b])]
+    return e if c == 2 else e + CRASH6
+
+
+def fab_resp(tipo):
+    f_resp = {"z": resp_z, "flam": resp_flam, "mel": resp_mel}[tipo]
+    def fab(bpm):
+        def f(i):
+            cyc, c = divmod(i, 4)
+            return ride_swing(0.45) + HHP if c < 2 else f_resp(cyc, c) + HHP
+        return f
+    return fab
+
+
 
 
 # ------------------------------------------------------------------ paso 5 · contrastar y desarrollar
@@ -256,14 +416,36 @@ def fab_tu(bpm):
     return f
 
 
-GUIA_LIBRE = [("Calma", "Solo platillos, muy suave. Escucha el contrabajo."),
-              ("Toms y silencios", "Pocas notas en los toms. Deja espacio al saxo."),
-              ("Crece", "Más notas y más volumen, de a poco."),
-              ("Máximo", "Toda la batería: tresillos, platillos y bombo."),
-              ("El corte", "Un golpe fuerte en el 1 y silencio total."),
-              ("Pulso", "Vuelve el swing suave en el ride, con el pie en 2 y 4."),
-              ("Conversa", "El saxo pregunta un compás y tú respondes el siguiente."),
-              ("Final", "Un redoble presionado que crece y un golpe final.")]
+PARTES = ["Calma", "Toms y silencios", "Crece", "Máximo", "El corte", "Pulso", "Conversa", "Final"]
+
+
+def fab_libre(bpm):
+    """Tramo libre guiado: 8 partes de 2 compases. En la vuelta 'modelo' suena; en las de 'tu' es solo una idea."""
+    def f(i):
+        p, c = divmod(i % 16, 2); r = rnd("lib", bpm, i)
+        if p == 0:
+            return ([(0, "ride", 0.3, "R"), (5, "ride", 0.25, "R"), (9, "ride", 0.3, "R")] if c == 0 else
+                    [(3, "bell", 0.3, "R"), (8, "ride", 0.25, "R"), (4, "kick", 0.3, None)])
+        if p == 1:
+            return ([(0, "t1", 0.55, "R"), (5, "t3", 0.5, "R")] if c == 0 else
+                    [(2, "snare", 0.4, "L"), (9, "t3", 0.6, "R"), (11, "t1", 0.45, "L")])
+        if p == 2:
+            pasos = sorted(set(range(0, 12, 3)) | set(r.sample([s for s in range(12) if s % 3], 2 if c == 0 else 5)))
+            return flujo(r, pasos, 0.45 if c == 0 else 0.6)
+        if p == 3:
+            return flujo(r, range(12), 0.85, platillo=True) + [(0, "kick", 0.8, None), (6, "kick", 0.8, None)]
+        if p == 4:
+            return [(0, "crash", 1.0, "R"), (0, "kick", 1.0, None)] if c == 0 else []
+        if p == 5:
+            return ride_swing(0.5) + HHP
+        if p == 6:
+            return tiempo_suave() if c == 0 else imitar(motivo(("lib", bpm, i // 2))) + HHP
+        if c == 0:
+            return [zr(s, 0.3 + 0.045 * s, "RL"[s % 2]) for s in range(12)]
+        return [zr(s, 0.85 + 0.02 * s, "RL"[s % 2]) for s in range(6)] + CRASH6
+    return f
+
+
 
 
 # ------------------------------------------------------------------ banda (saxo alto, contrabajo, piano)
@@ -297,17 +479,12 @@ def _cluster(out, t, r, n=5, lo=36, hi=84, vel=(70, 96), d=0.5):
 def banda(b, rng):
     n = b["paso"]["n"]; bpm = b["bpm"]; nb = b["bars"]; clave = b.get("clave")
     r = rnd("banda", n, clave, bpm); out = []
-    if n == 1:                                          # olas: arco y saxo que suben con la ola
+    if n == 1:                                          # redoble presionado: fondo muy suave para oír el zumbido
         for k in range(nb):
-            c = k % 4; ped = 38 if (k // 4) % 2 == 0 else 33
-            out.append((k * 4, ARCO, ped, (50, 70, 100, 58)[c], 4.0))
-            if c == 1:
-                out.append((k * 4 + 1, SAX, 69, 62, 3.0))
-            if c == 2:
-                out += [(k * 4, SAX, 76, 104, 1.6), (k * 4 + 1.67, SAX, 74, 96, 2.2)]
-                _cluster(out, k * 4, r, 5, 36, 48, (62, 76), 3.5)
-            if c == 3:
-                out.append((k * 4, SAX, 62, 56, 2.5))
+            if k % 2 == 0:
+                out.append((k * 4, ARCO, 38 if (k // 2) % 2 == 0 else 33, 46, 7.8))
+            if clave == "z5" and k % 4 == 1:
+                out.append((k * 4, SAX, 69, 58, 6.0))
     elif n == 2:                                        # swing libre: sin piano, como el cuarteto de Ornette
         _caminando(out, nb, r, [38, 38, 41, 41, 39, 39, 43, 36])
         for k in range(0, nb, 4):
@@ -317,12 +494,10 @@ def banda(b, rng):
             out += [(k * 4, BAJO, 38, 84, 1.8), (k * 4 + 2, BAJO, 45 if k % 2 == 0 else 33, 80, 1.8)]
             if k % 2 == 0:
                 _sax_motivo(out, motivo(("im", bpm, k // 2)), k)
-    elif n == 4:                                        # rudimentos: fondo tranquilo para que se oiga el rudimento
-        for k in range(nb):
-            if k % 2 == 0:
-                out.append((k * 4, ARCO, 38 if (k // 2) % 2 == 0 else 41, 62, 8.0))
-            if k % 4 == 1:
-                out.append((k * 4 + 2, SAX, r.choice([69, 72, 74]), 58, 5.0))
+    elif n == 4:                                        # rudimentos como respuesta: el saxo pregunta 2 compases
+        _caminando(out, nb, r, [38, 38, 41, 41], vel=(70, 82))
+        for k in range(0, nb, 4):
+            _sax_motivo(out, motivo(("rr", clave, bpm, k), "media", barras=2), k)
     elif n == 5:
         for k in range(nb):
             cyc, c = divmod(k, 4)
@@ -364,43 +539,41 @@ def banda(b, rng):
             out.append((k * 4, BAJO, 38 if c < 2 else 33, 72, 3.6))
             if c < 2:
                 _sax_motivo(out, motivo(("tu", bpm, cyc, c), CALLS[cyc % 3]), k)
-    elif n == 9:                                        # toca libre: la banda sigue el mapa de 8 partes
+    elif n == 9:                                        # libre guiado: 8 partes de 2 compases
         for k in range(nb):
-            sec, c = divmod(k, 4)
-            if sec == 0:
-                out.append((k * 4, ARCO, 38, 52 + 4 * c, 4.0))
-            elif sec == 1:
-                out.append((k * 4, ARCO, 33, 58, 4.0))
-                if c % 2 == 0:
-                    _sax_motivo(out, motivo(("li", k), "media"), k, vel_mas=-14)
-            elif sec == 2:
-                out.append((k * 4, ARCO, 38, 70 + 6 * c, 4.0))
-                for _ in range(c + 1):
-                    _cluster(out, k * 4 + r.choice([0, 1, 2, 3]), r, 4, 40, 80, (56, 76), 0.4)
-                _sax_motivo(out, motivo(("li", k), "media"), k)
-            elif sec == 3:
+            p, c = divmod(k % 16, 2)
+            if p == 0:
+                out.append((k * 4, ARCO, 38, 50 + 6 * c, 4.0))
+            elif p == 1:
+                out.append((k * 4, ARCO, 33, 56, 4.0))
+                if c == 0:
+                    _sax_motivo(out, motivo(("li", bpm, k), "baja"), k, vel_mas=-10)
+            elif p == 2:
+                out.append((k * 4, ARCO, 38, 68 + 10 * c, 4.0))
+                for _ in range(1 + 2 * c):
+                    _cluster(out, k * 4 + r.choice([0, 1, 2, 3]), r, 4, 40, 80, (58, 78), 0.4)
+                _sax_motivo(out, motivo(("li", bpm, k), "media"), k)
+            elif p == 3:
                 for q in range(12):
-                    out.append((k * 4 + q / 3, BAJO, r.randint(31, 47), r.randint(86, 104), 0.3))
+                    out.append((k * 4 + q / 3, BAJO, r.randint(31, 47), r.randint(88, 104), 0.3))
                 for _ in range(6):
-                    _cluster(out, k * 4 + r.choice([0, 1, 2, 3]) + r.choice([0, 1 / 3, 2 / 3]), r, 5, 30, 90, (88, 112), 0.3)
-                _sax_motivo(out, motivo(("li", k), "alta"), k, vel_mas=14, transp=5)
-            elif sec == 4:
+                    _cluster(out, k * 4 + r.choice([0, 1, 2, 3]) + r.choice([0, 1 / 3, 2 / 3]), r, 5, 30, 90, (90, 112), 0.3)
+                _sax_motivo(out, motivo(("li", bpm, k), "alta"), k, vel_mas=14, transp=5)
+            elif p == 4:
                 if c == 0:
                     _cluster(out, k * 4, r, 8, 30, 90, (108, 120), 1.0)
                     out += [(k * 4, BAJO, 26, 118, 1.0), (k * 4, SAX, 79, 112, 0.7)]
-                if c == 3:
-                    out.append((k * 4 + 2, ARCO, 38, 46, 2.0))
-            elif sec == 5:
-                _caminando(out, 1, r, [38, 41, 39, 36][c:c + 1] or [38], vel=(70, 82), desde=k)
-            elif sec == 6:
-                _caminando(out, 1, r, [38], vel=(70, 82), desde=k)
-                if c % 2 == 0:
-                    _sax_motivo(out, motivo(("li", k), "media"), k)
+            elif p == 5:
+                _caminando(out, 1, r, [38], vel=(72, 84), desde=k)
+            elif p == 6:
+                _caminando(out, 1, r, [41], vel=(68, 80), desde=k)
+                if c == 0:
+                    _sax_motivo(out, motivo(("lib", bpm, k // 2)), k)
+            elif c == 0:
+                out += [(k * 4, ARCO, 38, 78, 4.0), (k * 4, SAX, 72, 80, 3.8)]
             else:
-                out.append((k * 4, ARCO, 38, 60 + 14 * c, 4.0))
-                if c == 3:
-                    _cluster(out, k * 4, r, 6, 40, 76, (96, 112), 3.0)
-                    out += [(k * 4, SAX, 74, 100, 3.0), (k * 4, BAJO, 26, 110, 3.0)]
+                _cluster(out, k * 4 + 2, r, 6, 40, 76, (100, 116), 2.0)
+                out += [(k * 4 + 2, SAX, 74, 104, 2.0), (k * 4 + 2, BAJO, 26, 112, 2.0)]
     return out
 
 
@@ -408,20 +581,33 @@ def banda(b, rng):
 def unidad():
     P = JU.P
     rud = {
-        "ola_z": dict(nombre="Redoble presionado en olas", mano="R L R L  (crece un compás, baja el otro)", fn=r_ola_z),
-        "flam_acc": dict(nombre="Flam acentuado en tresillos", mano="lR L R  ·  rL R L  (por caja, tom 1, tom de piso)", fn=r_flam_acc),
-        "melodico": dict(nombre="Tresillos melódicos por los toms", mano="R L alternadas  (la izquierda no cruza al tom de piso)", fn=r_melodico),
+        "z1": dict(nombre="Nivel 1 · Un golpe presionado por tiempo", mano="solo la derecha: R R R R", fn=z1),
+        "z2": dict(nombre="Nivel 2 · Negras con manos alternadas", mano="R L R L  (los zzz quedan separados)", fn=z2),
+        "z3": dict(nombre="Nivel 3 · Corcheas con swing", mano="R L R L  (los zzz casi se tocan)", fn=z3),
+        "z4": dict(nombre="Nivel 4 · Tresillos: el redoble presionado", mano="R L R L...  (suena continuo)", fn=z4),
+        "z5": dict(nombre="Nivel 5 · El redoble que crece y baja", mano="suave, fuerte, suave y un golpe de crash", fn=z5),
+        "r_z": dict(nombre="Responde con el redoble presionado", mano="R L en tresillos: crece hasta el crash o parte fuerte y se apaga",
+                    fn=fab_resp("z")(70), fab=fab_resp("z")),
+        "r_flam": dict(nombre="Responde con el flam acentuado", mano="lR L R  ·  rL R L  (cada vez por otros tambores)",
+                       fn=fab_resp("flam")(70), fab=fab_resp("flam")),
+        "r_mel": dict(nombre="Responde con tresillos melódicos", mano="R L alternadas por caja y toms (la izquierda no cruza)",
+                      fn=fab_resp("mel")(70), fab=fab_resp("mel")),
         "contraste": dict(nombre="Respuesta: contrastar", mano="si el saxo llena, tú dejas espacio; si deja espacio, tú llenas",
                           fn=fab_contraste(100), fab=fab_contraste),
         "desarrollo": dict(nombre="Respuesta: desarrollar", mano="imita el motivo y después muévelo un tresillo y cambia los toms",
                            fn=fab_desarrollo(100), fab=fab_desarrollo),
+        "modelo": dict(nombre="Primero escucha el ejemplo", mano="la batería toca cada parte", fn=fab_libre(80), fab=fab_libre),
+        "tu": dict(nombre="Ahora tú", mano="la batería no suena: la partitura es solo una idea", fn=fab_libre(80), fab=fab_libre, mudo=True),
     }
+    explica = [dict(dur=14.5, fases=[(0.0, 5.0), (5.0, 4.5), (9.5, 5.0)], draw=ex_que_es, audio=AUD_QUE_ES),
+               dict(dur=17.0, fases=[(0.0, 5.0), (5.0, 4.0), (9.0, 4.0), (13.0, 4.0)], draw=ex_se_junta, audio=AUD_SE_JUNTA),
+               dict(dur=12.0, draw=ex_tips)]
     pasos = [
-        P(1, "Olas: el pulso sin compás", "Platillo continuo que sube y baja, como Sunny Murray",
-          ["El ride suena todo el rato, con las dos manos, y sube y baja como una ola.",
-           "En la cresta: crash y un redoble presionado que crece. Después, silencio.",
-           "El tempo es solo una guía: piensa en olas de 4 compases, no en tiempos."],
-          [(60, 8), (70, 8), (80, 8)], ola, fab=lambda bpm: (lambda i: ola(i, bpm))),
+        P(1, "El redoble presionado, paso a paso", "Qué es, cómo suena y cómo se junta hasta sonar continuo",
+          ["Primero lo ves y lo escuchas explicado.",
+           "Después lo practicas en 5 niveles: de golpes sueltos al redoble continuo.",
+           "Se usa en todo el jazz: de Nueva Orleans (Baby Dodds) al free."],
+          [(b, 4, k) for k in ("z1", "z2", "z3", "z4", "z5") for b in (60, 76)], explica=explica),
         P(2, "Swing libre: el tiempo de Ornette", "Swing rápido sin acordes fijos: saxo, contrabajo y batería",
           ["Así sonaba el cuarteto de Ornette Coleman (1959): sin piano y sin acordes fijos.",
            "Mientras el saxo toca, acompañas poco. Cuando calla, conversas más.",
@@ -432,11 +618,11 @@ def unidad():
            "Compás 2: repites su ritmo en los toms. Nota aguda = tom 1, media = caja, grave = tom de piso.",
            "Así tocaba Ed Blackwell: la batería también canta."],
           [(90, 8), (110, 8), (130, 8)], fab_imitar(90), fab=fab_imitar),
-        P(4, "Rudimentos como colores", "Tres rudimentos en tresillos, con la banda de fondo",
-          ["Aquí el rudimento no es relleno: es el sonido de la música.",
-           "Cuida el volumen: que se note cuando crece y cuando baja.",
-           "Cada rudimento a 60, 80 y 100 BPM."],
-          [(b, 8, k) for k in ("ola_z", "flam_acc", "melodico") for b in (60, 80, 100)]),
+        P(4, "Rudimentos como respuesta", "El saxo pregunta 2 compases y tú respondes con el rudimento",
+          ["Mientras el saxo pregunta, llevas el swing suave en el ride.",
+           "Respondes 2 compases con el rudimento, cada vez por otros tambores, y caes en el crash.",
+           "Redoble presionado, flam acentuado y tresillos melódicos, a 70 y a 100 BPM."],
+          [(b, 8, k) for k in ("r_z", "r_flam", "r_mel") for b in (70, 100)]),
         P(5, "Contrastar y desarrollar", "Dos formas más de responder al saxo",
           ["Contrastar: si el saxo llena todo, tú dejas espacio; si deja espacio, tú llenas.",
            "Desarrollar: imitas su motivo y después lo cambias de lugar y de tambor.",
@@ -455,50 +641,58 @@ def unidad():
         P(8, "Respondes tú", "El saxo pregunta 2 compases y tú respondes 2",
           ["La batería no suena: la respuesta es tuya.",
            "La partitura muestra una respuesta posible, solo como idea.",
-           "Usa lo de la unidad: imitar, contrastar, desarrollar, olas y silencio."],
+           "Usa lo de la unidad: imitar, contrastar, desarrollar, redoble y silencio."],
           [(90, 12), (110, 12)], fab_tu(90), fab=fab_tu, mudo=True, llamada=True),
-        P(9, "Toca libre", "8 partes de 4 compases: la banda cambia y tú la sigues",
-          ["No hay ritmo escrito: en pantalla ves en qué parte vas y qué probar.",
-           "Calma, toms, crece, máximo, corte, pulso, conversa y final.",
-           "Escucha primero y toca después."],
-          [(60, 32)], lambda i: [], mudo=True, libre=True, guia_libre=GUIA_LIBRE),
+        P(9, "Libre guiado: escucha y después toca", "8 partes de 2 compases: primero toca la batería y después tú",
+          ["Primero escuchas un ejemplo: la batería toca las 8 partes con la banda.",
+           "Después la batería calla y tocas tú; la partitura queda como idea.",
+           "Calma, toms y silencios, crece, máximo, el corte, pulso, conversa y final."],
+          [(80, 16, "modelo"), (80, 16, "tu"), (100, 16, "tu")], partes=PARTES),
     ]
 
     def bloques():
         out = JU.bloques_de(pasos, rud)
         for b in out:
-            fab = (rud.get(b["clave"]) or {}).get("fab") or b["paso"].get("fab")
+            ru = rud.get(b["clave"]) or {}
+            fab = ru.get("fab") or b["paso"].get("fab")
             if fab:
                 b["fn"] = fab(b["bpm"])
+            if ru.get("mudo"):
+                b["mudo"] = True
         return out
 
     info = dict(tag="ESTUDIO DE JAZZ  ·  UNIDAD 10: FREE JAZZ", titulo="Free jazz: escuchar, responder y crear",
-                bajada="Olas de platillo, el swing libre de Ornette Coleman, la melodía en los toms, dos tiempos a la vez y la energía que crece.",
+                bajada="El redoble presionado explicado, el swing libre de Ornette Coleman, la melodía en los toms, "
+                       "dos tiempos a la vez, la energía que crece y un tramo libre guiado.",
                 musica="Video privado de estudio  ·  saxo alto, contrabajo y piano libres (sin acordes fijos)", estilo="free2",
-                leyenda="Dorado = golpe fuerte  ·  punto chico = suave  ·  z = redoble presionado  ·  1 · y = las 3 notas del tresillo",
+                leyenda="Dorado = golpe fuerte  ·  punto chico = suave  ·  z = golpe presionado  ·  1 · y = las 3 notas del tresillo",
                 fin=["En el free no hay errores de tempo, pero sí de escucha.",
                      "Meta de la unidad: responder al saxo de 3 formas distintas (imitar, contrastar, desarrollar).",
                      "Vuelve a tocar el paso 9 cada semana: cada vez vas a escuchar más."])
     guia = dict(
         titulo="Unidad 10 · Free jazz", sub="Desde 1959: sin acordes fijos y a veces sin tempo; la batería escucha, responde y crea.",
-        intro="En el free jazz la batería deja de ser solo el reloj: crea <b>olas, colores, silencios y energía</b> y conversa "
-              "con los demás. El video parte con el platillo continuo de Sunny Murray y el swing libre del cuarteto de Ornette "
-              "Coleman, sigue con tres formas de responder (imitar, contrastar y desarrollar), la independencia de “Lonely Woman” "
-              "y la energía de Rashied Ali y Cecil Taylor, y termina con un tramo libre guiado.",
-        patrones=[("Paso 1 · Olas: platillo continuo (compás 1) y la cresta (compás 3)", [ola(0), ola(2)], ["Comp. 1", "Comp. 3"], None),
+        intro="En el free jazz la batería deja de ser solo el reloj: crea <b>colores, silencios y energía</b> y conversa con los "
+              "demás. El video parte explicando el <b>redoble presionado</b> (aprietas un poco la baqueta contra el parche y "
+              "rebota sola: “zzz”; si alternas las manos rápido, los zumbidos se juntan y suena continuo). Sigue con el swing "
+              "libre del cuarteto de Ornette Coleman, tres formas de responder al saxo (imitar, contrastar y desarrollar), los "
+              "rudimentos como respuesta, la independencia de “Lonely Woman”, la energía de Rashied Ali y Cecil Taylor, y "
+              "termina con un tramo libre guiado: primero lo toca la batería y después tú.",
+        patrones=[("Paso 1 · Redoble presionado: negras separadas (nivel 2) y tresillos continuos (nivel 4)", [z2(0), z4(0)],
+                   ["Nivel 2", "Nivel 4"], "La z en la plica = golpe presionado. Aprieta poco y deja que la baqueta rebote."),
                   ("Paso 2 · Swing libre: un compás con el saxo y el compás del relleno", [fab_swing(110)(1), fab_swing(110)(3)],
                    ["Comp. 2", "Comp. 4"], None),
                   ("Paso 3 · Imitar: tiempo suave y la respuesta en los toms", [fab_imitar(90)(0), fab_imitar(90)(1)],
                    ["Saxo", "Batería"], "Nota aguda del saxo = tom 1, media = caja, grave = tom de piso.")],
-        rud=[("ola_z", None), ("flam_acc", None), ("melodico", None)], rud_compas=True,
+        rud=[("r_z", None), ("r_flam", None), ("r_mel", None)], rud_compas=True,
         toms=None, sin_titulo="Pasos 8 y 9 · Respondes tú y tocas libre",
-        sin="En el paso 8 el saxo pregunta y tú respondes (la batería no suena). El paso 9 es libre, con un mapa de 8 partes: "
-            "calma, toms y silencios, crece, máximo, el corte, pulso, conversa y final.",
-        semana="día 1, pasos 1 y 2 · día 2, paso 3 · día 3, los 3 rudimentos · día 4, paso 5 · día 5, pasos 6 y 7 · "
+        sin="En el paso 8 el saxo pregunta y tú respondes (la batería no suena). En el paso 9 primero la batería toca un "
+            "ejemplo de 8 partes (calma, toms y silencios, crece, máximo, el corte, pulso, conversa y final) y después las "
+            "tocas tú, a 80 y a 100 BPM.",
+        semana="día 1, paso 1 (redoble presionado) · día 2, pasos 2 y 3 · día 3, paso 4 · día 4, paso 5 · día 5, pasos 6 y 7 · "
                "día 6, pasos 8 y 9 · día 7, escuchar “Lonely Woman” y “Free Jazz” de Ornette Coleman.",
-        registro=["Paso 1 · olas", "Paso 2 · swing libre", "Paso 3 · imitar", "Paso 4 · redoble en olas", "Paso 4 · flam acentuado",
-                  "Paso 4 · tresillos melódicos", "Paso 5 · contrastar y desarrollar", "Paso 6 · dos tiempos",
-                  "Paso 7 · energía", "Paso 8 · respondo yo", "Paso 9 · toqué libre"])
+        registro=["Paso 1 · redoble presionado (nivel 4)", "Paso 1 · redoble que crece y baja", "Paso 2 · swing libre",
+                  "Paso 3 · imitar", "Paso 4 · responder con rudimentos", "Paso 5 · contrastar y desarrollar",
+                  "Paso 6 · dos tiempos", "Paso 7 · energía", "Paso 8 · respondo yo", "Paso 9 · libre guiado"])
     extra = dict(banda_fn=banda, canales_extra=[(SAX, 65, 96, 40), (ARCO, 43, 92, 44)])
     return NS(n=10, G=G, LAB=LAB, COMPAS="4/4", SWING=None, VOCES=JU.ORDEN, NOMBRE=JU.NOM, PASOS=pasos, RUD=rud,
               bloques=bloques, INFO=info, GUIA=guia, EXTRA=extra, BPMS=(60, 80, 100, 120, 140, 160))
